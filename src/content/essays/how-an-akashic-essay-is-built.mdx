@@ -1,0 +1,74 @@
+---
+title: How an Akashic essay is built
+description: A working specimen of the article template — typography, equations, figures, footnotes, citations and an interactive explainer — to copy from when writing the first real essay.
+pubDate: 2026-12-20
+field: science
+tags: [style guide, template]
+artwork: orbit
+featured: true
+placeholder: true
+---
+
+import Figure from '../../components/mdx/Figure.astro';
+import Callout from '../../components/mdx/Callout.astro';
+import Cite from '../../components/mdx/Cite.astro';
+import References from '../../components/mdx/References.astro';
+import Artwork from '../../components/Artwork.astro';
+import OrbitExplainer from '../../components/islands/OrbitExplainer.tsx';
+
+This page is a specimen, not an essay. It exists so the article template can be seen with every kind of content it supports, and so there is something to copy when the first real essay is written. Delete it, or set `draft: true`, before launch.
+
+<Callout label="Before you publish">
+Every essay lives in `src/content/essays/` as an `.mdx` file. The block at the top, called frontmatter, sets the title, description, date, field and artwork. The README walks through it step by step.
+</Callout>
+
+## Headings build the contents
+
+Every second-level and third-level heading appears in the table of contents beside the text on wide screens, and in a collapsible list on phones. Keep headings short; they double as navigation.
+
+### A third-level heading
+
+Paragraphs are set in Newsreader at a measure of roughly sixty-five to seventy-five characters, which is a comfortable line length for long reading. Emphasis is *italic*, strong emphasis is **bold**, and inline code looks like `getCollection('essays')`.
+
+## Mathematics
+
+Inline mathematics sits in the line, like $e^{i\pi} + 1 = 0$, and display equations get their own space. Kepler's first law states that a planet's orbit is an ellipse with the Sun at one focus.<Cite id="kepler" n={1} /> For an ellipse with semi-major axis $a$ and eccentricity $e$, the semi-minor axis is
+
+$$
+b = a\sqrt{1 - e^{2}}
+$$
+
+## An interactive explainer
+
+Interactive pieces are React components that load only when they scroll into view, so the rest of the page stays light. This one shows how eccentricity changes the shape of an ellipse.
+
+<OrbitExplainer client:visible />
+
+## Figures
+
+<Figure number={1} caption="Generated artwork. Each essay chooses a motif in its frontmatter; the drawing is generated at build time, so no image files are needed.">
+  <Artwork motif="spiral" seed="specimen-figure" class="aspect-[16/9]" />
+</Figure>
+
+## Footnotes and quotations
+
+Footnotes are written with standard Markdown syntax and collected at the end of the essay.[^1]
+
+> A quotation is set in italics with a hairline rule beside it, and should always name its source.
+
+- Lists use a small orbit marker.
+- Numbered lists use monospaced numerals.
+
+---
+
+| Element      | Syntax                    |
+| ------------ | ------------------------- |
+| Footnote     | `[^1]` and `[^1]: text`   |
+| Equation     | `$…$` or `$$…$$`          |
+| Citation     | `<Cite id="…" n={1} />`   |
+
+<References items={[
+  { id: 'kepler', text: 'Kepler, J. (1609). Astronomia Nova.' },
+]} />
+
+[^1]: Like this one. Footnotes are numbered automatically.

@@ -1,0 +1,20 @@
+---
+/** Centred hero geometry: orbit lines draw themselves once, a single body drifts slowly. */
+const rings = [
+  { rx: 330, ry: 112, rot: -12, delay: 0 },
+  { rx: 255, ry: 86, rot: -12, delay: 150, accent: true },
+  { rx: 180, ry: 60, rot: -12, delay: 300 },
+  { rx: 420, ry: 150, rot: -12, delay: 450 },
+];
+---
+<svg viewBox="-460 -220 920 440" class="orbit-draw pointer-events-none absolute inset-0 m-auto h-full w-full max-w-[1100px] text-fg" fill="none" aria-hidden="true">
+  {rings.map((r) => (
+    <ellipse rx={r.rx} ry={r.ry} transform={`rotate(${r.rot})`} stroke={r.accent ? 'var(--accent)' : 'currentColor'}
+      stroke-opacity={r.accent ? 0.9 : 0.22} stroke-width={r.accent ? 1.2 : 0.8} pathLength="1200"
+      style={`--delay:${r.delay}ms`} />
+  ))}
+  <path d="M-440 0H440M0 -210V210" stroke="currentColor" stroke-opacity=".1" stroke-width=".6" pathLength="1200" style="--delay:600ms" />
+  <circle r="5" fill="var(--accent)" class="orbit-body" style="offset-path: path('M 249.4 -53 A 255 86 -12 1 1 -249.4 53 A 255 86 -12 1 1 249.4 -53'); --dur: 90s" />
+  <circle r="2.5" cx="-322" cy="-46" fill="currentColor" opacity=".5" />
+  <circle r="2" cx="176" cy="-25" fill="currentColor" opacity=".5" />
+</svg>

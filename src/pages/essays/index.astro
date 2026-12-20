@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import EssayRow from '../../components/EssayRow.astro';
+import FieldsList from '../../components/FieldsList.astro';
+import { getEssays } from '../../lib/essays';
+const essays = await getEssays();
+---
+<BaseLayout title="Essays" description="Every essay published in Akashic, newest first.">
+  <PageIntro kicker="Essays" title="The essays" lede="Every essay in the archive, newest first." />
+  <div class="shell grid gap-14 py-14 lg:grid-cols-[1fr_17rem] lg:gap-20">
+    <ol>{essays.map((e, i) => <EssayRow essay={e} index={essays.length - i} />)}</ol>
+    <aside><div class="lg:sticky lg:top-24"><FieldsList essays={essays} /></div></aside>
+  </div>
+</BaseLayout>

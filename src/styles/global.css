@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/newsreader/standard.css';
+@import '@fontsource-variable/newsreader/standard-italic.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ── Palette ─────────────────────────────────────────────────────────── */
+:root {
+  --bg: #f9f8f4;
+  --surface: #eeece5;
+  --fg: #202526;
+  --muted: #5b5f5c; /* 6.3:1 on bg */
+  --faint: #8b8d86; /* decorative lines only */
+  --rule: #d9d6cc;
+  --accent: #82642d; /* 5.4:1 on bg */
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #101315;
+  --surface: #191e22;
+  --fg: #eee8da;
+  --muted: #a7a398; /* 7.6:1 on bg */
+  --faint: #5d5f5c;
+  --rule: #2a3035;
+  --accent: #c5ab79; /* 8.8:1 on bg */
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --font-serif: 'Newsreader Variable', 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────── */
+@utility meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@utility shell {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 250ms var(--ease-out-soft);
+  &:hover, &:focus-visible, &[aria-current='page'] { background-size: 100% 1px; }
+}
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--fg); color: var(--bg); padding: .5rem 1rem;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Reveal on scroll (progressive: content is visible without JS). */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 600ms var(--ease-out-soft), transform 600ms var(--ease-out-soft);
+}
+.js [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* Orbit drawing */
+.orbit-draw path, .orbit-draw ellipse, .orbit-draw circle.draw {
+  stroke-dasharray: var(--len, 1200);
+  stroke-dashoffset: var(--len, 1200);
+  animation: orbit-draw 2.4s var(--ease-out-soft) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes orbit-draw { to { stroke-dashoffset: 0; } }
+.orbit-body { offset-rotate: 0deg; animation: orbit-travel var(--dur, 60s) linear infinite; }
+@keyframes orbit-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+/* View transitions */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .orbit-body { animation: none; }
+  .js [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* ── Prose: the reading column ───────────────────────────────────────── */
+.prose {
+  font-family: var(--font-serif);
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  line-height: 1.68;
+  max-width: 68ch;
+  font-optical-sizing: auto;
+}
+.prose > * + * { margin-top: 1.25em; }
+.prose h2 { font-size: 1.65em; line-height: 1.2; margin-top: 2.2em; }
+.prose h3 { font-size: 1.3em; line-height: 1.3; margin-top: 1.8em; }
+.prose h2 + *, .prose h3 + * { margin-top: .7em; }
+.prose a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-thickness 150ms; }
+.prose a:hover { text-decoration-thickness: 2px; }
+.prose strong { font-weight: 600; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose ul { list-style: none; }
+.prose ul > li { position: relative; }
+.prose ul > li::before { content: ''; position: absolute; left: -1.1em; top: .72em; width: .35em; height: .35em; border: 1px solid var(--accent); border-radius: 50%; }
+.prose ol { list-style: decimal; }
+.prose ol > li::marker { font-family: var(--font-mono); font-size: .8em; color: var(--accent); }
+.prose li + li { margin-top: .4em; }
+.prose blockquote { border-left: 1px solid var(--accent); padding-left: 1.25em; font-style: italic; color: var(--muted); }
+.prose hr { border: 0; text-align: center; margin-block: 2.5em; }
+.prose hr::before { content: '∗  ∗  ∗'; color: var(--accent); letter-spacing: .4em; font-family: var(--font-mono); }
+.prose code:not(pre code) { font-family: var(--font-mono); font-size: .82em; background: var(--surface); padding: .1em .35em; border-radius: 3px; }
+.prose pre { font-size: .8rem; line-height: 1.6; padding: 1.1rem 1.25rem; overflow-x: auto; border: 1px solid var(--rule); background: var(--surface) !important; border-radius: 4px; }
+.prose pre code { font-family: var(--font-mono); }
+[data-theme='dark'] .prose .astro-code, [data-theme='dark'] .prose .astro-code span { color: var(--shiki-dark) !important; }
+.prose table { width: 100%; font-family: var(--font-sans); font-size: .9rem; border-collapse: collapse; }
+.prose th { text-align: left; font-weight: 500; border-bottom: 1px solid var(--fg); padding: .5rem .75rem .5rem 0; }
+.prose td { border-bottom: 1px solid var(--rule); padding: .5rem .75rem .5rem 0; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .5em; }
+.prose > p:first-of-type::first-letter {
+  font-size: 3.4em; float: left; line-height: .85; padding: .08em .12em 0 0; color: var(--accent);
+}
+/* Footnotes (GFM) */
+.prose sup a { font-family: var(--font-mono); font-size: .7em; text-decoration: none; color: var(--accent); padding-inline: .1em; }
+.prose .footnotes { margin-top: 3.5em; padding-top: 1.5em; border-top: 1px solid var(--rule); font-size: .85em; color: var(--muted); }
+.prose .footnotes h2 { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; margin-top: 0; }
+.prose .footnotes ol { margin-top: 1em; }

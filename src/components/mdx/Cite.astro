@@ -1,0 +1,5 @@
+---
+interface Props { id: string; n: number }
+const { id, n } = Astro.props;
+---
+<a href={`#ref-${id}`} class="cite font-mono !text-[0.7em] !no-underline text-accent align-super" aria-label={`Reference ${n}`}>[{n}]</a>

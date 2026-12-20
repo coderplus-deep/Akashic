@@ -1,0 +1,8 @@
+---
+interface Props { label?: string }
+const { label = 'Note' } = Astro.props;
+---
+<aside class="my-8 border-l border-accent bg-surface/60 py-4 pl-5 pr-4 font-sans text-[0.95rem] leading-relaxed">
+  <p class="meta mb-1 text-accent">{label}</p>
+  <div class="[&>p+p]:mt-3"><slot /></div>
+</aside>

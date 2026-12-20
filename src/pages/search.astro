@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+---
+<BaseLayout title="Search" description="Search the Akashic archive.">
+  <PageIntro kicker="Search" title="Search the archive">
+    <form role="search" class="mt-10 max-w-2xl" data-search-form action="/search">
+      <label for="q" class="sr-only">Search essays</label>
+      <div class="flex items-center gap-3 border-b border-fg pb-2 focus-within:border-accent">
+        <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-muted" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m20 20-4.6-4.6" stroke-linecap="round" /></svg>
+        <input id="q" name="q" type="search" autocomplete="off" placeholder="Titles, fields, ideas…" class="w-full bg-transparent font-serif text-2xl outline-none placeholder:text-muted/70 focus-visible:outline-none" data-search-input />
+      </div>
+    </form>
+  </PageIntro>
+  <div class="shell py-10">
+    <p class="meta mb-6" aria-live="polite" data-search-status>Type to search titles, descriptions and full text.</p>
+    <ol data-search-results></ol>
+  </div>
+</BaseLayout>
+
+<script>
+  type Item = { url: string; title: string; description: string; field: string; tags: string[]; date: string; text: string };
+  let index: Item[] | null = null;
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  function score(item: Item, terms: string[]) {
+    let s = 0;
+    for (const t of terms) {
+      const title = item.title.toLowerCase().includes(t), desc = item.description.toLowerCase().includes(t);
+      const meta = item.field.toLowerCase().includes(t) || item.tags.some((g) => g.toLowerCase().includes(t));
+      const body = item.text.toLowerCase().includes(t);
+      if (!title && !desc && !meta && !body) return 0;
+      s += (title ? 6 : 0) + (meta ? 3 : 0) + (desc ? 2 : 0) + (body ? 1 : 0);
+    }
+    return s;
+  }
+
+  async function setup() {
+    const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+    const out = document.querySelector<HTMLOListElement>('[data-search-results]');
+    const status = document.querySelector<HTMLElement>('[data-search-status]');
+    const form = document.querySelector<HTMLFormElement>('[data-search-form]');
+    if (!input || !out || !status || !form) return;
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    const run = async () => {
+      const q = input.value.trim().toLowerCase();
+      const url = new URL(location.href);
+      if (q) url.searchParams.set('q', input.value.trim()); else url.searchParams.delete('q');
+      history.replaceState(history.state, '', url);
+      if (!q) { out.innerHTML = ''; status.textContent = 'Type to search titles, descriptions and full text.'; return; }
+      index ??= await fetch('/search.json').then((r) => r.json());
+      const terms = q.split(/\s+/);
+      const hits = index!.map((i) => ({ i, s: score(i, terms) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+      status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : 'No essays match that search.';
+      out.innerHTML = hits.map(({ i }) => `
+        <li class="border-t border-rule last:border-b">
+          <a href="${esc(i.url)}" class="group block py-6">
+            <p class="meta mb-2">${esc(i.field)} · ${esc(i.date)}</p>
+            <h2 class="font-serif text-2xl transition-colors group-hover:text-accent">${esc(i.title)}</h2>
+            <p class="mt-2 max-w-[60ch] text-muted">${esc(i.description)}</p>
+          </a>
+        </li>`).join('');
+    };
+    input.value = new URL(location.href).searchParams.get('q') ?? '';
+    input.addEventListener('input', run);
+    input.focus();
+    if (input.value) run();
+  }
+  document.addEventListener('astro:page-load', () => { if (location.pathname.startsWith('/search')) setup(); });
+</script>
