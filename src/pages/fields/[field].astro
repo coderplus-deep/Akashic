@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import EssayRow from '../../components/EssayRow.astro';
+import FieldsList from '../../components/FieldsList.astro';
+import { getEssays, type Essay } from '../../lib/essays';
+import { FIELDS, FIELD_KEYS, type FieldKey } from '../../consts';
+
+export async function getStaticPaths() {
+  const essays = await getEssays();
+  return FIELD_KEYS.map((field) => ({ params: { field }, props: { field, essays } }));
+}
+interface Props { field: FieldKey; essays: Essay[] }
+const { field, essays } = Astro.props;
+const list = essays.filter((e) => e.data.field === field);
+const label = FIELDS[field].label;
+---
+<BaseLayout title={label} description={`Essays on ${label.toLowerCase()} in Akashic.`}>
+  <PageIntro kicker="Field of inquiry" title={label} />
+  <div class="shell grid gap-14 py-14 lg:grid-cols-[1fr_17rem] lg:gap-20">
+    {list.length ? <ol>{list.map((e, i) => <EssayRow essay={e} index={i + 1} />)}</ol>
+      : <p class="border-t border-rule pt-6 font-serif text-lg text-muted">No essays in {label.toLowerCase()} yet.</p>}
+    <aside><div class="lg:sticky lg:top-24"><FieldsList essays={essays} current={field} /></div></aside>
+  </div>
+</BaseLayout>

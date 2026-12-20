@@ -1,0 +1,31 @@
+---
+import Artwork from './Artwork.astro';
+import type { Essay } from '../lib/essays';
+import { formatDate, isoDate, readingTime } from '../lib/essays';
+import { FIELDS } from '../consts';
+interface Props { essay: Essay }
+const { essay } = Astro.props;
+const d = essay.data;
+---
+<section aria-labelledby="featured-title" class="border-y border-rule bg-surface/50">
+  <div class="shell grid items-center gap-8 py-12 md:grid-cols-[1.25fr_1fr] md:gap-14 md:py-16">
+    <a href={`/essays/${essay.id}`} tabindex="-1" aria-hidden="true" class="block" data-reveal>
+      <Artwork motif={d.artwork} seed={essay.id} class="aspect-[16/10] border border-rule transition-transform duration-500 ease-out hover:scale-[1.01]" plate={`Plate I · ${FIELDS[d.field].label}`} />
+    </a>
+    <div data-reveal>
+      <p class="meta flex items-center gap-3"><span class="h-px w-8 bg-accent"></span>Featured essay</p>
+      <h2 id="featured-title" class="mt-5 text-[2.1rem] leading-[1.08] sm:text-[2.7rem]">
+        <a href={`/essays/${essay.id}`} class="transition-colors duration-200 hover:text-accent" transition:name={`title-${essay.id}`}>{d.title}</a>
+      </h2>
+      <p class="mt-5 font-serif text-lg leading-relaxed text-muted">{d.description}</p>
+      <p class="meta mt-6">
+        <time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate)}</time> · {readingTime(essay.body)} min read
+        {d.placeholder && <span class="ml-2 border border-rule px-1.5 py-0.5">Placeholder</span>}
+      </p>
+      <a href={`/essays/${essay.id}`} class="group mt-8 inline-flex items-center gap-2 text-sm font-medium">
+        <span class="link-underline">Read the essay</span>
+        <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+      </a>
+    </div>
+  </div>
+</section>

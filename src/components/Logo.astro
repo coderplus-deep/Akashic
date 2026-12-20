@@ -1,0 +1,18 @@
+---
+/**
+ * The orbital A: two strokes meet at an apex; the crossbar is replaced by a
+ * tilted orbit carrying a single body. Uses currentColor + the accent token.
+ */
+interface Props { size?: number; class?: string; title?: string }
+const { size = 32, class: cls = '', title } = Astro.props;
+---
+<svg
+  width={size} height={size} viewBox="0 0 48 48" fill="none"
+  class={cls} role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'}
+>
+  {title && <title>{title}</title>}
+  <path d="M10 41 L24 7 L38 41" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="24" cy="28" rx="19" ry="6.2" transform="rotate(-14 24 28)" stroke="var(--accent)" stroke-width="1.4" />
+  <circle cx="41.6" cy="23.4" r="2.4" fill="var(--accent)" />
+  <circle cx="24" cy="7" r="1.3" fill="currentColor" />
+</svg>

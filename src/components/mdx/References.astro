@@ -1,0 +1,17 @@
+---
+/** Bibliography list. Pass entries as { id, text, url? }. Cite inline with <Cite id="…" />. */
+interface Ref { id: string; text: string; url?: string }
+interface Props { items: Ref[] }
+const { items } = Astro.props;
+---
+<section class="mt-14 border-t border-rule pt-6 font-sans" aria-labelledby="references">
+  <h2 id="references" class="meta !mt-0 !font-mono !text-[0.72rem]">References</h2>
+  <ol class="mt-4 space-y-3 !pl-0 text-sm text-muted" style="list-style:none">
+    {items.map((r, i) => (
+      <li id={`ref-${r.id}`} class="grid grid-cols-[2rem_1fr] scroll-mt-24">
+        <span class="font-mono text-accent">[{i + 1}]</span>
+        <span>{r.text}{r.url && <> <a href={r.url} class="break-all">{r.url}</a></>}</span>
+      </li>
+    ))}
+  </ol>
+</section>

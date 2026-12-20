@@ -1,0 +1,25 @@
+---
+import type { Essay } from '../lib/essays';
+import { formatDate, isoDate, readingTime } from '../lib/essays';
+import { FIELDS } from '../consts';
+interface Props { essay: Essay; index: number }
+const { essay, index } = Astro.props;
+const d = essay.data;
+---
+<li data-reveal class="group border-t border-rule last:border-b">
+  <a href={`/essays/${essay.id}`} class="grid grid-cols-[2.5rem_1fr] gap-x-4 py-7 sm:grid-cols-[3.5rem_1fr_auto] sm:gap-x-6">
+    <span class="font-mono text-sm text-accent tabular-nums">{String(index).padStart(2, '0')}</span>
+    <div>
+      <p class="meta mb-2">
+        {FIELDS[d.field].label}
+        {d.placeholder && <span class="ml-2 border border-rule px-1.5 py-0.5">Placeholder</span>}
+      </p>
+      <h3 class="font-serif text-[1.55rem] leading-tight transition-colors duration-200 group-hover:text-accent sm:text-[1.8rem]">{d.title}</h3>
+      <p class="mt-2 max-w-[60ch] text-[0.95rem] leading-relaxed text-muted">{d.description}</p>
+    </div>
+    <p class="meta col-start-2 mt-3 sm:col-start-3 sm:mt-1 sm:text-right">
+      <time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate, 'short')}</time>
+      <span class="block sm:mt-1">{readingTime(essay.body)} min read</span>
+    </p>
+  </a>
+</li>

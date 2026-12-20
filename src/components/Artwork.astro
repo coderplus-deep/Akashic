@@ -1,0 +1,85 @@
+---
+/**
+ * Generative manuscript-style illustration. Deterministic: the same seed always
+ * draws the same plate, so artwork is stable between builds.
+ */
+interface Props {
+  motif: 'orbit' | 'lattice' | 'wave' | 'ledger' | 'spiral' | 'grid';
+  seed: string;
+  label?: string;
+  class?: string;
+  plate?: string;
+}
+const { motif, seed, label, class: cls = '', plate } = Astro.props;
+
+let h = 2166136261;
+for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+const rand = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+
+const W = 800, H = 500, cx = W / 2, cy = H / 2;
+const f = (n: number) => n.toFixed(1);
+type El = { d?: string; c?: [number, number, number]; e?: [number, number, number, number, number]; accent?: boolean; w?: number; fill?: boolean; dash?: string };
+const els: El[] = [];
+
+if (motif === 'orbit') {
+  const tilt = -10 - rand() * 14;
+  for (let i = 1; i <= 6; i++) els.push({ e: [cx, cy, 50 + i * 52, 18 + i * 19, tilt], accent: i === 4, w: i === 4 ? 1.4 : 0.8 });
+  els.push({ c: [cx, cy, 16], fill: true, accent: true });
+  for (let i = 1; i <= 6; i++) {
+    const a = rand() * Math.PI * 2, rx = 50 + i * 52, ry = 18 + i * 19, t = (tilt * Math.PI) / 180;
+    const x = rx * Math.cos(a), y = ry * Math.sin(a);
+    els.push({ c: [cx + x * Math.cos(t) - y * Math.sin(t), cy + x * Math.sin(t) + y * Math.cos(t), 3 + rand() * 4], fill: true, accent: i === 4 });
+  }
+} else if (motif === 'lattice') {
+  const pts: [number, number][] = [];
+  for (let x = 80; x <= W - 80; x += 64) for (let y = 70; y <= H - 70; y += 60) pts.push([x + (rand() - .5) * 14, y + (rand() - .5) * 14]);
+  pts.forEach(([x, y]) => els.push({ c: [x, y, 2.2], fill: true }));
+  for (let i = 0; i < 26; i++) { const a = pts[Math.floor(rand() * pts.length)], b = pts[Math.floor(rand() * pts.length)]; if (Math.hypot(a[0]-b[0], a[1]-b[1]) < 220) els.push({ d: `M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}`, accent: i % 5 === 0, w: .9 }); }
+  els.push({ c: [cx, cy, 120], dash: '2 6' });
+} else if (motif === 'wave') {
+  for (let k = 0; k < 9; k++) {
+    const amp = 20 + rand() * 50, freq = 1 + rand() * 2.2, ph = rand() * 6, y0 = 80 + k * 42;
+    let d = '';
+    for (let x = 40; x <= W - 40; x += 8) d += `${x === 40 ? 'M' : 'L'}${x} ${f(y0 + amp * Math.sin((x / W) * freq * Math.PI * 2 + ph) * Math.exp(-((x - cx) ** 2) / 90000))}`;
+    els.push({ d, accent: k === 4, w: k === 4 ? 1.5 : .8 });
+  }
+} else if (motif === 'ledger') {
+  for (let y = 70; y <= H - 50; y += 30) els.push({ d: `M60 ${y}H${W - 60}`, w: .5 });
+  [160, 520, 640].forEach((x) => els.push({ d: `M${x} 50V${H - 40}`, w: .5, accent: x === 160 }));
+  let v = H / 2, d = 'M180 ' + v;
+  for (let x = 200; x <= 500; x += 20) { v = Math.min(H - 80, Math.max(80, v + (rand() - .48) * 60)); d += `L${x} ${f(v)}`; }
+  els.push({ d, accent: true, w: 1.6 });
+  for (let y = 85; y <= H - 60; y += 30) els.push({ d: `M${560 + rand()*30} ${y}h${30 + rand() * 50}`, w: 2 });
+} else if (motif === 'spiral') {
+  const b = 0.1759; let d = '';
+  for (let t = 0; t < 6 * Math.PI; t += .05) { const r = 4 * Math.exp(b * t); d += `${t === 0 ? 'M' : 'L'}${f(cx + r * Math.cos(t))} ${f(cy - r * Math.sin(t))}`; }
+  els.push({ d, accent: true, w: 1.4 });
+  for (let i = 1; i <= 5; i++) els.push({ c: [cx, cy, i * 44], w: .5, dash: i % 2 ? '1 5' : undefined });
+  for (let a = 0; a < 12; a++) { const t = (a / 12) * Math.PI * 2; els.push({ d: `M${cx} ${cy}L${f(cx + 230 * Math.cos(t))} ${f(cy + 230 * Math.sin(t))}`, w: .4 }); }
+} else {
+  for (let i = -4; i <= 4; i++) els.push({ e: [cx, cy, Math.abs(Math.cos((i / 9) * Math.PI)) * 220 + 0.1, 220, 0], w: .6, accent: i === 0 });
+  for (let j = -3; j <= 3; j++) { const y = cy + j * 55, half = Math.sqrt(Math.max(0, 220 ** 2 - (j * 55) ** 2)); els.push({ d: `M${f(cx - half)} ${y}H${f(cx + half)}`, w: .6 }); }
+  for (let i = 0; i < 40; i++) els.push({ c: [40 + rand() * (W - 80), 30 + rand() * (H - 60), rand() * 1.8 + .4], fill: true, accent: i < 3 });
+}
+---
+<figure class={`relative overflow-hidden bg-surface ${cls}`} aria-label={label} role={label ? 'img' : undefined}>
+  <svg viewBox={`0 0 ${W} ${H}`} class="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <pattern id={`rule-${seed}`} width="24" height="24" patternUnits="userSpaceOnUse">
+        <path d="M24 0H0V24" fill="none" stroke="var(--rule)" stroke-width=".5" />
+      </pattern>
+    </defs>
+    <rect width={W} height={H} fill={`url(#rule-${seed})`} opacity=".6" />
+    <g fill="none" stroke="var(--fg)" opacity=".85">
+      {els.map((el) => {
+        const stroke = el.accent ? 'var(--accent)' : 'var(--fg)';
+        const common = { stroke: el.fill ? 'none' : stroke, 'stroke-width': el.w ?? .8, fill: el.fill ? stroke : 'none', 'stroke-dasharray': el.dash };
+        if (el.d) return <path d={el.d} {...common} />;
+        if (el.c) return <circle cx={f(el.c[0])} cy={f(el.c[1])} r={f(el.c[2])} {...common} />;
+        if (el.e) return <ellipse cx={el.e[0]} cy={el.e[1]} rx={f(el.e[2])} ry={f(el.e[3])} transform={`rotate(${f(el.e[4])} ${el.e[0]} ${el.e[1]})`} {...common} />;
+        return null;
+      })}
+    </g>
+  </svg>
+  {plate && <figcaption class="meta absolute bottom-3 left-4 !text-[0.62rem]">{plate}</figcaption>}
+</figure>

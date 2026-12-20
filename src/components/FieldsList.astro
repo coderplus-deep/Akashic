@@ -1,0 +1,24 @@
+---
+import { FIELDS, FIELD_KEYS } from '../consts';
+import type { Essay } from '../lib/essays';
+interface Props { essays: Essay[]; current?: string }
+const { essays, current } = Astro.props;
+const count = (k: string) => essays.filter((e) => e.data.field === k).length;
+---
+<nav aria-labelledby="fields-h">
+  <h2 id="fields-h" class="meta mb-5">Fields of inquiry</h2>
+  <ul class="border-t border-rule">
+    {FIELD_KEYS.map((k) => (
+      <li class="border-b border-rule">
+        <a href={`/fields/${k}`} aria-current={current === k ? 'page' : undefined}
+          class="group flex items-baseline justify-between py-3 aria-[current=page]:text-accent">
+          <span class="flex items-baseline gap-3">
+            <span class="w-4 text-center font-mono text-sm text-accent" aria-hidden="true">{FIELDS[k].glyph}</span>
+            <span class="font-serif text-lg transition-transform duration-200 group-hover:translate-x-1">{FIELDS[k].label}</span>
+          </span>
+          <span class="font-mono text-xs text-muted tabular-nums">{count(k)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

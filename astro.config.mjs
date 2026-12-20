@@ -1,0 +1,26 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import { unified } from '@astrojs/markdown-remark';
+
+// Set SITE_URL in Vercel (Project → Settings → Environment Variables) once you
+// have a domain. It is used for canonical links, the sitemap, RSS and OG images.
+const site = process.env.SITE_URL ?? 'https://akashic.vercel.app';
+
+export default defineConfig({
+  site,
+  output: 'static',
+  trailingSlash: 'ignore',
+  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
+  integrations: [mdx(), react(), sitemap()],
+  markdown: {
+    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark-dimmed' } },
+  },
+  vite: { plugins: [tailwindcss()] },
+});

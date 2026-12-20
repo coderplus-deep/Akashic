@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Logo from '../components/Logo.astro';
+import { SITE, FIELDS, FIELD_KEYS } from '../consts';
+---
+<BaseLayout title="About" description={`About Akashic and its author, ${SITE.author}.`}>
+  <PageIntro kicker="About" title="About Akashic" />
+  <div class="shell grid gap-14 py-14 lg:grid-cols-[minmax(0,68ch)_1fr] lg:gap-20">
+    <div class="prose">
+      <p>
+        <em>Akashic</em> takes its name from <em>ākāśa</em>, the Sanskrit word for the sky or ether. It is an independent publication: one person reading widely, thinking slowly, and writing essays across the fields listed here.
+      </p>
+      <h2 id="the-author">The author</h2>
+      <p class="rounded-sm border border-dashed border-rule p-4 font-sans text-base text-muted">
+        <strong class="text-fg">Placeholder bio.</strong> Replace this paragraph with a short introduction to {SITE.author}, written in your own words: who you are, what you study, and why you write. Edit it in <code>src/pages/about.astro</code>.
+      </p>
+      <h2 id="what-to-expect">What to expect</h2>
+      <p>
+        Essays are long-form and published when they are ready, not on a schedule. Each one names its sources, and corrections are noted in the essay with an updated date.
+      </p>
+      <h2 id="contact">Contact</h2>
+      <p>
+        The easiest way to follow along is the <a href="/rss.xml">RSS feed</a>. Other links are in the footer.
+      </p>
+    </div>
+    <aside class="lg:pt-2">
+      <div class="border border-rule p-6 lg:sticky lg:top-24">
+        <Logo size={56} />
+        <p class="mt-5 font-serif text-xl italic leading-snug">{SITE.tagline}</p>
+        <h2 class="meta mt-8 mb-3">Fields</h2>
+        <ul class="flex flex-wrap gap-2">
+          {FIELD_KEYS.map((k) => <li><a href={`/fields/${k}`} class="meta block border border-rule px-2 py-1 transition-colors hover:border-accent hover:text-fg">{FIELDS[k].label}</a></li>)}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

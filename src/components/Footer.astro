@@ -1,0 +1,49 @@
+---
+import Logo from './Logo.astro';
+import { SITE, FIELDS, FIELD_KEYS } from '../consts';
+const year = new Date().getFullYear();
+const socials = [
+  { label: 'GitHub', href: SITE.social.github },
+  { label: 'X', href: SITE.social.x },
+  { label: 'LinkedIn', href: SITE.social.linkedin },
+  { label: 'Email', href: SITE.social.email ? `mailto:${SITE.social.email}` : '' },
+].filter((s) => s.href);
+---
+<footer class="mt-auto border-t border-rule">
+  <div class="shell grid gap-12 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="max-w-xs">
+      <a href="/" class="flex items-center gap-2.5" aria-label="Akashic — home">
+        <Logo size={28} />
+        <span class="font-serif text-xl">Akashic</span>
+      </a>
+      <p class="mt-4 font-serif text-lg italic leading-snug text-muted">{SITE.tagline}</p>
+      <p class="mt-6 text-sm text-muted">Written and edited by <a href="/about" class="link-underline text-fg">{SITE.author}</a>.</p>
+    </div>
+    <div>
+      <h2 class="meta mb-4">Read</h2>
+      <ul class="space-y-2 text-sm">
+        <li><a class="link-underline" href="/essays">All essays</a></li>
+        <li><a class="link-underline" href="/archive">Archive</a></li>
+        <li><a class="link-underline" href="/search">Search</a></li>
+        <li><a class="link-underline" href="/rss.xml">RSS feed</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="meta mb-4">Fields</h2>
+      <ul class="space-y-2 text-sm">
+        {FIELD_KEYS.map((k) => <li><a class="link-underline" href={`/fields/${k}`}>{FIELDS[k].label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="meta mb-4">Elsewhere</h2>
+      <ul class="space-y-2 text-sm">
+        {socials.map((s) => <li><a class="link-underline" href={s.href} rel="me noopener">{s.label}</a></li>)}
+        <li><a class="link-underline" href="/about">About</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="shell flex flex-col gap-2 border-t border-rule py-6 sm:flex-row sm:justify-between">
+    <p class="meta">© {year} {SITE.author}</p>
+    <p class="meta">Set in Newsreader &amp; Geist</p>
+  </div>
+</footer>
