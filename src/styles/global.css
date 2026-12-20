@@ -105,21 +105,14 @@
 .skip-link:focus { top: 1rem; }
 
 /* Reveal on scroll (progressive: content is visible without JS). */
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 600ms var(--ease-out-soft), transform 600ms var(--ease-out-soft);
-}
-.js [data-reveal].is-visible { opacity: 1; transform: none; }
-
-/* Orbit drawing */
-.orbit-draw path, .orbit-draw ellipse, .orbit-draw circle.draw {
-  stroke-dasharray: var(--len, 1200);
-  stroke-dashoffset: var(--len, 1200);
-  animation: orbit-draw 2.4s var(--ease-out-soft) forwards;
-  animation-delay: var(--delay, 0ms);
-}
-@keyframes orbit-draw { to { stroke-dashoffset: 0; } }
+/* Motion (driven by GSAP in src/lib/motion.ts). These are the starting
+   states; JS animates to the finished state, or sets it at once for reduced motion. */
+.js [data-reveal] { opacity: 0; transform: translateY(18px); }
+.js [data-reveal-clip] { clip-path: inset(0% 100% 0% 0%); }
+.js [data-hero-item] { visibility: hidden; }
+.orbit-draw path, .orbit-draw ellipse { stroke-dasharray: 1200; }
+.js .orbit-draw path, .js .orbit-draw ellipse { stroke-dashoffset: 1200; }
+.js .orbit-draw .orbit-body { opacity: 0; }
 .orbit-body { offset-rotate: 0deg; animation: orbit-travel var(--dur, 60s) linear infinite; }
 @keyframes orbit-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 
@@ -135,6 +128,10 @@
   }
   .orbit-body { animation: none; }
   .js [data-reveal] { opacity: 1; transform: none; }
+  .js [data-reveal-clip] { clip-path: none; }
+  .js [data-hero-item] { visibility: visible; }
+  .js .orbit-draw path, .js .orbit-draw ellipse { stroke-dashoffset: 0; }
+  .js .orbit-draw .orbit-body { opacity: 1; }
 }
 
 /* ── Prose: the reading column ───────────────────────────────────────── */

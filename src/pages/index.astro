@@ -12,17 +12,17 @@ const featured = essays.find((e) => e.data.featured) ?? essays[0];
 const recent = essays.filter((e) => e !== featured).slice(0, 6);
 ---
 <BaseLayout>
-  <section class="relative isolate overflow-hidden">
+  <section data-hero class="relative isolate overflow-hidden">
     <OrbitHero />
-    <div class="shell relative flex min-h-[min(78vh,640px)] flex-col items-center justify-center py-20 text-center">
-      <p class="meta hero-in" style="--i:0">An independent publication</p>
-      <h1 class="hero-in mt-6 max-w-[14ch] text-[clamp(2.9rem,8vw,6.2rem)] leading-[0.98]" style="--i:1">
+    <div data-hero-content class="shell relative flex min-h-[min(78vh,640px)] flex-col items-center justify-center py-20 text-center">
+      <p data-hero-item class="meta">An independent publication</p>
+      <h1 data-hero-item data-hero-title class="mt-6 max-w-[14ch] text-[clamp(2.9rem,8vw,6.2rem)] leading-[0.98]">
         An archive of <em class="text-accent">endless</em> curiosity.
       </h1>
-      <p class="hero-in mt-7 max-w-[46ch] font-serif text-[1.2rem] leading-relaxed text-muted sm:text-[1.3rem]" style="--i:2">
+      <p data-hero-item class="mt-7 max-w-[46ch] font-serif text-[1.2rem] leading-relaxed text-muted sm:text-[1.3rem]">
         Long-form essays on science, mathematics, technology, finance, economics, philosophy and society, written by {SITE.author}.
       </p>
-      <div class="hero-in mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm" style="--i:3">
+      <div data-hero-item class="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
         <a href="/essays" class="group inline-flex items-center gap-2"><span class="link-underline">Begin reading</span><span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">→</span></a>
         <a href="/about" class="link-underline text-muted hover:text-fg">About the archive</a>
       </div>
@@ -33,7 +33,7 @@ const recent = essays.filter((e) => e !== featured).slice(0, 6);
 
   <section class="shell grid gap-14 py-20 lg:grid-cols-[1fr_17rem] lg:gap-20">
     <div>
-      <div class="mb-8 flex items-baseline justify-between">
+      <div data-reveal class="mb-8 flex items-baseline justify-between">
         <h2 class="text-3xl">Recent essays</h2>
         <a href="/archive" class="meta link-underline">Full archive</a>
       </div>
@@ -46,13 +46,9 @@ const recent = essays.filter((e) => e !== featured).slice(0, 6);
     <aside class="lg:pt-[4.25rem]">
       <div class="lg:sticky lg:top-24">
         <FieldsList essays={essays} />
-        <p class="mt-8 font-serif italic leading-snug text-muted">New essays by RSS: <a href="/rss.xml" class="text-fg underline decoration-accent underline-offset-4">subscribe</a>.</p>
+        <p data-reveal class="mt-8 font-serif italic leading-snug text-muted">New essays by RSS: <a href="/rss.xml" class="text-fg underline decoration-accent underline-offset-4">subscribe</a>.</p>
       </div>
     </aside>
   </section>
 </BaseLayout>
 
-<style>
-  .hero-in { animation: hero-in 700ms var(--ease-out-soft) both; animation-delay: calc(var(--i) * 90ms + 150ms); }
-  @keyframes hero-in { from { opacity: 0; transform: translateY(10px); } }
-</style>

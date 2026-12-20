@@ -9,7 +9,7 @@ const d = essay.data;
 ---
 <section aria-labelledby="featured-title" class="border-y border-rule bg-surface/50">
   <div class="shell grid items-center gap-8 py-12 md:grid-cols-[1.25fr_1fr] md:gap-14 md:py-16">
-    <a href={`/essays/${essay.id}`} tabindex="-1" aria-hidden="true" class="block" data-reveal>
+    <a href={`/essays/${essay.id}`} tabindex="-1" aria-hidden="true" class="block" data-reveal-clip>
       <Artwork motif={d.artwork} seed={essay.id} class="aspect-[16/10] border border-rule transition-transform duration-500 ease-out hover:scale-[1.01]" plate={`Plate I · ${FIELDS[d.field].label}`} />
     </a>
     <div data-reveal>
