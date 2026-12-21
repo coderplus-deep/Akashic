@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Akashic Orbit monogram"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 77 L48 15 L74 77" stroke="#EEE8DA" stroke-width="4.5"/>
+        <path d="M33.5 53 L62.5 53" stroke="#EEE8DA" stroke-width="3.5"/>
+        <ellipse cx="48" cy="53" rx="42" ry="15" transform="rotate(-27 48 53)" stroke="#C5AB79" stroke-width="2.7"/>
+        </g><circle cx="85.4" cy="33.9" r="3.4" fill="#C5AB79"/></svg>

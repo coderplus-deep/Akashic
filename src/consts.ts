@@ -9,8 +9,8 @@ export const SITE = {
   social: {
     github: 'https://github.com/coderplus-deep',
     x: '',
-    linkedin: '',
-    email: '',
+    linkedin: 'https://www.linkedin.com/in/deep-patwa-941230332/',
+    email: 'deeppersonal1234@gmail.com',
   },
 } as const;
 
