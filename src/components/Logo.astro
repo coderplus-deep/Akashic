@@ -1,18 +1,21 @@
 ---
 /**
- * The orbital A: two strokes meet at an apex; the crossbar is replaced by a
- * tilted orbit carrying a single body. Uses currentColor + the accent token.
+ * Akashic Orbit monogram: an A whose crossbar sits inside a tilted orbit
+ * carrying a single body. Foreground uses currentColor, orbit the accent token,
+ * so it follows the light/dark theme (matches akashic-orbit-{light,dark}.svg).
  */
 interface Props { size?: number; class?: string; title?: string }
 const { size = 32, class: cls = '', title } = Astro.props;
 ---
 <svg
-  width={size} height={size} viewBox="0 0 48 48" fill="none"
+  width={size} height={size} viewBox="0 0 96 96" fill="none"
   class={cls} role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'}
 >
   {title && <title>{title}</title>}
-  <path d="M10 41 L24 7 L38 41" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-  <ellipse cx="24" cy="28" rx="19" ry="6.2" transform="rotate(-14 24 28)" stroke="var(--accent)" stroke-width="1.4" />
-  <circle cx="41.6" cy="23.4" r="2.4" fill="var(--accent)" />
-  <circle cx="24" cy="7" r="1.3" fill="currentColor" />
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 77 L48 15 L74 77" stroke="currentColor" stroke-width="4.5" />
+    <path d="M33.5 53 L62.5 53" stroke="currentColor" stroke-width="3.5" />
+    <ellipse cx="48" cy="53" rx="42" ry="15" transform="rotate(-27 48 53)" stroke="var(--accent)" stroke-width="2.7" />
+  </g>
+  <circle cx="85.4" cy="33.9" r="3.4" fill="var(--accent)" />
 </svg>

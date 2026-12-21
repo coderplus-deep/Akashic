@@ -16,11 +16,12 @@ export async function renderOg({ title, kicker }: { title: string; kicker: strin
   const logo = {
     type: 'svg',
     props: {
-      width: 64, height: 64, viewBox: '0 0 48 48', fill: 'none',
+      width: 64, height: 64, viewBox: '0 0 96 96', fill: 'none',
       children: [
-        { type: 'path', props: { d: 'M10 41 L24 7 L38 41', stroke: '#EEE8DA', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
-        { type: 'ellipse', props: { cx: 24, cy: 28, rx: 19, ry: 6.2, transform: 'rotate(-14 24 28)', stroke: '#C5AB79', 'stroke-width': 1.4 } },
-        { type: 'circle', props: { cx: 41.6, cy: 23.4, r: 2.4, fill: '#C5AB79' } },
+        { type: 'path', props: { d: 'M22 77 L48 15 L74 77', stroke: '#EEE8DA', 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } },
+        { type: 'path', props: { d: 'M33.5 53 L62.5 53', stroke: '#EEE8DA', 'stroke-width': 3.5, 'stroke-linecap': 'round' } },
+        { type: 'ellipse', props: { cx: 48, cy: 53, rx: 42, ry: 15, transform: 'rotate(-27 48 53)', stroke: '#C5AB79', 'stroke-width': 2.7 } },
+        { type: 'circle', props: { cx: 85.4, cy: 33.9, r: 3.4, fill: '#C5AB79' } },
       ],
     },
   };

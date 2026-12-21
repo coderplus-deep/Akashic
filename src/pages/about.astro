@@ -8,20 +8,36 @@ import { SITE, FIELDS, FIELD_KEYS } from '../consts';
   <PageIntro kicker="About" title="About Akashic" />
   <div class="shell grid gap-14 py-14 lg:grid-cols-[minmax(0,68ch)_1fr] lg:gap-20">
     <div class="prose">
+      <h2 id="curious-neuron-sparks">A place for the curious neuron sparks!</h2>
+      <p>HEY, I AM DEEP PATWA, an enthusiastic and neurodivergent being :)</p>
       <p>
-        <em>Akashic</em> takes its name from <em>ākāśa</em>, the Sanskrit word for the sky or ether. It is an independent publication: one person reading widely, thinking slowly, and writing essays across the fields listed here.
+        So basically, <span class="note-tip"><button type="button" class="note-tip__trigger" aria-describedby="we-note" aria-expanded="false">we*</button><span role="tooltip" id="we-note" class="note-tip__cloud">we means the neurodivergent species</span></span> may often find ourselves drawn to subjects far beyond the ones we study. Some questions start with something very familiar, others begin with a completely new field, a term, or just a concept we've never quite understood.
       </p>
-      <h2 id="the-author">The author</h2>
-      <p class="rounded-sm border border-dashed border-rule p-4 font-sans text-base text-muted">
-        <strong class="text-fg">Placeholder bio.</strong> Replace this paragraph with a short introduction to {SITE.author}, written in your own words: who you are, what you study, and why you write. Edit it in <code>src/pages/about.astro</code>.
-      </p>
-      <h2 id="what-to-expect">What to expect</h2>
       <p>
-        Essays are long-form and published when they are ready, not on a schedule. Each one names its sources, and corrections are noted in the essay with an updated date.
+        <strong><em>Akashic</em></strong> is a space for those questions and the unique sparkies in your brain that want to take you to the otherworld ! Here at Akashic, I find a reason to investigate them properly, bring together what I learn, and share it with people who might be just as curious.
       </p>
+      <h2 id="why-akashic">Why <em>Akashic?</em></h2>
+      <p>
+        You obviously would search whatever intrigues you. Yes we all do either on our favourite search engine or favourite AI. But, the feeling to be transcended into a different realm through a space crafted especially for the immersion of the mind and soul is otherworldly.
+      </p>
+      <h2 id="whats-behind-akashic">What's behind <em>Akashic?</em></h2>
+      <p>
+        The name is inspired by <em>ākāśa</em>, a Sanskrit word associated with space and the sky or ether, and by the idea of the Akashic Records in esoteric traditions – a non-physical archive of every event, thought, word, emotion, and intention across time. I find the image of an archive of knowledge and experience particularly compelling.
+      </p>
+      <p>
+        For me, Akashic is an archive of my own curiosity, an ongoing exploration of the ideas and systems that shape the world and individuals.
+      </p>
+      <h2 id="what-youll-find-here">What you'll find here</h2>
+      <p>
+        Essays that move across science, mathematics, technology, finance, economics, philosophy and society. Some will be analytical, some exploratory, and others may simply begin with an observation worth following.
+      </p>
+      <p>
+        If an essay leaves you with a new question of your own, I consider that a worthwhile outcome.
+      </p>
+      <p class="font-serif italic">~ Deep Patwa</p>
       <h2 id="contact">Contact</h2>
       <p>
-        The easiest way to follow along is the <a href="/rss.xml">RSS feed</a>. Other links are in the footer.
+        For feedback or just to say hello, write to <a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a>.
       </p>
     </div>
     <aside class="lg:pt-2">
@@ -36,3 +52,40 @@ import { SITE, FIELDS, FIELD_KEYS } from '../consts';
     </aside>
   </div>
 </BaseLayout>
+
+<style>
+  .note-tip { position: relative; display: inline-block; }
+  .note-tip__trigger {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help;
+    text-decoration: underline dotted var(--accent); text-underline-offset: 0.2em;
+  }
+  .note-tip__cloud {
+    position: absolute; left: -0.75rem; bottom: calc(100% + 0.6rem); z-index: 10;
+    width: max-content; max-width: 16rem; padding: 0.5rem 0.85rem;
+    background: var(--surface); color: var(--fg); border: 1px solid var(--accent);
+    border-radius: 1.25rem; font-family: var(--font-sans, sans-serif); font-size: 0.85rem; line-height: 1.35; font-style: normal;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
+  }
+  .note-tip__cloud::after {
+    content: ''; position: absolute; left: 1.4rem; top: 100%; width: 0.6rem; height: 0.6rem;
+    background: var(--surface); border-right: 1px solid var(--accent); border-bottom: 1px solid var(--accent);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .note-tip:hover .note-tip__cloud,
+  .note-tip__trigger:focus-visible + .note-tip__cloud,
+  .note-tip.is-open .note-tip__cloud { opacity: 1; visibility: visible; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) { .note-tip__cloud { transition: none; } }
+</style>
+
+<script>
+  // Tap to toggle on touch screens; Escape closes.
+  document.querySelectorAll<HTMLElement>('.note-tip').forEach((tip) => {
+    const btn = tip.querySelector('button')!;
+    const set = (open: boolean) => { tip.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', () => set(!tip.classList.contains('is-open')));
+    btn.addEventListener('blur', () => set(false));
+    btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  });
+</script>
