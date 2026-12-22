@@ -147,7 +147,7 @@
   gap: 0 3rem;
 }
 @media (min-width: 64rem) {
-  .essay-grid { grid-template-columns: 12rem minmax(0, 36.5rem) minmax(0, 1fr); }
+  .essay-grid { grid-template-columns: 13.25rem minmax(0, 36.5rem) minmax(0, 1fr); }
 }
 
 /* Reading progress: a thin gold rule under the sticky header. */
@@ -467,3 +467,14 @@
 .reactions__btn.is-popping .reactions__emoji { animation: reaction-pop 420ms var(--ease-out-soft); }
 @keyframes reaction-pop { 0% { transform: scale(1); } 35% { transform: scale(1.4) rotate(-8deg); } 100% { transform: scale(1); } }
 .reactions__status { min-height: 1.25rem; margin-top: .75rem; font-family: var(--font-sans); font-size: .82rem; color: var(--muted); }
+.share__buttons { display: flex; gap: .5rem; justify-content: center; }
+.share--row .share__label { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .7rem; }
+.share__icons { display: flex; flex-wrap: wrap; gap: .3rem; }
+.share__icon {
+  display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border-radius: 50%;
+  border: 1px solid var(--rule); color: var(--muted); cursor: pointer; transition: color 200ms, border-color 200ms, background-color 200ms;
+}
+.share__icon:hover, .share__icon:focus-visible { color: var(--accent); border-color: var(--accent); }
+.share__icon svg { width: .95rem; height: .95rem; }
+.share[data-copied] .share__icon[data-share-copy] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.share__copied { min-height: 1.2rem; margin-top: .5rem; font-size: .75rem; color: var(--accent); }

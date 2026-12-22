@@ -100,6 +100,19 @@ export function setupEssay() {
     const menu = box.querySelector<HTMLElement>('[data-share-menu]');
     const status = box.querySelector<HTMLElement>('[data-share-status]');
     const copyLabel = box.querySelector<HTMLElement>('[data-share-copy-label]');
+    box.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => print()));
+    const copyBtn = box.querySelector<HTMLElement>('[data-share-copy]');
+    copyBtn?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); } catch { if (copyLabel) copyLabel.textContent = 'Copy failed'; return; }
+      box.setAttribute('data-copied', '');
+      if (copyLabel) copyLabel.textContent = 'Link copied';
+      if (status) status.textContent = 'Link copied';
+      setTimeout(() => {
+        box.removeAttribute('data-copied');
+        if (copyLabel) copyLabel.textContent = 'Copy link';
+        if (status) status.textContent = '';
+      }, 2200);
+    });
     if (!toggle || !menu) continue;
     const setOpen = (open: boolean) => {
       menu.hidden = !open;
@@ -114,17 +127,6 @@ export function setupEssay() {
     cleanups.push(() => { document.removeEventListener('click', onDoc); document.removeEventListener('keydown', onEsc); });
     menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
 
-    box.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); } catch { if (copyLabel) copyLabel.textContent = 'Copy failed'; return; }
-      box.setAttribute('data-copied', '');
-      if (copyLabel) copyLabel.textContent = 'Link copied';
-      if (status) status.textContent = 'Link copied to clipboard';
-      setTimeout(() => {
-        box.removeAttribute('data-copied');
-        if (copyLabel) copyLabel.textContent = 'Copy link';
-        if (status) status.textContent = '';
-      }, 2200);
-    });
     const native = box.querySelector<HTMLButtonElement>('[data-share-native]');
     if (native && typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches) {
       native.hidden = false;
