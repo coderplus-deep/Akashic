@@ -32,3 +32,12 @@ export const NAV = [
   { href: '/archive', label: 'Archive' },
   { href: '/about', label: 'About' },
 ] as const;
+
+/** Footer row. Each address matches a file in src/content/policies/. */
+export const POLICIES = [
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/terms', label: 'Terms of Use' },
+  { href: '/disclaimer', label: 'Disclaimer' },
+  { href: '/editorial-policy', label: 'Editorial Policy' },
+  { href: '/copyright', label: 'Copyright' },
+] as const;

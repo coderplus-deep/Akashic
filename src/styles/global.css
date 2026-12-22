@@ -190,6 +190,18 @@
 .essay-end__tags { display: flex; flex-wrap: wrap; gap: .5rem; }
 .essay-end__tags li { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: .3rem .6rem; }
 
+/* Policy pages: the essay grid and prose, with a quieter opening and a list of the other policies. */
+.policy .prose > p:first-child { font-size: 1.12em; line-height: 1.55; }
+.policy .prose h2 { font-size: 1.4em; margin-top: 2.1em; font-variant-numeric: lining-nums; word-spacing: .06em; }
+.policy .prose table { min-width: 0; }
+@media (max-width: 40rem) { .policy .prose :is(th, td) { padding-right: .7rem; hyphens: auto; } }
+.policy__toc { max-height: calc(100dvh - 9rem); overflow-y: auto; overscroll-behavior: contain; }
+.policy__more { max-width: 36.5rem; margin-top: 4.5rem; }
+.policy__more a { display: block; padding-block: 1.1rem; border-top: 1px solid var(--rule); }
+.policy__more li:last-child a { border-bottom: 1px solid var(--rule); }
+.policy__more a span { transition: color 200ms; }
+.policy__more a:hover span:first-child { color: var(--accent); }
+
 /* ── Prose: the reading column ───────────────────────────────────────── */
 .prose {
   font-family: var(--font-serif);
@@ -218,7 +230,7 @@
 .prose li + li { margin-top: .4em; }
 .prose hr { border: 0; text-align: center; margin-block: 2.5em; }
 .prose hr::before { content: '∗  ∗  ∗'; color: var(--accent); letter-spacing: .4em; font-family: var(--font-mono); }
-.prose > p:first-of-type::first-letter {
+.essay .prose > p:first-of-type::first-letter {
   font-size: 3.4em; float: left; line-height: .85; padding: .08em .12em 0 0; color: var(--accent);
 }
 .prose img, .prose video, .figure__plate svg { max-width: 100%; height: auto; }
@@ -364,7 +376,7 @@
 .prose .explainer { margin-block: 2.5em; }
 
 @media print {
-  header.sticky, .reading-progress, .toc-mobile, .essay-grid > aside, .share, .sources, .sources-panel, [aria-labelledby='related-h'] { display: none !important; }
+  header.sticky, .reading-progress, .toc-mobile, .policy__more, .essay-grid > aside, .share, .sources, .sources-panel, [aria-labelledby='related-h'] { display: none !important; }
   .prose { max-width: none; font-size: 11pt; }
   .prose a::after { content: ' (' attr(href) ')'; font-size: .8em; color: var(--muted); }
 }

@@ -59,7 +59,16 @@ The dev server reloads as you edit. Drafts are visible in dev only.
 
 Every essay ends with emoji reactions (👍, a heart whose colour is picked at random for each reader, 👎, 😂, 🧠). A reader's choice is remembered on their own device only; there are no shared totals because the site has no server. Shared counts would need a small free backend such as Supabase.
 
+## Policy pages
+
+Privacy, Terms, Disclaimer, Editorial Policy and Copyright live in `src/content/policies/` as Markdown. The file name is the page's address. When you change the text, change `updated` in the frontmatter too: it is the "Last updated" date readers see. The footer row is the `POLICIES` list in `src/consts.ts`.
+
+The Privacy Policy describes what this code does. Update it **before** adding analytics, ads, a newsletter, comments, accounts, embeds or anything else that stores or sends reader data.
+
 ## Before launch
+
+- In Vercel, open **Team Settings → Data Preferences** and opt out of AI training before the first deploy. Data that has already been shared cannot be recalled.
+- Check that the hosting section of the Privacy Policy still matches where the site is hosted. Vercel's Hobby plan is for personal or non-commercial use, so ads or sponsorship are likely to need a paid plan.
 
 - Delete the four starter entries in `src/content/essays/` (they are marked `placeholder: true` and show a "Placeholder" badge).
 - Write your bio in `src/pages/about.astro`.
@@ -76,6 +85,7 @@ Every essay ends with emoji reactions (👍, a heart whose colour is picked at r
 ```
 src/
   content/essays/     ← your essays (.md or .mdx)
+  content/policies/   ← privacy, terms and the other policy pages
   content.config.ts   ← the frontmatter rules
   consts.ts           ← site name, tagline, fields, nav, social links
   components/         ← Header, Footer, Logo, Artwork, OrbitHero…
@@ -92,3 +102,7 @@ src/
 - Type: Newsreader for editorial text, Geist for interface, Geist Mono for metadata. All fonts are self-hosted.
 - Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. Everything respects `prefers-reduced-motion`.
 - The theme switch cycles System → Light → Dark and remembers the choice.
+
+## Licence
+
+The code is public to view but is not open source. The code, essays, illustrations, logo and signature are all rights reserved. See [LICENSE](LICENSE).

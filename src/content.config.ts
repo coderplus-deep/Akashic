@@ -21,4 +21,16 @@ const essays = defineCollection({
   }),
 });
 
-export const collections = { essays };
+/** Privacy, terms and the other policy pages. The file name is the address. */
+const policies = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/policies' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().max(220),
+    /** Shown as "Last updated". Change it whenever the text changes. */
+    updated: z.coerce.date(),
+    order: z.number(),
+  }),
+});
+
+export const collections = { essays, policies };
