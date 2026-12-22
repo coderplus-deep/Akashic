@@ -16,7 +16,7 @@
 </div>
 
 <style>
-  .sig { position: relative; width: clamp(200px, 48vw, 280px); aspect-ratio: 600 / 203; }
+  .sig { position: relative; width: clamp(220px, 56vw, 300px); aspect-ratio: 600 / 203; }
   .sig__img, .sig__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .sig__img--dark { display: none; }
   :global([data-theme='dark']) .sig__img--light { display: none; }
@@ -69,7 +69,7 @@
     if (r.top < innerHeight && r.bottom > 0) return;
     io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) { io?.disconnect(); play(root); }
-    }, { threshold: 0.6 });
+    }, { threshold: 0.3 });
     io.observe(root);
   }
 

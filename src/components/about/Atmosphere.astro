@@ -78,6 +78,9 @@ const plasma = variant === 'opening' || variant === 'akasha' || variant === 'con
     --wash: #d9b04e;
     --line: color-mix(in oklab, var(--accent) 34%, transparent);
     position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    /* Every ground fades out at its top and bottom edges, so no section ends on a line. */
+    --fade: clamp(5rem, 14vw, 11rem);
+    mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
   }
   :global([data-theme='dark']) .atm {
     --plasma-warm: #c5ab79; --plasma-thread: #c5ab79; --plasma-cool: #2f4a63;
@@ -103,7 +106,8 @@ const plasma = variant === 'opening' || variant === 'akasha' || variant === 'con
   :global([data-theme='light']) .atm:not(.atm--letter) .atm__grain { opacity: .3; }
 
   /* Opening: the chart shows at the margins and clears behind the words. */
-  .atm--opening { background: radial-gradient(60rem 34rem at 78% 8%, color-mix(in oklab, var(--wash) 9%, transparent), transparent 70%); }
+  .atm--opening { mask-image: linear-gradient(#000 calc(100% - var(--fade)), transparent); /* the header sits above it */
+    background: radial-gradient(60rem 34rem at 78% 8%, color-mix(in oklab, var(--wash) 9%, transparent), transparent 70%); }
   .atm--opening .atm__plate { mask-image: radial-gradient(ellipse 46% 60% at 50% 45%, rgb(0 0 0 / .22) 35%, #000 100%); }
 
   /* Atlas: the ruled ground is strongest around the book. */
@@ -111,22 +115,25 @@ const plasma = variant === 'opening' || variant === 'akasha' || variant === 'con
   .atm--atlas .atm__plate { mask-image: linear-gradient(90deg, #000 28%, rgb(0 0 0 / .14) 52%, rgb(0 0 0 / .14) 88%, rgb(0 0 0 / .5) 100%); }
 
   /* Akasha: a warmer leaf, darkening to a horizon at its edges. */
-  .atm--akasha { background: radial-gradient(ellipse 75% 60% at 50% 38%, transparent 30%, color-mix(in oklab, var(--wash) 9%, transparent)); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+  .atm--akasha { background: radial-gradient(ellipse 75% 60% at 50% 38%, transparent 30%, color-mix(in oklab, var(--wash) 9%, transparent)); }
   .atm--akasha .atm__plate { mask-image: linear-gradient(#000 45%, rgb(0 0 0 / .3) 70%); }
 
-  /* Letter: laid paper, with the monogram as its watermark and lamplight from above. */
+  /* Letter: laid paper, with the monogram as its watermark and lamplight from above.
+     The laid lines fall away behind the letter itself, so the words and the
+     autograph sit on clear paper. */
   .atm--letter {
-    background:
-      radial-gradient(50rem 32rem at 50% 0%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 75%),
-      repeating-linear-gradient(90deg, color-mix(in oklab, var(--accent) 9%, transparent) 0 1px, transparent 1px 76px),
-      repeating-linear-gradient(0deg, color-mix(in oklab, var(--accent) 9%, transparent) 0 1px, transparent 1px 5px);
+    --laid: 9%; --chain: 9%;
+    background: radial-gradient(50rem 32rem at 50% 0%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 75%);
   }
-  :global([data-theme='dark']) .atm--letter {
+  :global([data-theme='dark']) .atm--letter { --laid: 5%; --chain: 6%; }
+  .atm--letter::before {
+    content: ''; position: absolute; inset: 0;
     background:
-      radial-gradient(50rem 32rem at 50% 0%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 75%),
-      repeating-linear-gradient(90deg, color-mix(in oklab, var(--accent) 6%, transparent) 0 1px, transparent 1px 76px),
-      repeating-linear-gradient(0deg, color-mix(in oklab, var(--accent) 5%, transparent) 0 1px, transparent 1px 5px);
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--accent) var(--chain), transparent) 0 1px, transparent 1px 76px),
+      repeating-linear-gradient(0deg, color-mix(in oklab, var(--accent) var(--laid), transparent) 0 1px, transparent 1px 5px);
+    mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / .1) calc(50% - 21rem), rgb(0 0 0 / .1) calc(50% + 21rem), #000);
   }
+  @media (max-width: 47.99rem) { .atm--letter::before { mask-image: none; opacity: .18; } }
   .atm__watermark { position: absolute; right: max(-9rem, calc(50% - 46rem)); top: 50%; width: min(28rem, 90vw); margin-top: -15rem; fill: none; stroke: var(--accent); opacity: .09; }
   @media (max-width: 63.99rem) { .atm__watermark { right: -30%; opacity: .06; } }
   @media (max-width: 63.99rem) { .atm--atlas .atm__plate { mask-image: linear-gradient(#000 25%, rgb(0 0 0 / .14) 50%); } }
