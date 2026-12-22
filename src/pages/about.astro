@@ -1,59 +1,219 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageIntro from '../components/PageIntro.astro';
 import Logo from '../components/Logo.astro';
-import { SITE, FIELDS, FIELD_KEYS } from '../consts';
+import Constellation from '../components/about/Constellation.astro';
+import BookOfStars from '../components/about/BookOfStars.astro';
+import Signature from '../components/about/Signature.astro';
+import { SITE } from '../consts';
+import '@fontsource/noto-serif-devanagari/devanagari-400.css';
+
+// A quiet field of points around the monogram. Fixed coordinates (golden-angle
+// spiral, lightly jittered) so the composition is identical on every build.
+const particles = Array.from({ length: 46 }, (_, i) => {
+  const a = i * 2.39996;
+  const r = 120 + Math.sqrt(i / 46) * 300 + ((i * 37) % 23);
+  return { x: 500 + r * Math.cos(a) * 1.25, y: 360 + r * Math.sin(a) * 0.7, s: 0.6 + ((i * 13) % 7) / 6, d: (i % 3) + 1 };
+});
 ---
-<BaseLayout title="About" description={`About Akashic and its author, ${SITE.author}.`}>
-  <PageIntro kicker="About" title="About Akashic" />
-  <div class="shell grid gap-14 py-14 lg:grid-cols-[minmax(0,68ch)_1fr] lg:gap-20">
-    <div class="prose">
-      <h2 id="curious-neuron-sparks">A place for the curious neuron sparks!</h2>
-      <p>HEY, I AM DEEP PATWA, an enthusiastic and neurodivergent being :)</p>
-      <p>
-        So basically, <span class="note-tip"><button type="button" class="note-tip__trigger" aria-describedby="we-note" aria-expanded="false">we*</button><span role="tooltip" id="we-note" class="note-tip__cloud">we means the neurodivergent species</span></span> may often find ourselves drawn to subjects far beyond the ones we study. Some questions start with something very familiar, others begin with a completely new field, a term, or just a concept we've never quite understood.
-      </p>
-      <p>
-        <strong><em>Akashic</em></strong> is a space for those questions and the unique sparkies in your brain that want to take you to the otherworld ! Here at Akashic, I find a reason to investigate them properly, bring together what I learn, and share it with people who might be just as curious.
-      </p>
-      <h2 id="why-akashic">Why <em>Akashic?</em></h2>
-      <p>
-        You obviously would search whatever intrigues you. Yes we all do either on our favourite search engine or favourite AI. But, the feeling to be transcended into a different realm through a space crafted especially for the immersion of the mind and soul is otherworldly.
-      </p>
-      <h2 id="whats-behind-akashic">What's behind <em>Akashic?</em></h2>
-      <p>
-        The name is inspired by <em>ākāśa</em>, a Sanskrit word associated with space and the sky or ether, and by the idea of the Akashic Records in esoteric traditions – a non-physical archive of every event, thought, word, emotion, and intention across time. I find the image of an archive of knowledge and experience particularly compelling.
-      </p>
-      <p>
-        For me, Akashic is an archive of my own curiosity, an ongoing exploration of the ideas and systems that shape the world and individuals.
-      </p>
-      <h2 id="what-youll-find-here">What you'll find here</h2>
-      <p>
-        Essays that move across science, mathematics, technology, finance, economics, philosophy and society. Some will be analytical, some exploratory, and others may simply begin with an observation worth following.
-      </p>
-      <p>
-        If an essay leaves you with a new question of your own, I consider that a worthwhile outcome.
-      </p>
-      <p class="font-serif italic">~ Deep Patwa</p>
-      <h2 id="contact">Contact</h2>
-      <p>
-        For feedback or just to say hello, write to <a href={`mailto:${SITE.social.email}`}>{SITE.social.email}</a>.
-      </p>
-    </div>
-    <aside class="lg:pt-2">
-      <div class="border border-rule p-6 lg:sticky lg:top-24">
-        <Logo size={56} />
-        <p class="mt-5 font-serif text-xl italic leading-snug">{SITE.tagline}</p>
-        <h2 class="meta mt-8 mb-3">Fields</h2>
-        <ul class="flex flex-wrap gap-2">
-          {FIELD_KEYS.map((k) => <li><a href={`/fields/${k}`} class="meta block border border-rule px-2 py-1 transition-colors hover:border-accent hover:text-fg">{FIELDS[k].label}</a></li>)}
-        </ul>
+<BaseLayout title="About" description={`About Akashic, ${SITE.tagline.toLowerCase().replace(/\.$/, '')}, and its author, ${SITE.author}.`}>
+  <div class="about" data-about>
+
+    <!-- I · The invitation -->
+    <section class="ab-hero" data-ab-hero aria-labelledby="about-title">
+      <svg class="ab-hero__field" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <g class="ab-hero__orbits" fill="none" stroke="var(--accent)" stroke-linecap="round">
+          <ellipse cx="500" cy="300" rx="260" ry="92" transform="rotate(-27 500 300)" stroke-width=".9" opacity=".55" />
+          <ellipse cx="500" cy="300" rx="390" ry="150" transform="rotate(-27 500 300)" stroke-width=".7" stroke-dasharray="1.5 8" opacity=".55" />
+          <ellipse cx="500" cy="300" rx="520" ry="215" transform="rotate(-27 500 300)" stroke-width=".6" opacity=".28" />
+        </g>
+        <g class="ab-hero__particles">
+          {particles.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.s.toFixed(2)} data-depth={p.d} />)}
+        </g>
+      </svg>
+      <div class="ab-hero__inner shell">
+        <div class="ab-hero__mark" data-ab-in><Logo size={104} /></div>
+        <h1 id="about-title" class="ab-hero__title" data-ab-in>For the questions that keep returning.</h1>
+        <p class="ab-hero__sub" data-ab-in>A place for the curious neuron sparks, and for the questions we haven't thought of yet.</p>
+        <a href="#beyond" class="ab-hero__down" data-ab-in data-ab-down>
+          <span class="sr-only">Continue to the next section</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </a>
       </div>
-    </aside>
+    </section>
+
+    <!-- II · Beyond the familiar -->
+    <section id="beyond" class="ab-section shell" aria-labelledby="beyond-h">
+      <div class="ab-beyond">
+        <h2 id="beyond-h" class="ab-h2" data-reveal>Beyond the familiar</h2>
+        <p class="ab-lede" data-ab-lines>
+          So basically, <span class="note-tip"><button type="button" class="note-tip__trigger" aria-describedby="we-note" aria-expanded="false">we*</button><span role="tooltip" id="we-note" class="note-tip__cloud">we means the neurodivergent species</span></span> often find ourselves drawn to subjects far beyond the ones we study. Some questions start with something very familiar; others begin with an entirely new field, an unfamiliar term, or just a concept we've never quite understood.
+        </p>
+        <p class="ab-statement" data-reveal>
+          <strong><em>Akashic</em></strong> is a space for those questions and the little sparkies in your brain that want to take you somewhere unexplored!
+        </p>
+        <p class="ab-body" data-reveal>
+          Here, I find a reason to investigate those questions properly, bring together what I learn, and share it with people who might be just as curious.
+        </p>
+      </div>
+    </section>
+
+    <!-- III · Why Akashic? -->
+    <section class="ab-why" aria-labelledby="why-h" data-ab-why>
+      <div class="shell ab-why__grid">
+        <div class="ab-why__art" data-ab-why-art><BookOfStars /></div>
+        <div class="ab-why__text">
+          <h2 id="why-h" class="ab-h2" data-reveal>Why <em>Akashic?</em></h2>
+          <p class="ab-body" data-reveal>You obviously would search for whatever intrigues you. We all do, either on our favourite search engine or our favourite AI.</p>
+          <p class="ab-question" data-ab-question>But does finding an answer necessarily mark the end of our curiosity?</p>
+          <p class="ab-body" data-reveal>I wanted to create a space where discovery itself is an experience. Somewhere you could wander through ideas, make unexpected connections, and perhaps find yourself immersed in a subject you never intended to explore.</p>
+          <p class="ab-body ab-body--em" data-reveal>That, to me, is the beauty of curiosity.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- IV · What's behind the name? -->
+    <section class="ab-name" aria-labelledby="name-h">
+      <div class="shell">
+        <h2 id="name-h" class="meta ab-name__kicker" data-reveal><span class="h-px w-8 bg-accent"></span>What's behind the name?</h2>
+        <div class="ab-name__folio" data-ab-folio>
+          <svg class="ab-name__rings" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
+            <circle cx="300" cy="300" r="290" /><circle cx="300" cy="300" r="230" class="dash" /><circle cx="300" cy="300" r="170" />
+          </svg>
+          <p class="ab-name__deva" lang="sa" data-ab-glyph>आकाश</p>
+          <p class="ab-name__latin" lang="sa-Latn" data-ab-glyph>Ākāśa</p>
+          <p class="ab-name__gloss" data-ab-glyph><span>Sanskrit</span><span aria-hidden="true">·</span><span>Space</span><span aria-hidden="true">·</span><span>Sky</span><span aria-hidden="true">·</span><span>Ether</span></p>
+          <p class="ab-name__motto" data-ab-glyph>An archive without boundaries.</p>
+        </div>
+        <div class="ab-name__text">
+          <p class="ab-body" data-reveal>The name draws inspiration from <em lang="sa-Latn">ākāśa</em>, a Sanskrit word associated with space, the sky or ether, and from the idea of the Akashic Records: an esoteric belief in a non-physical archive of every event, thought, word, emotion and intention across time.</p>
+          <p class="ab-body" data-reveal>I find that image of an archive of knowledge and experience particularly compelling.</p>
+          <p class="ab-body" data-reveal>For me, Akashic is an archive of my own curiosity. An ongoing exploration of the ideas and systems that shape our world and ourselves.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- V · The constellation of curiosity -->
+    <section class="ab-section shell" aria-labelledby="const-h">
+      <div class="ab-const__head">
+        <h2 id="const-h" class="ab-h2" data-reveal>The constellation of curiosity</h2>
+        <p class="ab-body" data-reveal>Essays that move across disciplines, sometimes analytical, sometimes exploratory, and sometimes beginning with nothing more than an observation worth following.</p>
+        <p class="ab-body ab-body--em" data-reveal>There's no fixed trajectory!</p>
+      </div>
+      <div class="mt-12"><Constellation /></div>
+    </section>
+
+    <!-- VI · A note from the author -->
+    <section class="ab-note" aria-labelledby="note-h">
+      <div class="shell">
+        <div class="ab-letter">
+          <h2 id="note-h" class="meta ab-name__kicker" data-reveal><span class="h-px w-8 bg-accent"></span>A note from the author</h2>
+          <p class="ab-greet" data-reveal>HEY, I AM DEEP PATWA, an enthusiastic and neurodivergent being :)</p>
+          <p class="ab-body" data-reveal>An engineering student by education, but someone whose interests rarely remain confined to a single discipline.</p>
+          <p class="ab-body" data-reveal>Akashic is my little corner of the internet where I get to follow those interests, explore unfamiliar territories and document the things I discover along the way.</p>
+          <p class="ab-body" data-reveal>And if an essay leaves you with a new question of your own, I consider that a worthwhile outcome.</p>
+          <div class="ab-sign">
+            <Signature />
+            <p class="ab-sign__name">{SITE.author}<span>Founder &amp; Author, Akashic</span></p>
+          </div>
+          <p class="ab-onward" data-reveal>
+            <a href="/essays" class="link-underline">Read the essays <span aria-hidden="true">→</span></a>
+            <a href={`mailto:${SITE.social.email}`} class="link-underline">Write to me</a>
+          </p>
+        </div>
+      </div>
+    </section>
   </div>
 </BaseLayout>
 
 <style>
+  /* ── I · Invitation ─────────────────────────────────────────────── */
+  .ab-hero { position: relative; overflow: hidden; min-height: calc(100svh - 4.5rem); display: grid; place-items: center; isolation: isolate; }
+  .ab-hero__field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .ab-hero__particles circle { fill: var(--accent); opacity: .5; }
+  [data-theme='dark'] .ab-hero__particles circle { fill: var(--fg); opacity: .45; }
+  .ab-hero__inner { text-align: center; padding-block: 4rem 5rem; display: flex; flex-direction: column; align-items: center; }
+  .ab-hero__mark { color: var(--fg); }
+  .ab-hero__title { margin-top: 2.25rem; font-size: clamp(2.5rem, 7vw, 5.4rem); line-height: 1.02; max-width: 15ch; }
+  .ab-hero__sub { margin-top: 1.5rem; font-family: var(--font-serif); font-style: italic; font-size: clamp(1.15rem, 1rem + .7vw, 1.5rem); color: var(--muted); max-width: 34ch; line-height: 1.45; }
+  .ab-hero__down {
+    margin-top: 3.5rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: 50%;
+    color: var(--muted); transition: color 200ms, border-color 200ms, transform 250ms var(--ease-out-soft);
+  }
+  .ab-hero__down:hover { color: var(--accent); border-color: var(--accent); transform: translateY(3px); }
+
+  /* ── Shared type ───────────────────────────────────────────────── */
+  .ab-section { padding-block: clamp(5rem, 12vw, 9rem); }
+  .ab-h2 { font-size: clamp(2.1rem, 4.5vw, 3.4rem); line-height: 1.05; }
+  .ab-h2 em { color: var(--accent); }
+  .ab-body { font-family: var(--font-serif); font-size: clamp(1.125rem, 1.05rem + .3vw, 1.25rem); line-height: 1.68; max-width: 60ch; }
+  .ab-body--em { font-style: italic; color: var(--accent); }
+  .ab-body + .ab-body { margin-top: 1.25em; }
+
+  /* ── II · Beyond the familiar ──────────────────────────────────── */
+  .ab-beyond { max-width: 46rem; margin-inline: auto; }
+  .ab-lede { margin-top: 2.5rem; font-family: var(--font-serif); font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); line-height: 1.5; }
+  .ab-statement {
+    margin: 3rem 0 0; padding-left: clamp(1.25rem, 5vw, 4rem); border-left: 1px solid var(--accent);
+    font-family: var(--font-serif); font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); line-height: 1.25; letter-spacing: -.01em; text-wrap: balance;
+  }
+  .ab-statement strong { font-weight: 500; color: var(--accent); }
+  .ab-beyond .ab-body { margin-top: 3rem; margin-left: auto; max-width: 34rem; color: var(--muted); }
+
+  /* ── III · Why Akashic? ────────────────────────────────────────── */
+  .ab-why { position: relative; padding-block: clamp(5rem, 12vw, 9rem); background: var(--surface); overflow: hidden; }
+  [data-theme='dark'] .ab-why { background: color-mix(in oklab, #0a0d12 70%, var(--bg)); }
+  .ab-why::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--fg) 14%, transparent) .6px, transparent 1px);
+    background-size: 22px 22px; mask-image: radial-gradient(ellipse at 30% 50%, #000 0, transparent 70%);
+  }
+  .ab-why__grid { position: relative; display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 64rem) { .ab-why__grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .ab-why__art { max-width: 36rem; margin-inline: auto; width: 100%; }
+  .ab-why__text .ab-h2 { margin-bottom: 2rem; }
+  .ab-question {
+    margin-block: 2.25rem; font-family: var(--font-serif); font-style: italic;
+    font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem); line-height: 1.2; text-wrap: balance; color: var(--fg);
+  }
+
+  /* ── IV · Name ─────────────────────────────────────────────────── */
+  .ab-name { padding-block: clamp(5rem, 12vw, 9rem); }
+  .ab-name__kicker { display: flex; align-items: center; gap: .75rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; }
+  .ab-name__folio { position: relative; margin: 3rem auto 0; max-width: 40rem; aspect-ratio: 1 / .8; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ab-name__rings { position: absolute; left: 50%; top: 50%; width: min(100%, 34rem); transform: translate(-50%, -50%); pointer-events: none; }
+  .ab-name__rings circle { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .ab-name__rings .dash { stroke: var(--accent); stroke-dasharray: 1 7; stroke-linecap: round; opacity: .7; }
+  [data-theme='dark'] .ab-name__rings circle:not(.dash) { stroke: color-mix(in oklab, var(--accent) 22%, var(--bg)); }
+  .ab-name__deva {
+    position: relative; font-family: 'Noto Serif Devanagari', serif; font-size: clamp(4rem, 15vw, 8.5rem); line-height: 1.25; color: var(--fg);
+  }
+  [data-theme='dark'] .ab-name__deva { text-shadow: 0 0 40px color-mix(in oklab, var(--accent) 35%, transparent); }
+  .ab-name__latin { position: relative; font-family: var(--font-serif); font-style: italic; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; color: var(--accent); }
+  .ab-name__gloss { position: relative; margin-top: 1.25rem; display: flex; gap: .6rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .ab-name__motto { position: relative; margin-top: .9rem; font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: var(--muted); }
+  .ab-name__text { max-width: 40rem; margin: 3rem auto 0; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
+
+  /* ── V · Constellation ─────────────────────────────────────────── */
+  .ab-const__head { max-width: 44rem; }
+  .ab-const__head .ab-h2 { margin-bottom: 1.5rem; }
+  .ab-const__head .ab-body + .ab-body { margin-top: .75rem; }
+
+  /* ── VI · Note ─────────────────────────────────────────────────── */
+  .ab-note { padding-block: clamp(5rem, 12vw, 9rem) clamp(4rem, 8vw, 6rem); border-top: 1px solid var(--rule); }
+  .ab-letter { max-width: 38rem; margin-inline: auto; }
+  .ab-greet { margin-top: 2.5rem; font-family: var(--font-serif); font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); line-height: 1.3; margin-bottom: 1.5rem; }
+  .ab-sign { margin-top: 2.5rem; }
+  .ab-sign__name { margin-top: .5rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; gap: .25rem; }
+  .ab-sign__name span { color: var(--faint); }
+  [data-theme='dark'] .ab-sign__name span { color: var(--muted); opacity: .8; }
+  .ab-onward { margin-top: 3.5rem; display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; font-size: .95rem; }
+  .ab-onward a { padding-block: .4rem; }
+
+  /* JS-only starting states; reduced motion shows everything at once. */
+  :global(.js) [data-ab-in] { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { :global(.js) [data-ab-in] { visibility: visible; } }
+
+  /* we* note (kept from the previous About page) */
   .note-tip { position: relative; display: inline-block; }
   .note-tip__trigger {
     font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help;
@@ -64,8 +224,7 @@ import { SITE, FIELDS, FIELD_KEYS } from '../consts';
     width: max-content; max-width: 16rem; padding: 0.5rem 0.85rem;
     background: var(--surface); color: var(--fg); border: 1px solid var(--accent);
     border-radius: 1.25rem; font-family: var(--font-sans, sans-serif); font-size: 0.85rem; line-height: 1.35; font-style: normal;
-    opacity: 0; visibility: hidden; pointer-events: none;
-    transform: translateY(4px);
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(4px);
     transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
   }
   .note-tip__cloud::after {
@@ -76,16 +235,97 @@ import { SITE, FIELDS, FIELD_KEYS } from '../consts';
   .note-tip:hover .note-tip__cloud,
   .note-tip__trigger:focus-visible + .note-tip__cloud,
   .note-tip.is-open .note-tip__cloud { opacity: 1; visibility: visible; transform: translateY(0); }
-  @media (prefers-reduced-motion: reduce) { .note-tip__cloud { transition: none; } }
 </style>
 
 <script>
-  // Tap to toggle on touch screens; Escape closes.
-  document.querySelectorAll<HTMLElement>('.note-tip').forEach((tip) => {
-    const btn = tip.querySelector('button')!;
-    const set = (open: boolean) => { tip.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
-    btn.addEventListener('click', () => set(!tip.classList.contains('is-open')));
-    btn.addEventListener('blur', () => set(false));
-    btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-  });
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { SplitText } from 'gsap/SplitText';
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  let mm: gsap.MatchMedia | null = null;
+
+  function setup() {
+    mm?.revert(); mm = null;
+    const page = document.querySelector<HTMLElement>('[data-about]');
+    if (!page) return;
+
+    // we* note: tap to toggle on touch; Escape closes.
+    page.querySelectorAll<HTMLElement>('.note-tip').forEach((tip) => {
+      const btn = tip.querySelector('button')!;
+      const set = (open: boolean) => { tip.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
+      btn.addEventListener('click', () => set(!tip.classList.contains('is-open')));
+      btn.addEventListener('blur', () => set(false));
+      btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    });
+
+    // Chevron: smooth when motion is allowed, plain jump otherwise. Native scroll is untouched.
+    page.querySelector<HTMLAnchorElement>('[data-ab-down]')?.addEventListener('click', (e) => {
+      const target = document.getElementById('beyond');
+      if (!target) return;
+      e.preventDefault();
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+      history.replaceState(null, '', '#beyond');
+    });
+
+    mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const hero = page.querySelector<HTMLElement>('[data-ab-hero]')!;
+      const ins = hero.querySelectorAll<HTMLElement>('[data-ab-in]');
+      const orbits = hero.querySelectorAll('.ab-hero__orbits ellipse');
+      const title = hero.querySelector<HTMLElement>('.ab-hero__title')!;
+
+      // Invitation: orbits draw, mark settles, headline rises word by word.
+      gsap.set(ins, { autoAlpha: 1 });
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.fromTo(orbits, { strokeDasharray: '0 3000' }, { strokeDasharray: '3000 0', duration: 2.2, ease: 'power2.inOut', stagger: .15 }, 0)
+        .from(ins[0], { opacity: 0, scale: .9, rotation: -8, duration: 1.1 }, .1);
+      SplitText.create(title, {
+        type: 'words', mask: 'words', autoSplit: true,
+        onSplit: (self) => tl.from(self.words, { yPercent: 110, duration: 1, stagger: .06, ease: 'expo.out' }, .3),
+      });
+      tl.from([ins[2], ins[3]], { opacity: 0, y: 14, duration: .8, stagger: .12 }, .8);
+
+      // On scroll: particles drift apart by depth, orbits widen and fade.
+      const out = { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 };
+      hero.querySelectorAll<SVGCircleElement>('.ab-hero__particles circle').forEach((c) => {
+        const d = Number(c.dataset.depth);
+        const dx = (Number(c.getAttribute('cx')) - 500) * .12 * d, dy = (Number(c.getAttribute('cy')) - 360) * .12 * d - 30 * d;
+        gsap.to(c, { x: dx, y: dy, opacity: 0, ease: 'none', scrollTrigger: out });
+      });
+      gsap.to('.ab-hero__orbits', { scale: 1.15, opacity: .25, transformOrigin: '500px 300px', ease: 'none', scrollTrigger: out });
+      gsap.to('.ab-hero__inner', { y: -60, opacity: .2, ease: 'none', scrollTrigger: out });
+
+      // Beyond: the lede comes in line by line.
+      page.querySelectorAll<HTMLElement>('[data-ab-lines]').forEach((el) => {
+        SplitText.create(el, {
+          type: 'lines', mask: 'lines', autoSplit: true,
+          onSplit: (self) => gsap.from(self.lines, { yPercent: 100, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } }),
+        });
+      });
+
+      // Why: the illustration rises through its layers; the question is the centre beat.
+      const why = page.querySelector<HTMLElement>('[data-ab-why]')!;
+      const art = why.querySelector('[data-bos]')!;
+      const wt = gsap.timeline({ scrollTrigger: { trigger: why, start: 'top 70%', once: true } });
+      wt.from(art.querySelector('.bos__book'), { y: 30, opacity: 0, duration: 1, ease: 'power3.out' })
+        .from(art.querySelectorAll('.bos__chart path'), { strokeDasharray: '0 1000', duration: 1.6, stagger: .08, ease: 'power2.inOut' }, .3)
+        .from(art.querySelectorAll('.bos__stars circle'), { opacity: 0, scale: 0, transformOrigin: 'center', transformBox: 'fill-box', duration: .5, stagger: .05 }, .9)
+        .from(art.querySelector('.bos__glow'), { opacity: 0, duration: 1.6 }, .6);
+      gsap.to(art.querySelector('.bos__chart'), { y: -24, ease: 'none', scrollTrigger: { trigger: why, start: 'top bottom', end: 'bottom top', scrub: .8 } });
+      const q = why.querySelector<HTMLElement>('[data-ab-question]')!;
+      gsap.from(q, { clipPath: 'inset(0 100% 0 0)', opacity: .2, duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: q, start: 'top 80%', once: true } });
+
+      // Name: rings draw, glyphs emerge one line after another.
+      const folio = page.querySelector<HTMLElement>('[data-ab-folio]')!;
+      const ft = gsap.timeline({ scrollTrigger: { trigger: folio, start: 'top 75%', once: true } });
+      ft.from(folio.querySelectorAll('.ab-name__rings circle'), { scale: .85, opacity: 0, transformOrigin: '300px 300px', duration: 1.4, stagger: .12, ease: 'power3.out' })
+        .from(folio.querySelectorAll('[data-ab-glyph]'), { opacity: 0, y: 18, filter: 'blur(6px)', duration: 1, stagger: .16, ease: 'power3.out', clearProps: 'filter' }, .2);
+
+    });
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => { mm?.revert(); mm = null; });
 </script>
