@@ -108,8 +108,8 @@ const particles = Array.from({ length: 46 }, (_, i) => {
         <p class="ab-body" data-reveal>Essays that move across disciplines, sometimes analytical, sometimes exploratory, and sometimes beginning with nothing more than an observation worth following.</p>
         <p class="ab-body ab-body--em" data-reveal>There's no fixed trajectory!</p>
       </div>
-      <div class="mt-12"><Constellation /></div>
       </div>
+      <div class="ab-const__stage"><Constellation /></div>
     </section>
 
     <!-- VI · The curious being behind Akashic -->
@@ -178,7 +178,7 @@ const particles = Array.from({ length: 46 }, (_, i) => {
   .ab-beyond .ab-body { margin-top: 3rem; margin-left: auto; max-width: 34rem; color: var(--muted); }
 
   /* ── III · Why Akashic? ────────────────────────────────────────── */
-  .ab-why { position: relative; padding-block: clamp(5rem, 12vw, 9rem); background: var(--surface); overflow: hidden; }
+  .ab-why { position: relative; padding-block: clamp(5rem, 12vw, 9rem); background: #f3efe4; overflow: hidden; }
   :global([data-theme='dark']) .ab-why { background: color-mix(in oklab, #0a0d12 70%, var(--bg)); }
   .ab-why__grid { position: relative; display: grid; gap: 3rem; align-items: center; }
   @media (min-width: 64rem) { .ab-why__grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
@@ -211,6 +211,8 @@ const particles = Array.from({ length: 46 }, (_, i) => {
   .ab-const__head { max-width: 44rem; }
   .ab-const__head .ab-h2 { margin-bottom: 1.5rem; }
   .ab-const__head .ab-body + .ab-body { margin-top: .75rem; }
+  /* The map breaks out past the text column: it is the centrepiece. */
+  .ab-const__stage { width: 100%; max-width: 90rem; margin: 2.5rem auto 0; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
 
   /* ── VI · Note ─────────────────────────────────────────────────── */
   .ab-note { padding-block: clamp(5rem, 12vw, 9rem) clamp(4rem, 8vw, 6rem); border-top: 1px solid var(--rule); }
@@ -230,6 +232,7 @@ const particles = Array.from({ length: 46 }, (_, i) => {
   import { gsap } from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { SplitText } from 'gsap/SplitText';
+  import { ruledLine } from '../lib/ruled';
   gsap.registerPlugin(ScrollTrigger, SplitText);
 
   let mm: gsap.MatchMedia | null = null;
@@ -290,15 +293,32 @@ const particles = Array.from({ length: 46 }, (_, i) => {
         });
       });
 
-      // Why: the illustration rises through its layers; the question is the centre beat.
+      // Why: scrolling lifts the stars off the open pages. Light first, then stars
+      // climbing out of the gutter, joining up as they settle, while the ruled
+      // ground swells around the book.
       const why = page.querySelector<HTMLElement>('[data-ab-why]')!;
-      const art = why.querySelector('[data-bos]')!;
-      const wt = gsap.timeline({ scrollTrigger: { trigger: why, start: 'top 70%', once: true } });
-      wt.from(art.querySelector('.bos__book'), { y: 30, opacity: 0, duration: 1, ease: 'power3.out' })
-        .from(art.querySelectorAll('.bos__chart path'), { strokeDasharray: '0 1000', duration: 1.6, stagger: .08, ease: 'power2.inOut' }, .3)
-        .from(art.querySelectorAll('.bos__stars circle'), { opacity: 0, scale: 0, transformOrigin: 'center', transformBox: 'fill-box', duration: .5, stagger: .05 }, .9)
-        .from(art.querySelector('.bos__glow'), { opacity: 0, duration: 1.6 }, .6);
-      gsap.to(art.querySelector('.bos__chart'), { y: -24, ease: 'none', scrollTrigger: { trigger: why, start: 'top bottom', end: 'bottom top', scrub: .8 } });
+      const art = why.querySelector<SVGSVGElement>('[data-bos]')!;
+      const ruled = [...why.querySelectorAll<SVGPathElement>('[data-ruled] path')];
+      const swell = { open: 0 };
+      const rule = (open: number) => ruled.forEach((p, i) => p.setAttribute('d', ruledLine(i, open)));
+      rule(0);
+      const rise = (_: number, el: Element) => ({ x: Number((el as SVGElement).dataset.dx), y: Number((el as SVGElement).dataset.dy) });
+      const stars = art.querySelectorAll('[data-star]'), dust = art.querySelectorAll('.bos__dust circle'), joins = art.querySelectorAll('.bos__joins path');
+      const bt = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: art, start: '80% 98%', end: 'center 40%', scrub: .8 } });
+      bt.from(art.querySelectorAll('.bos__glow, .bos__pages'), { opacity: 0, duration: .35 }, 0)
+        .from(art.querySelector('.bos__shaft'), { opacity: 0, scaleX: .1, scaleY: .3, transformOrigin: '50% 100%', duration: .5, ease: 'power2.out' }, .04)
+        .fromTo(art.querySelectorAll('.bos__dome path'), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .5, stagger: .06, ease: 'power1.inOut' }, .12)
+        .to(swell, { open: 1, duration: .85, ease: 'power1.inOut', onUpdate: () => rule(swell.open) }, 0);
+      const lift = (els: NodeListOf<Element>, from: number, spread: number) => {
+        const s = { each: spread / els.length };
+        bt.from(els, { x: (i, el) => rise(i, el).x, duration: .3, ease: 'power2.in', stagger: s }, from)
+          .from(els, { y: (i, el) => rise(i, el).y, duration: .3, ease: 'power1.out', stagger: s }, from)
+          .from(els, { opacity: 0, scale: .2, transformOrigin: '50% 50%', duration: .14, stagger: s }, from);
+      };
+      lift(stars, .06, .6);
+      lift(dust, .02, .66);
+      bt.fromTo(joins, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .12, stagger: { each: .6 / joins.length } }, .3)
+        .fromTo(joins, { opacity: 0 }, { opacity: 1, duration: .01, stagger: { each: .6 / joins.length } }, .3);
       const q = why.querySelector<HTMLElement>('[data-ab-question]')!;
       gsap.from(q, { clipPath: 'inset(0 100% 0 0)', opacity: .2, duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: q, start: 'top 80%', once: true } });
 
@@ -308,6 +328,7 @@ const particles = Array.from({ length: 46 }, (_, i) => {
       ft.from(folio.querySelectorAll('.ab-name__rings circle'), { scale: .85, opacity: 0, transformOrigin: '300px 300px', duration: 1.4, stagger: .12, ease: 'power3.out' })
         .from(folio.querySelectorAll('[data-ab-glyph]'), { opacity: 0, y: 18, filter: 'blur(6px)', duration: 1, stagger: .16, ease: 'power3.out', clearProps: 'filter' }, .2);
 
+      return () => rule(1);
     });
   }
 

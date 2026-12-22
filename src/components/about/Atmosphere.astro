@@ -2,12 +2,13 @@
 /**
  * Layered ground for one section of the About page, back to front:
  *   wash    a soft CSS tint, also the fallback when WebGL is missing
- *   plasma  a slow marbled wash (src/lib/plasma.ts), on three sections
+ *   plasma  a slow moving field (src/lib/plasma.ts), on three sections
  *   plate   engraved linework drawn for that section
  *   grain   fine paper tooth, over everything
  *
  * Place it first inside a positioned, isolated section. It is decoration only.
  */
+import { RULED_LINES, ruledLine } from '../../lib/ruled';
 interface Props { variant: 'opening' | 'atlas' | 'akasha' | 'constellation' | 'letter'; around?: string }
 const { variant, around } = Astro.props;
 const f = (n: number) => n.toFixed(1);
@@ -26,17 +27,7 @@ const ticks = [480, 1000, 1520].map((r) => Array.from({ length: 121 }, (_, i) =>
 }).join(''));
 
 // Atlas: ruled engraver's lines that swell where the book opens the page.
-const ruled = Array.from({ length: 58 }, (_, i) => {
-  const y0 = 8 + i * 14;
-  let d = '';
-  for (let x = 0; x <= 1440; x += 24) {
-    const near = Math.exp(-(((x - 400) / 300) ** 2) - (((y0 - 400) / 210) ** 2));
-    const far = Math.exp(-(((x - 1180) / 420) ** 2) - (((y0 - 700) / 200) ** 2));
-    const y = y0 + ((y0 - 400) * 0.55) * near - 46 * far + 5 * Math.sin(x / 170 + i * 0.22);
-    d += `${x ? 'L' : 'M'}${x} ${f(y)}`;
-  }
-  return d;
-});
+const ruled = Array.from({ length: RULED_LINES }, (_, i) => ruledLine(i, 1));
 
 // Akasha: close-set heavens, ring within ring, with a degree scale.
 const heavens = Array.from({ length: 15 }, (_, i) => 330 + i * 34 + i * i * 1.6);
@@ -58,7 +49,7 @@ const plasma = variant === 'opening' || variant === 'akasha' || variant === 'con
     </svg>
   )}
   {variant === 'atlas' && (
-    <svg class="atm__plate" data-atm-drift viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <svg class="atm__plate" data-atm-drift data-ruled viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" focusable="false">
       {ruled.map((d) => <path d={d} />)}
     </svg>
   )}
@@ -81,12 +72,17 @@ const plasma = variant === 'opening' || variant === 'akasha' || variant === 'con
 
 <style>
   .atm {
-    --plasma-cool: #6f7f86; --plasma-warm-gain: .2; --plasma-cool-gain: .07;
+    /* Light: clear gold on paper. No grey in it, or it turns muddy. */
+    --plasma-warm: #e2bd5c; --plasma-thread: #a5792a; --plasma-cool: #6f7f86;
+    --plasma-warm-gain: .24; --plasma-thread-gain: .72; --plasma-cool-gain: 0;
+    --wash: #d9b04e;
     --line: color-mix(in oklab, var(--accent) 34%, transparent);
     position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   }
   :global([data-theme='dark']) .atm {
-    --plasma-cool: #2f4a63; --plasma-warm-gain: .2; --plasma-cool-gain: .42;
+    --plasma-warm: #c5ab79; --plasma-thread: #c5ab79; --plasma-cool: #2f4a63;
+    --plasma-warm-gain: .2; --plasma-thread-gain: 0; --plasma-cool-gain: .42;
+    --wash: var(--accent);
     --line: color-mix(in oklab, var(--accent) 24%, transparent);
   }
   .atm__plasma { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -103,16 +99,19 @@ const plasma = variant === 'opening' || variant === 'akasha' || variant === 'con
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .84 0 0 0 .8 -.34'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  /* Lighter than on the letter, so the gold stays clean. */
+  :global([data-theme='light']) .atm:not(.atm--letter) .atm__grain { opacity: .3; }
+
   /* Opening: the chart shows at the margins and clears behind the words. */
-  .atm--opening { background: radial-gradient(60rem 34rem at 78% 8%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%); }
+  .atm--opening { background: radial-gradient(60rem 34rem at 78% 8%, color-mix(in oklab, var(--wash) 9%, transparent), transparent 70%); }
   .atm--opening .atm__plate { mask-image: radial-gradient(ellipse 46% 60% at 50% 45%, rgb(0 0 0 / .22) 35%, #000 100%); }
 
   /* Atlas: the ruled ground is strongest around the book. */
-  .atm--atlas { background: radial-gradient(46rem 30rem at 26% 50%, color-mix(in oklab, var(--accent) 13%, transparent), transparent 72%); }
+  .atm--atlas { background: radial-gradient(46rem 30rem at 26% 50%, color-mix(in oklab, var(--wash) 13%, transparent), transparent 72%); }
   .atm--atlas .atm__plate { mask-image: linear-gradient(90deg, #000 28%, rgb(0 0 0 / .14) 52%, rgb(0 0 0 / .14) 88%, rgb(0 0 0 / .5) 100%); }
 
   /* Akasha: a warmer leaf, darkening to a horizon at its edges. */
-  .atm--akasha { background: radial-gradient(ellipse 75% 60% at 50% 38%, transparent 30%, color-mix(in oklab, var(--accent) 9%, transparent)); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+  .atm--akasha { background: radial-gradient(ellipse 75% 60% at 50% 38%, transparent 30%, color-mix(in oklab, var(--wash) 9%, transparent)); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
   .atm--akasha .atm__plate { mask-image: linear-gradient(#000 45%, rgb(0 0 0 / .3) 70%); }
 
   /* Letter: laid paper, with the monogram as its watermark and lamplight from above. */
