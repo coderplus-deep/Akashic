@@ -105,7 +105,7 @@ const pct = (v: number) => `${(v / 8).toFixed(3)}%`;
       <span class="cn__hint-touch">Tap a star to read about its field.</span>
     </p>
     <div class="cn__detail" data-readout-detail hidden>
-      <p class="meta text-accent" data-readout-kicker>Field of inquiry</p>
+      <p class="meta cn__kicker">Field of inquiry</p>
       <p class="cn__title" data-readout-title></p>
       <p class="cn__about" data-readout-about></p>
       <a class="cn__go link-underline" data-readout-link href="/essays">Visit <span data-readout-name></span> <span aria-hidden="true">→</span></a>
@@ -134,11 +134,11 @@ const pct = (v: number) => `${(v / 8).toFixed(3)}%`;
   .cn__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
   .cn__stars circle { fill: var(--faint); }
-  .cn__orbit { fill: none; stroke: var(--rule); stroke-width: 1; stroke-dasharray: 1.5 7; stroke-linecap: round; }
+  .cn__orbit { fill: none; stroke: color-mix(in oklab, var(--accent) 50%, transparent); stroke-width: 1; stroke-dasharray: 1.5 7; stroke-linecap: round; }
   .cn__orbit--outer, .cn__orbit--inner { stroke-dasharray: 1 10; opacity: .8; }
-  [data-theme='dark'] .cn__orbit { stroke: color-mix(in oklab, var(--accent) 30%, var(--bg)); }
-  .cn__chords path { fill: none; stroke: var(--rule); stroke-width: .8; }
-  [data-theme='dark'] .cn__chords path { stroke: color-mix(in oklab, var(--accent) 18%, var(--bg)); }
+  :global([data-theme='dark']) .cn__orbit { stroke: color-mix(in oklab, var(--accent) 45%, transparent); }
+  .cn__chords path { fill: none; stroke: color-mix(in oklab, var(--accent) 26%, transparent); stroke-width: .8; }
+  :global([data-theme='dark']) .cn__chords path { stroke: color-mix(in oklab, var(--accent) 26%, transparent); }
   .cn__links path {
     fill: none; stroke: color-mix(in oklab, var(--accent) 55%, var(--bg)); stroke-width: 1.1;
     transition: stroke 250ms var(--ease-out-soft), stroke-width 250ms var(--ease-out-soft), opacity 250ms;
@@ -181,6 +181,7 @@ const pct = (v: number) => `${(v / 8).toFixed(3)}%`;
   .cn__readout { min-height: 11rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; max-width: 34rem; }
   .cn__hint-touch { display: none; }
   @media (hover: none) { .cn__hint-fine { display: none; } .cn__hint-touch { display: inline; } }
+  .cn__kicker { color: var(--gold-text, var(--accent)); }
   .cn__title { font-family: var(--font-serif); font-size: 2rem; line-height: 1.1; margin-top: .6rem; }
   .cn__about { font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.5; color: var(--muted); margin-top: .6rem; }
   .cn__go { display: inline-block; margin-top: 1rem; font-size: .9rem; color: var(--fg); padding-block: .4rem; }
@@ -198,7 +199,6 @@ const pct = (v: number) => `${(v / 8).toFixed(3)}%`;
 
   @media (max-width: 39.99rem) {
     .cn__label { display: none; }
-    .cn__readout { display: none; }
   }
   @media (min-width: 40rem) {
     .cn__label { font-size: .7rem; }
@@ -239,6 +239,7 @@ const pct = (v: number) => `${(v / 8).toFixed(3)}%`;
       root.querySelectorAll('[data-link]').forEach((p) => p.classList.toggle('is-active', (p as SVGElement).dataset.link === key));
       root.querySelectorAll('[data-dot]').forEach((d) => d.classList.toggle('is-active', (d as SVGElement).dataset.dot === key));
       if (!node) return;
+      root.dispatchEvent(new CustomEvent('constellation:select', { detail: node, bubbles: true }));
       const label = node.querySelector('.cn__label')!.textContent ?? '';
       title.textContent = label; name.textContent = label;
       about.textContent = node.dataset.about ?? '';
@@ -249,13 +250,16 @@ const pct = (v: number) => `${(v / 8).toFixed(3)}%`;
       }
     };
 
-    const touch = matchMedia('(hover: none)');
+    // Pressing a link also focuses it, so remember what was selected before the press.
+    let press: { type: string; selected: string | null } | null = null;
     nodes.forEach((n) => {
+      n.addEventListener('pointerdown', (e) => { press = { type: e.pointerType, selected: current }; });
       n.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') select(n); });
       n.addEventListener('focus', () => select(n));
       n.addEventListener('click', (e) => {
         // On touch, the first tap selects; the readout link (or a second tap) visits.
-        if (touch.matches && current !== n.dataset.node) { e.preventDefault(); select(n); }
+        if (press?.type === 'touch' && press.selected !== n.dataset.node) { e.preventDefault(); select(n); }
+        press = null;
       });
     });
 

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Logo from '../components/Logo.astro';
 import Constellation from '../components/about/Constellation.astro';
 import BookOfStars from '../components/about/BookOfStars.astro';
+import Atmosphere from '../components/about/Atmosphere.astro';
 import Signature from '../components/about/Signature.astro';
 import { SITE } from '../consts';
 import '@fontsource/noto-serif-devanagari/devanagari-400.css';
@@ -18,6 +19,8 @@ const particles = Array.from({ length: 46 }, (_, i) => {
 <BaseLayout title="About" description={`About Akashic, ${SITE.tagline.toLowerCase().replace(/\.$/, '')}, and its author, ${SITE.author}.`}>
   <div class="about" data-about>
 
+    <div class="ab-ground">
+    <Atmosphere variant="opening" around=".ab-hero__mark" />
     <!-- I · The invitation -->
     <section class="ab-hero" data-ab-hero aria-labelledby="about-title">
       <svg class="ab-hero__field" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -46,7 +49,7 @@ const particles = Array.from({ length: 46 }, (_, i) => {
       <div class="ab-beyond">
         <h2 id="beyond-h" class="ab-h2" data-reveal>Beyond the familiar</h2>
         <p class="ab-lede" data-ab-lines>
-          So basically, <span class="note-tip"><button type="button" class="note-tip__trigger" aria-describedby="we-note" aria-expanded="false">we*</button><span role="tooltip" id="we-note" class="note-tip__cloud">we means the neurodivergent species</span></span> often find ourselves drawn to subjects far beyond the ones we study. Some questions start with something very familiar; others begin with an entirely new field, an unfamiliar term, or just a concept we've never quite understood.
+          So basically, we often find ourselves drawn to subjects far beyond the ones we study. Some questions start with something very familiar; others begin with an entirely new field, an unfamiliar term, or just a concept we've never quite understood.
         </p>
         <p class="ab-statement" data-reveal>
           <strong><em>Akashic</em></strong> is a space for those questions and the little sparkies in your brain that want to take you somewhere unexplored!
@@ -57,8 +60,11 @@ const particles = Array.from({ length: 46 }, (_, i) => {
       </div>
     </section>
 
+    </div>
+
     <!-- III · Why Akashic? -->
-    <section class="ab-why" aria-labelledby="why-h" data-ab-why>
+    <section class="ab-why ab-ground" aria-labelledby="why-h" data-ab-why>
+      <Atmosphere variant="atlas" />
       <div class="shell ab-why__grid">
         <div class="ab-why__art" data-ab-why-art><BookOfStars /></div>
         <div class="ab-why__text">
@@ -72,7 +78,8 @@ const particles = Array.from({ length: 46 }, (_, i) => {
     </section>
 
     <!-- IV · What's behind the name? -->
-    <section class="ab-name" aria-labelledby="name-h">
+    <section class="ab-name ab-ground" aria-labelledby="name-h">
+      <Atmosphere variant="akasha" around=".ab-name__folio" />
       <div class="shell">
         <h2 id="name-h" class="meta ab-name__kicker" data-reveal><span class="h-px w-8 bg-accent"></span>What's behind the name?</h2>
         <div class="ab-name__folio" data-ab-folio>
@@ -80,7 +87,7 @@ const particles = Array.from({ length: 46 }, (_, i) => {
             <circle cx="300" cy="300" r="290" /><circle cx="300" cy="300" r="230" class="dash" /><circle cx="300" cy="300" r="170" />
           </svg>
           <p class="ab-name__deva" lang="sa" data-ab-glyph>आकाश</p>
-          <p class="ab-name__latin" lang="sa-Latn" data-ab-glyph>Ākāśa</p>
+          <p class="ab-name__latin" lang="sa-Latn" data-ab-glyph><span class="ab-name__cap">Ā</span>kāśa</p>
           <p class="ab-name__gloss" data-ab-glyph><span>Sanskrit</span><span aria-hidden="true">·</span><span>Space</span><span aria-hidden="true">·</span><span>Sky</span><span aria-hidden="true">·</span><span>Ether</span></p>
           <p class="ab-name__motto" data-ab-glyph>An archive without boundaries.</p>
         </div>
@@ -93,20 +100,24 @@ const particles = Array.from({ length: 46 }, (_, i) => {
     </section>
 
     <!-- V · The constellation of curiosity -->
-    <section class="ab-section shell" aria-labelledby="const-h">
+    <section class="ab-section ab-ground" aria-labelledby="const-h">
+      <Atmosphere variant="constellation" around=".cn__map" />
+      <div class="shell">
       <div class="ab-const__head">
         <h2 id="const-h" class="ab-h2" data-reveal>The constellation of curiosity</h2>
         <p class="ab-body" data-reveal>Essays that move across disciplines, sometimes analytical, sometimes exploratory, and sometimes beginning with nothing more than an observation worth following.</p>
         <p class="ab-body ab-body--em" data-reveal>There's no fixed trajectory!</p>
       </div>
       <div class="mt-12"><Constellation /></div>
+      </div>
     </section>
 
-    <!-- VI · A note from the author -->
-    <section class="ab-note" aria-labelledby="note-h">
+    <!-- VI · The curious being behind Akashic -->
+    <section class="ab-note ab-ground" aria-labelledby="note-h">
+      <Atmosphere variant="letter" />
       <div class="shell">
         <div class="ab-letter">
-          <h2 id="note-h" class="meta ab-name__kicker" data-reveal><span class="h-px w-8 bg-accent"></span>A note from the author</h2>
+          <h2 id="note-h" class="ab-h2" data-reveal>The curious being behind <em>Akashic</em></h2>
           <p class="ab-greet" data-reveal>HEY, I AM DEEP PATWA, an enthusiastic and neurodivergent being :)</p>
           <p class="ab-body" data-reveal>An engineering student by education, but someone whose interests rarely remain confined to a single discipline.</p>
           <p class="ab-body" data-reveal>Akashic is my little corner of the internet where I get to follow those interests, explore unfamiliar territories and document the things I discover along the way.</p>
@@ -126,11 +137,15 @@ const particles = Array.from({ length: 46 }, (_, i) => {
 </BaseLayout>
 
 <style>
+  /* The grounds are toned, so quiet and gold text each step up a shade to stay above 4.5:1. */
+  .about { --muted: #4a4e4b; --gold-text: #6b5122; }
+  :global([data-theme='dark']) .about { --muted: #b9b4a8; --gold-text: #ccb385; }
+
   /* ── I · Invitation ─────────────────────────────────────────────── */
   .ab-hero { position: relative; overflow: hidden; min-height: calc(100svh - 4.5rem); display: grid; place-items: center; isolation: isolate; }
   .ab-hero__field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .ab-hero__particles circle { fill: var(--accent); opacity: .5; }
-  [data-theme='dark'] .ab-hero__particles circle { fill: var(--fg); opacity: .45; }
+  :global([data-theme='dark']) .ab-hero__particles circle { fill: var(--fg); opacity: .45; }
   .ab-hero__inner { text-align: center; padding-block: 4rem 5rem; display: flex; flex-direction: column; align-items: center; }
   .ab-hero__mark { color: var(--fg); }
   .ab-hero__title { margin-top: 2.25rem; font-size: clamp(2.5rem, 7vw, 5.4rem); line-height: 1.02; max-width: 15ch; }
@@ -141,12 +156,15 @@ const particles = Array.from({ length: 46 }, (_, i) => {
   }
   .ab-hero__down:hover { color: var(--accent); border-color: var(--accent); transform: translateY(3px); }
 
+  /* A section with an Atmosphere behind it. */
+  .ab-ground { position: relative; isolation: isolate; overflow: hidden; }
+
   /* ── Shared type ───────────────────────────────────────────────── */
   .ab-section { padding-block: clamp(5rem, 12vw, 9rem); }
   .ab-h2 { font-size: clamp(2.1rem, 4.5vw, 3.4rem); line-height: 1.05; }
-  .ab-h2 em { color: var(--accent); }
+  .ab-h2 em { color: var(--gold-text); }
   .ab-body { font-family: var(--font-serif); font-size: clamp(1.125rem, 1.05rem + .3vw, 1.25rem); line-height: 1.68; max-width: 60ch; }
-  .ab-body--em { font-style: italic; color: var(--accent); }
+  .ab-body--em { font-style: italic; color: var(--gold-text); }
   .ab-body + .ab-body { margin-top: 1.25em; }
 
   /* ── II · Beyond the familiar ──────────────────────────────────── */
@@ -156,17 +174,12 @@ const particles = Array.from({ length: 46 }, (_, i) => {
     margin: 3rem 0 0; padding-left: clamp(1.25rem, 5vw, 4rem); border-left: 1px solid var(--accent);
     font-family: var(--font-serif); font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); line-height: 1.25; letter-spacing: -.01em; text-wrap: balance;
   }
-  .ab-statement strong { font-weight: 500; color: var(--accent); }
+  .ab-statement strong { font-weight: 500; color: var(--gold-text); }
   .ab-beyond .ab-body { margin-top: 3rem; margin-left: auto; max-width: 34rem; color: var(--muted); }
 
   /* ── III · Why Akashic? ────────────────────────────────────────── */
   .ab-why { position: relative; padding-block: clamp(5rem, 12vw, 9rem); background: var(--surface); overflow: hidden; }
-  [data-theme='dark'] .ab-why { background: color-mix(in oklab, #0a0d12 70%, var(--bg)); }
-  .ab-why::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-    background-image: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--fg) 14%, transparent) .6px, transparent 1px);
-    background-size: 22px 22px; mask-image: radial-gradient(ellipse at 30% 50%, #000 0, transparent 70%);
-  }
+  :global([data-theme='dark']) .ab-why { background: color-mix(in oklab, #0a0d12 70%, var(--bg)); }
   .ab-why__grid { position: relative; display: grid; gap: 3rem; align-items: center; }
   @media (min-width: 64rem) { .ab-why__grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
   .ab-why__art { max-width: 36rem; margin-inline: auto; width: 100%; }
@@ -183,12 +196,13 @@ const particles = Array.from({ length: 46 }, (_, i) => {
   .ab-name__rings { position: absolute; left: 50%; top: 50%; width: min(100%, 34rem); transform: translate(-50%, -50%); pointer-events: none; }
   .ab-name__rings circle { fill: none; stroke: var(--rule); stroke-width: 1; }
   .ab-name__rings .dash { stroke: var(--accent); stroke-dasharray: 1 7; stroke-linecap: round; opacity: .7; }
-  [data-theme='dark'] .ab-name__rings circle:not(.dash) { stroke: color-mix(in oklab, var(--accent) 22%, var(--bg)); }
+  :global([data-theme='dark']) .ab-name__rings circle:not(.dash) { stroke: color-mix(in oklab, var(--accent) 22%, var(--bg)); }
   .ab-name__deva {
     position: relative; font-family: 'Noto Serif Devanagari', serif; font-size: clamp(4rem, 15vw, 8.5rem); line-height: 1.25; color: var(--fg);
   }
-  [data-theme='dark'] .ab-name__deva { text-shadow: 0 0 40px color-mix(in oklab, var(--accent) 35%, transparent); }
-  .ab-name__latin { position: relative; font-family: var(--font-serif); font-style: italic; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; color: var(--accent); }
+  :global([data-theme='dark']) .ab-name__deva { text-shadow: 0 0 40px color-mix(in oklab, var(--accent) 35%, transparent); }
+  .ab-name__latin { position: relative; font-family: var(--font-serif); font-style: italic; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; color: var(--gold-text); letter-spacing: .02em; }
+  .ab-name__cap { margin-right: .015em; } /* keeps the macron clear of the k */
   .ab-name__gloss { position: relative; margin-top: 1.25rem; display: flex; gap: .6rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .ab-name__motto { position: relative; margin-top: .9rem; font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: var(--muted); }
   .ab-name__text { max-width: 40rem; margin: 3rem auto 0; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
@@ -204,37 +218,12 @@ const particles = Array.from({ length: 46 }, (_, i) => {
   .ab-greet { margin-top: 2.5rem; font-family: var(--font-serif); font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); line-height: 1.3; margin-bottom: 1.5rem; }
   .ab-sign { margin-top: 2.5rem; }
   .ab-sign__name { margin-top: .5rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; gap: .25rem; }
-  .ab-sign__name span { color: var(--faint); }
-  [data-theme='dark'] .ab-sign__name span { color: var(--muted); opacity: .8; }
   .ab-onward { margin-top: 3.5rem; display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; font-size: .95rem; }
   .ab-onward a { padding-block: .4rem; }
 
   /* JS-only starting states; reduced motion shows everything at once. */
   :global(.js) [data-ab-in] { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { :global(.js) [data-ab-in] { visibility: visible; } }
-
-  /* we* note (kept from the previous About page) */
-  .note-tip { position: relative; display: inline-block; }
-  .note-tip__trigger {
-    font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help;
-    text-decoration: underline dotted var(--accent); text-underline-offset: 0.2em;
-  }
-  .note-tip__cloud {
-    position: absolute; left: -0.75rem; bottom: calc(100% + 0.6rem); z-index: 10;
-    width: max-content; max-width: 16rem; padding: 0.5rem 0.85rem;
-    background: var(--surface); color: var(--fg); border: 1px solid var(--accent);
-    border-radius: 1.25rem; font-family: var(--font-sans, sans-serif); font-size: 0.85rem; line-height: 1.35; font-style: normal;
-    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(4px);
-    transition: opacity 200ms ease, transform 200ms ease, visibility 200ms;
-  }
-  .note-tip__cloud::after {
-    content: ''; position: absolute; left: 1.4rem; top: 100%; width: 0.6rem; height: 0.6rem;
-    background: var(--surface); border-right: 1px solid var(--accent); border-bottom: 1px solid var(--accent);
-    transform: translate(-50%, -50%) rotate(45deg);
-  }
-  .note-tip:hover .note-tip__cloud,
-  .note-tip__trigger:focus-visible + .note-tip__cloud,
-  .note-tip.is-open .note-tip__cloud { opacity: 1; visibility: visible; transform: translateY(0); }
 </style>
 
 <script>
@@ -249,15 +238,6 @@ const particles = Array.from({ length: 46 }, (_, i) => {
     mm?.revert(); mm = null;
     const page = document.querySelector<HTMLElement>('[data-about]');
     if (!page) return;
-
-    // we* note: tap to toggle on touch; Escape closes.
-    page.querySelectorAll<HTMLElement>('.note-tip').forEach((tip) => {
-      const btn = tip.querySelector('button')!;
-      const set = (open: boolean) => { tip.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
-      btn.addEventListener('click', () => set(!tip.classList.contains('is-open')));
-      btn.addEventListener('blur', () => set(false));
-      btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-    });
 
     // Chevron: smooth when motion is allowed, plain jump otherwise. Native scroll is untouched.
     page.querySelector<HTMLAnchorElement>('[data-ab-down]')?.addEventListener('click', (e) => {
@@ -296,6 +276,11 @@ const particles = Array.from({ length: 46 }, (_, i) => {
       });
       gsap.to('.ab-hero__orbits', { scale: 1.15, opacity: .25, transformOrigin: '500px 300px', ease: 'none', scrollTrigger: out });
       gsap.to('.ab-hero__inner', { y: -60, opacity: .2, ease: 'none', scrollTrigger: out });
+
+      // The engraved plates drift a little slower than the page.
+      page.querySelectorAll<SVGElement>('[data-atm-drift]').forEach((el) => {
+        gsap.fromTo(el, { yPercent: -2.5 }, { yPercent: 2.5, ease: 'none', scrollTrigger: { trigger: el.closest('.ab-ground'), start: 'top bottom', end: 'bottom top', scrub: .8 } });
+      });
 
       // Beyond: the lede comes in line by line.
       page.querySelectorAll<HTMLElement>('[data-ab-lines]').forEach((el) => {
