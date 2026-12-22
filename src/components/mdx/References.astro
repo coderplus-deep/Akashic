@@ -1,17 +1,53 @@
 ---
-/** Bibliography list. Pass entries as { id, text, url? }. Cite inline with <Cite id="…" />. */
-interface Ref { id: string; text: string; url?: string }
-interface Props { items: Ref[] }
-const { items } = Astro.props;
+/**
+ * Sources for the essay. Renders a "Sources" button that opens a side panel
+ * listing every work cited. Entries: { id, text, url?, note? }.
+ * Cite inline with <Cite id="…" n={…} />; clicking a citation opens the panel
+ * at that entry. In `text`, *asterisks* become italics.
+ */
+interface Ref { id: string; text: string; url?: string; note?: string }
+interface Props { items: Ref[]; title?: string; intro?: string }
+const {
+  items,
+  title = 'Sources',
+  intro = 'The works cited in this essay, in the order they are numbered in the text. Where a source is available online, the arrow opens it in a new tab.',
+} = Astro.props;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = (s: string) => esc(s).replace(/\*(.+?)\*/g, '<em>$1</em>');
 ---
-<section class="mt-14 border-t border-rule pt-6 font-sans" aria-labelledby="references">
-  <h2 id="references" class="meta !mt-0 !font-mono !text-[0.72rem]">References</h2>
-  <ol class="mt-4 space-y-3 !pl-0 text-sm text-muted" style="list-style:none">
-    {items.map((r, i) => (
-      <li id={`ref-${r.id}`} class="grid grid-cols-[2rem_1fr] scroll-mt-24">
-        <span class="font-mono text-accent">[{i + 1}]</span>
-        <span>{r.text}{r.url && <> <a href={r.url} class="break-all">{r.url}</a></>}</span>
-      </li>
-    ))}
-  </ol>
+<section class="sources not-prose" aria-labelledby="references">
+  <h2 id="references" class="sources__heading">How this essay is sourced</h2>
+  <button type="button" class="sources__open" data-sources-open aria-haspopup="dialog" aria-controls="sources-panel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>
+    {title}<span class="sources__count">{items.length}</span>
+  </button>
 </section>
+
+<dialog id="sources-panel" class="sources-panel not-prose" aria-labelledby="sources-panel-h" data-sources-panel>
+  <div class="sources-panel__inner">
+    <div class="sources-panel__head">
+      <h2 id="sources-panel-h">{title}</h2>
+      <button type="button" class="sources-panel__close" data-sources-close aria-label="Close sources">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="sources-panel__intro">{intro}</p>
+    <ol class="sources-panel__list">
+      {items.map((r, i) => (
+        <li id={`ref-${r.id}`}>
+          <span class="sources-panel__n">{i + 1}</span>
+          <span class="sources-panel__text">
+            <span set:html={fmt(r.text)} />
+            {r.note && <span class="sources-panel__note">{r.note}</span>}
+            <a href={`#cite-${r.id}-${i + 1}`} class="sources-panel__back" data-sources-back>Back to text</a>
+          </span>
+          {r.url && (
+            <a href={r.url} class="sources-panel__link" target="_blank" rel="noopener" aria-label={`Open source ${i + 1} in a new tab`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/></svg>
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</dialog>

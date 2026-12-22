@@ -4,6 +4,8 @@ import BaseLayout from './BaseLayout.astro';
 import Artwork from '../components/Artwork.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import EssayRow from '../components/EssayRow.astro';
+import Share from '../components/article/Share.astro';
+import Reactions from '../components/article/Reactions.astro';
 import type { MarkdownHeading } from 'astro';
 import type { Essay } from '../lib/essays';
 import { formatDate, isoDate, readingTime } from '../lib/essays';
@@ -13,6 +15,8 @@ interface Props { essay: Essay; headings: MarkdownHeading[]; related: Essay[] }
 const { essay, headings, related } = Astro.props;
 const d = essay.data;
 const minutes = readingTime(essay.body);
+const url = new URL(`/essays/${essay.id}`, Astro.site).href;
+const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description,
   datePublished: d.pubDate.toISOString(), dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
@@ -21,49 +25,70 @@ const jsonLd = {
 ---
 <BaseLayout title={d.title} description={d.description} type="article" ogImage={`/og/${essay.id}.png`} publishedTime={d.pubDate}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <div class="fixed inset-x-0 top-0 z-50 h-[2px] origin-left scale-x-0 bg-accent" data-progress aria-hidden="true"></div>
+  <div class="reading-progress" data-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 
-  <article>
+  <article class="essay" data-essay>
     <header class="shell pt-14 pb-10 text-center sm:pt-20">
       <p class="meta flex items-center justify-center gap-3">
         <a href={`/fields/${d.field}`} class="link-underline text-accent">{FIELDS[d.field].label}</a>
         {d.placeholder && <span class="border border-rule px-1.5 py-0.5">Placeholder</span>}
       </p>
-      <h1 class="mx-auto mt-6 max-w-[20ch] text-[clamp(2.4rem,6vw,4.4rem)] leading-[1.03]" transition:name={`title-${essay.id}`}>{d.title}</h1>
-      <p class="mx-auto mt-6 max-w-[52ch] font-serif text-xl leading-relaxed text-muted">{d.description}</p>
-      <dl class="meta mx-auto mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
-        <div><dt class="sr-only">Author</dt><dd><a href="/about" class="link-underline">{SITE.author}</a></dd></div>
+      <h1 class="essay-title mx-auto mt-6 max-w-[18ch]" transition:name={`title-${essay.id}`}>{d.title}</h1>
+      <p class="mx-auto mt-6 max-w-[48ch] font-serif text-[1.2rem] leading-relaxed text-muted sm:text-[1.35rem]">{d.description}</p>
+      <dl class="meta mx-auto mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2">
+        <div><dt class="sr-only">Author</dt><dd><a href="/about" class="link-underline text-fg">{SITE.author}</a></dd></div>
+        <div aria-hidden="true" class="text-faint">·</div>
         <div><dt class="sr-only">Published</dt><dd><time datetime={isoDate(d.pubDate)}>{formatDate(d.pubDate)}</time></dd></div>
-        {d.updatedDate && <div><dt class="inline">Updated </dt><dd class="inline"><time datetime={isoDate(d.updatedDate)}>{formatDate(d.updatedDate)}</time></dd></div>}
+        {d.updatedDate && <><div aria-hidden="true" class="text-faint">·</div><div><dt class="inline">Updated </dt><dd class="inline"><time datetime={isoDate(d.updatedDate)}>{formatDate(d.updatedDate)}</time></dd></div></>}
+        <div aria-hidden="true" class="text-faint">·</div>
         <div><dt class="sr-only">Reading time</dt><dd>{minutes} min read</dd></div>
       </dl>
+      <div class="mt-6 flex justify-center lg:hidden"><Share title={d.title} url={url} class="share--inline" /></div>
     </header>
 
     <div class="shell">
       <Artwork motif={d.artwork} seed={essay.id} class="mx-auto aspect-[21/9] max-w-5xl border border-rule" label={`Generated ${d.artwork} illustration`} plate={`${FIELDS[d.field].label} · ${d.artwork}`} />
     </div>
 
-    <div class="shell mt-14 grid gap-10 lg:grid-cols-[14rem_minmax(0,68ch)_1fr] lg:gap-14">
-      <aside class="lg:order-none">
-        <details class="border-y border-rule py-3 lg:hidden">
-          <summary class="meta cursor-pointer">Contents</summary>
-          <div class="pt-4"><TableOfContents headings={headings} /></div>
-        </details>
-        <div class="sticky top-24 hidden lg:block"><TableOfContents headings={headings} /></div>
+    {hasToc && (
+      <details class="toc-mobile lg:hidden" data-toc-mobile>
+        <summary>
+          <span class="meta">Contents</span>
+          <span class="toc-mobile__current" data-toc-current aria-hidden="true"></span>
+          <svg viewBox="0 0 16 16" class="toc-mobile__chev" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="toc-mobile__panel"><TableOfContents headings={headings} id="toc-m" /></div>
+      </details>
+    )}
+
+    <div class="essay-grid shell">
+      <aside class="hidden lg:block">
+        <div class="sticky top-28">
+          <TableOfContents headings={headings} />
+          <Share title={d.title} url={url} class="share--rail" />
+        </div>
       </aside>
-      <div class="prose min-w-0">
-        <slot />
-        {d.tags.length > 0 && (
-          <ul class="!mt-14 flex flex-wrap gap-2 !pl-0 font-sans" aria-label="Tags">
-            {d.tags.map((t) => <li class="meta border border-rule px-2 py-1 before:!hidden">{t}</li>)}
-          </ul>
-        )}
+
+      <div class="min-w-0">
+        <div class="prose" data-prose>
+          <slot />
+        </div>
+
+        <footer class="essay-end">
+          <Reactions essayId={essay.id} />
+          {d.tags.length > 0 && (
+            <ul class="essay-end__tags" aria-label="Tags">
+              {d.tags.map((t) => <li>{t}</li>)}
+            </ul>
+          )}
+        </footer>
       </div>
     </div>
   </article>
 
   {related.length > 0 && (
-    <section class="shell mt-24 mb-8" aria-labelledby="related-h">
+    <section class="shell mt-20 mb-8" aria-labelledby="related-h">
+      <p class="meta mb-2 text-accent">Continue reading</p>
       <h2 id="related-h" class="mb-6 text-3xl">Related essays</h2>
       <ol>{related.map((e, i) => <EssayRow essay={e} index={i + 1} />)}</ol>
     </section>
@@ -71,31 +96,6 @@ const jsonLd = {
 </BaseLayout>
 
 <script>
-  function setup() {
-    const bar = document.querySelector<HTMLElement>('[data-progress]');
-    const article = document.querySelector('article');
-    if (!bar || !article) return;
-    let ticking = false;
-    const update = () => {
-      const r = article.getBoundingClientRect();
-      const total = r.height - innerHeight;
-      bar.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / (total || 1)))})`;
-      ticking = false;
-    };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-    addEventListener('scroll', onScroll, { passive: true });
-    update();
-    document.addEventListener('astro:before-swap', () => removeEventListener('scroll', onScroll), { once: true });
-
-    const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
-    if (!links.length) return;
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) if (en.isIntersecting) {
-        links.forEach((l) => l.toggleAttribute('data-active', l.dataset.tocLink === en.target.id));
-      }
-    }, { rootMargin: '0px 0px -70% 0px' });
-    document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach((h) => io.observe(h));
-    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
-  }
-  document.addEventListener('astro:page-load', setup);
+  import { setupEssay } from '../lib/essay-reader';
+  document.addEventListener('astro:page-load', setupEssay);
 </script>

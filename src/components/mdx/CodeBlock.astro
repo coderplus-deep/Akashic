@@ -1,0 +1,8 @@
+---
+/**
+ * Optional wrapper to give a code block a file name or title.
+ * Plain fenced code blocks already get a language label and copy button.
+ */
+interface Props { title: string }
+---
+<div class="codeblock-titled"><p class="codeblock-titled__title">{Astro.props.title}</p><slot /></div>

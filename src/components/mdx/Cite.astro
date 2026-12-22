@@ -1,5 +1,6 @@
 ---
-interface Props { id: string; n: number }
-const { id, n } = Astro.props;
+/** Inline citation linking to an entry in <References>. */
+interface Props { id: string; n: number; page?: string }
+const { id, n, page } = Astro.props;
 ---
-<a href={`#ref-${id}`} class="cite font-mono !text-[0.7em] !no-underline text-accent align-super" aria-label={`Reference ${n}`}>[{n}]</a>
+<a href={`#ref-${id}`} id={`cite-${id}-${n}`} class="cite" aria-label={`Reference ${n}${page ? `, ${page}` : ''}`}>[{n}{page && <span>, {page}</span>}]</a>

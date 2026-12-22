@@ -1,0 +1,27 @@
+---
+/**
+ * Emoji reactions at the end of an essay. A reader picks one; the choice is
+ * remembered on their device. The heart's colour is chosen at random once per
+ * reader. (No shared counts yet: the site has no server. See README.)
+ */
+interface Props { essayId: string }
+const { essayId } = Astro.props;
+const REACTIONS = [
+  { key: 'up', emoji: '👍', label: 'Thumbs up' },
+  { key: 'heart', emoji: '❤️', label: 'Heart' },
+  { key: 'down', emoji: '👎', label: 'Thumbs down' },
+  { key: 'laugh', emoji: '😂', label: 'Laughing' },
+  { key: 'brain', emoji: '🧠', label: 'Mind expanded' },
+];
+---
+<section class="reactions" aria-labelledby="reactions-h" data-reactions={essayId}>
+  <h2 id="reactions-h" class="reactions__heading">How did this essay land?</h2>
+  <div class="reactions__row" role="group" aria-labelledby="reactions-h">
+    {REACTIONS.map((r) => (
+      <button type="button" class="reactions__btn" data-reaction={r.key} aria-pressed="false" aria-label={r.label} title={r.label}>
+        <span class="reactions__emoji" aria-hidden="true" data-emoji>{r.emoji}</span>
+      </button>
+    ))}
+  </div>
+  <p class="reactions__status" aria-live="polite" data-reaction-status></p>
+</section>

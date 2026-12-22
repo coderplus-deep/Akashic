@@ -1,0 +1,12 @@
+---
+/**
+ * A margin note. On wide screens it sits in the right margin beside the line;
+ * on smaller screens the marker toggles it open inline. Write it straight after
+ * the word it annotates: word<Sidenote>Note text.</Sidenote>
+ * Set `numbered={false}` for an unnumbered margin remark.
+ */
+interface Props { numbered?: boolean }
+const { numbered = true } = Astro.props;
+const id = `sn-${Math.random().toString(36).slice(2, 8)}`;
+---
+<span class:list={['sn', !numbered && 'sn--plain']}><label for={id} class="sn__mark" aria-label="Show side note" title="Side note">{numbered ? '' : '⊕'}</label><input type="checkbox" id={id} class="sn__toggle" /><small class="sn__note" role="note"><slot /></small></span>
