@@ -1,0 +1,387 @@
+---
+/**
+ * The constellation of curiosity: "Why?" at the centre, the seven fields of
+ * inquiry evenly spaced on an orbit around it.
+ *
+ * The SVG is decoration only (aria-hidden). The stars are real links laid over
+ * it, so the fields stay reachable without JavaScript. With JS, hovering or
+ * focusing a star sends light out from "Why?" along its line; the star kindles
+ * when the light arrives, and its field is set out large beside the map. On
+ * touch, the first tap selects and the readout link (or a second tap) visits.
+ */
+import { FIELDS, FIELD_KEYS, type FieldKey } from '../../consts';
+
+const ABOUT: Record<FieldKey, string> = {
+  science: 'Understanding the world and the principles that govern it.',
+  technology: 'The things we build, and how they shape us.',
+  finance: 'Money, value, risk and our relationship with them.',
+  economics: 'The systems through which societies allocate resources.',
+  society: 'Human behaviour, institutions and collective existence.',
+  philosophy: 'Questioning what we know, believe and understand.',
+  mathematics: 'Exploring the language of patterns and abstractions.',
+};
+// Clockwise from the top, as in the brief.
+const ORDER: FieldKey[] = ['science', 'technology', 'finance', 'economics', 'society', 'philosophy', 'mathematics'];
+const ok = ORDER.length === FIELD_KEYS.length;
+
+// The map is W x H units; the orbit sits slightly high, because the heptagon's
+// lowest stars do not reach the bottom of their circle.
+const W = 800, H = 760, C = 400, R = 285, CORE = 84, RING = 13;
+const f = (n: number) => n.toFixed(1);
+const nodes = (ok ? ORDER : FIELD_KEYS).map((key, i, all) => {
+  const a = (-90 + (360 / all.length) * i) * (Math.PI / 180);
+  const cos = Math.cos(a), sin = Math.sin(a);
+  const x = C + R * cos, y = C + R * sin;
+  const side = Math.abs(cos) < 0.2 ? 'mid' : cos > 0 ? 'right' : 'left';
+  const gap = side === 'mid' ? 60 : 42;
+  // The line runs from the edge of the core to the edge of the star's ring.
+  const from = [C + CORE * cos, C + CORE * sin], to = [x - (RING + 2) * cos, y - (RING + 2) * sin];
+  return {
+    key, label: FIELDS[key].label, about: ABOUT[key], x, y, side, vert: sin < -0.6 ? 'top' : 'bottom',
+    dx: gap * cos, dy: gap * sin, line: `M${f(from[0])} ${f(from[1])}L${f(to[0])} ${f(to[1])}`,
+  };
+});
+// Faint chords two stars apart, so it reads as a constellation, not a wheel.
+const chords = nodes.map((n, i) => {
+  const m = nodes[(i + 2) % nodes.length];
+  return { d: `M${f(n.x)} ${f(n.y)}L${f(m.x)} ${f(m.y)}`, ends: `${n.key} ${m.key}` };
+});
+// A slender four-pointed star, as engraved on old celestial charts.
+const ray = (x: number, y: number, s: number) => {
+  const q = s * 0.03;
+  return `M${f(x)} ${f(y - s)}Q${f(x + q)} ${f(y - q)} ${f(x + s)} ${f(y)}Q${f(x + q)} ${f(y + q)} ${f(x)} ${f(y + s)}Q${f(x - q)} ${f(y + q)} ${f(x - s)} ${f(y)}Q${f(x - q)} ${f(y - q)} ${f(x)} ${f(y - s)}Z`;
+};
+// Degree marks around the orbit.
+const degrees = Array.from({ length: 180 }, (_, i) => {
+  const a = (i * 2 * Math.PI) / 180, r = R + 86, l = i % 5 ? 5 : 11;
+  return `M${f(C + r * Math.cos(a))} ${f(C + r * Math.sin(a))}L${f(C + (r + l) * Math.cos(a))} ${f(C + (r + l) * Math.sin(a))}`;
+}).join('');
+// Fixed, hand-placed background stars (no randomness, so builds are stable).
+const stars = [
+  [92, 140, 1.4], [180, 62, 1.1], [640, 90, 1.5], [728, 210, 1], [760, 520, 1.3], [690, 712, 1.1],
+  [520, 740, 1.4], [210, 742, 1], [58, 560, 1.2], [40, 330, 1], [300, 210, 0.9], [520, 250, 1.1],
+  [560, 560, 0.9], [250, 545, 1], [470, 180, 0.8], [612, 400, 0.8], [188, 400, 0.8],
+];
+---
+<div class="cn" data-constellation>
+  <div class="cn__map">
+    <svg class="cn__svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="cn-light">
+          <stop offset="0" stop-color="var(--cn-light)" stop-opacity=".75" />
+          <stop offset=".35" stop-color="var(--cn-light)" stop-opacity=".25" />
+          <stop offset="1" stop-color="var(--cn-light)" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g class="cn__stars">
+        {stars.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}
+      </g>
+      <circle class="cn__orbit cn__orbit--outer" cx={C} cy={C} r={R + 86} />
+      <path class="cn__orbit cn__degrees" d={degrees} />
+      <circle class="cn__orbit" cx={C} cy={C} r={R} />
+      <circle class="cn__orbit cn__orbit--inner" cx={C} cy={C} r={R - 122} />
+      <g class="cn__chords">{chords.map((c) => <path d={c.d} data-ends={c.ends} pathLength="1" />)}</g>
+      <g class="cn__links">{nodes.map((n) => <path d={n.line} pathLength="1" />)}</g>
+      <circle class="cn__flare" cx={C} cy={C} r={CORE + 62} fill="url(#cn-light)" data-flare />
+      <g class="cn__beams">
+        {nodes.map((n) => (
+          <g data-beam={n.key}>
+            <path class="cn__beam cn__beam--soft" d={n.line} pathLength="1" />
+            <path class="cn__beam" d={n.line} pathLength="1" />
+          </g>
+        ))}
+      </g>
+      <circle class="cn__core" cx={C} cy={C} r={CORE} />
+      <circle class="cn__core-ring" cx={C} cy={C} r={CORE + 11} />
+      <g class="cn__dots">
+        {nodes.map((n) => (
+          <g data-dot={n.key}>
+            <circle class="cn__halo" cx={f(n.x)} cy={f(n.y)} r="58" fill="url(#cn-light)" />
+            <circle class="cn__ring" cx={f(n.x)} cy={f(n.y)} r={RING} />
+            <path class="cn__ray" d={ray(n.x, n.y, 23)} />
+            <circle class="cn__dot" cx={f(n.x)} cy={f(n.y)} r="4.5" />
+          </g>
+        ))}
+      </g>
+      <g class="cn__head" data-head>
+        <circle r="34" fill="url(#cn-light)" /><circle class="cn__spark" r="4" />
+      </g>
+    </svg>
+
+    <p class="cn__why" aria-hidden="true">Why?</p>
+
+    <ul class="cn__nodes" aria-label="Fields of inquiry">
+      {nodes.map((n) => (
+        <li>
+          <a
+            href={`/fields/${n.key}`}
+            class="cn__node"
+            data-node={n.key}
+            data-about={n.about}
+            data-side={n.side}
+            data-vert={n.vert}
+            style={`--x:${((n.x / W) * 100).toFixed(3)}%;--y:${((n.y / H) * 100).toFixed(3)}%;--dx:${((n.dx / W) * 100).toFixed(3)};--dy:${((n.dy / W) * 100).toFixed(3)}`}
+            aria-describedby={`cn-about-${n.key}`}
+          >
+            <span class="cn__hit" aria-hidden="true"></span>
+            <span class="cn__label">{n.label}</span>
+          </a>
+          <span id={`cn-about-${n.key}`} class="sr-only">{n.about}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="cn__readout" data-readout>
+    <div class="cn__detail" data-readout-detail hidden>
+      <p class="meta cn__kicker">Field of inquiry</p>
+      <p class="cn__title" data-readout-title></p>
+      <p class="cn__about" data-readout-about></p>
+      <a class="cn__go link-underline" data-readout-link href="/essays">Visit <span data-readout-name></span> <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="meta cn__hint">
+      <span class="cn__hint-fine">Hover or focus a star to read about its field.</span>
+      <span class="cn__hint-touch">Tap a star to read about its field.</span>
+    </p>
+  </div>
+
+  <!-- The fields in full, for narrow screens and for when there is no JavaScript. -->
+  <ul class="cn__list" aria-label="Fields of inquiry, with descriptions">
+    {nodes.map((n) => (
+      <li>
+        <a href={`/fields/${n.key}`} class="cn__row" data-row={n.key}>
+          <span class="cn__row-label">{n.label}</span>
+          <span class="cn__row-about">{n.about}</span>
+          <span class="cn__row-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .cn { --cn-light: #d9b04e; display: grid; gap: 2.5rem; align-items: center; }
+  :global([data-theme='dark']) .cn { --cn-light: #e6d3a9; }
+  @media (min-width: 64rem) { .cn { grid-template-columns: minmax(0, 1fr) clamp(19rem, 31vw, 28.5rem); gap: clamp(2.5rem, 5vw, 4.5rem); } }
+
+  .cn__map { position: relative; width: 100%; max-width: 52rem; margin-inline: auto; aspect-ratio: 800 / 760; container-type: inline-size; }
+  .cn__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  .cn__stars circle { fill: var(--accent); opacity: .55; }
+  .cn__orbit { fill: none; stroke: color-mix(in oklab, var(--accent) 60%, transparent); stroke-width: 1; stroke-dasharray: 1.5 7; stroke-linecap: round; }
+  .cn__orbit--outer { stroke-dasharray: none; stroke-width: .7; opacity: .6; }
+  .cn__orbit--inner { stroke-dasharray: 1 10; opacity: .8; }
+  .cn__degrees { stroke-dasharray: none; stroke-width: .7; opacity: .6; }
+  .cn__chords path { fill: none; stroke: var(--accent); opacity: .24; stroke-width: .9; transition: opacity 500ms; }
+  .cn__chords path.is-near { opacity: .6; }
+  .cn__links path { fill: none; stroke: var(--accent); opacity: .5; stroke-width: 1.1; transition: opacity 300ms; }
+  .cn.has-active .cn__links path { opacity: .28; }
+
+  /* The light. JS moves these; at rest they are invisible. */
+  .cn__beam { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+  .cn__beam--soft { stroke: var(--cn-light); stroke-width: 11; opacity: .28; }
+  :global([data-theme='dark']) .cn__beam { stroke: var(--cn-light); }
+  [data-beam], .cn__head, .cn__flare { opacity: 0; }
+  .cn__spark { fill: var(--cn-light); }
+
+  .cn__core { fill: var(--bg); stroke: var(--accent); stroke-width: 1.4; }
+  .cn__core-ring { fill: none; stroke: var(--accent); stroke-width: .8; opacity: .6; stroke-dasharray: 2 5; }
+
+  .cn__ring { fill: var(--bg); stroke: var(--accent); stroke-width: 1.3; }
+  .cn__ray, .cn__dot { fill: var(--accent); }
+  .cn__halo { opacity: 0; }
+  .cn__ring, .cn__ray, .cn__halo { transform-box: fill-box; transform-origin: center; transition: transform 450ms var(--ease-out-soft), opacity 450ms, stroke-width 300ms, fill 300ms; }
+  [data-dot].is-lit .cn__halo { opacity: 1; }
+  [data-dot].is-lit .cn__ring { transform: scale(1.25); stroke-width: 1.8; }
+  [data-dot].is-lit .cn__ray { transform: scale(1.5); }
+  :global([data-theme='dark']) [data-dot].is-lit :is(.cn__ray, .cn__dot) { fill: var(--cn-light); }
+
+  .cn__why {
+    position: absolute; left: 50%; top: calc(400% / 7.6); transform: translate(-50%, -52%);
+    font-family: var(--font-serif); font-style: italic; font-size: clamp(1.55rem, 6.4cqw, 3.4rem); line-height: 1;
+    color: var(--fg); pointer-events: none; margin: 0;
+  }
+
+  /* Stars as links: a generous invisible hit area, with the name beside it. */
+  .cn__nodes { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
+  .cn__node { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; color: var(--fg); text-decoration: none; }
+  .cn__node:focus-visible { outline: none; }
+  .cn__hit {
+    position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%;
+    outline: 2px solid transparent; outline-offset: 0;
+  }
+  .cn__node:focus-visible .cn__hit { outline-color: var(--accent); }
+  .cn__label {
+    position: absolute; white-space: nowrap; font-family: var(--font-serif); font-size: clamp(1.05rem, 3.1cqw, 1.6rem); line-height: 1;
+    letter-spacing: -.005em; transition: color 300ms; padding: .45rem .25rem; /* extends the tap target */
+    left: calc(var(--dx) * 1cqw); top: calc(var(--dy) * 1cqw); transform: translate(-50%, -50%);
+    text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg); /* clears the linework, as on a printed map */
+  }
+  .cn__node[data-side='right'] .cn__label { transform: translate(0, -50%); }
+  .cn__node[data-side='left'] .cn__label { transform: translate(-100%, -50%); }
+  .cn.has-active .cn__label { color: var(--muted); }
+  .cn .cn__node:hover .cn__label, .cn .cn__node.is-active .cn__label { color: var(--fg); }
+
+  /* The selected field, set large. A fixed height keeps the title still between fields. */
+  .cn__readout { container-type: inline-size; border-top: 1px solid var(--rule); padding-top: 1.75rem; min-height: 19rem; }
+  :global(html:not(.js)) .cn__readout { display: none; }
+  .cn__kicker { color: var(--gold-text, var(--accent)); }
+  .cn__title { font-family: var(--font-serif); font-size: clamp(2.75rem, 17.5cqi, 4.9rem); line-height: 1; letter-spacing: -.025em; margin-top: 1rem; margin-left: -.04em; }
+  .cn__about { font-family: var(--font-serif); font-size: clamp(1.35rem, 6.6cqi, 1.8rem); line-height: 1.38; color: var(--fg); margin-top: 1.25rem; max-width: 22ch; text-wrap: balance; }
+  .cn__go { display: inline-block; margin-top: 1.5rem; font-size: 1.05rem; color: var(--gold-text, var(--fg)); padding-block: .5rem; }
+  .cn__hint { margin-top: 1.75rem; }
+  .cn__hint-touch { display: none; }
+  @media (hover: none) { .cn__hint-fine { display: none; } .cn__hint-touch { display: inline; } }
+
+  .cn__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .cn__row {
+    display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; padding: .9rem 0; border-bottom: 1px solid var(--rule);
+    color: var(--fg); text-decoration: none;
+  }
+  .cn__row-label { font-family: var(--font-serif); font-size: 1.25rem; }
+  .cn__row-about { grid-column: 1; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+  .cn__row-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--accent); transition: transform 200ms var(--ease-out-soft); }
+  .cn__row:hover .cn__row-arrow, .cn__row:focus-visible .cn__row-arrow { transform: translateX(4px); }
+
+  @media (max-width: 39.99rem) {
+    /* No room beside the stars, so names sit above or below them. */
+    .cn__node .cn__label, .cn__node[data-side] .cn__label { left: 0; top: 1.75rem; transform: translate(-50%, -50%); font-size: .95rem; }
+    .cn__node[data-vert='top'] .cn__label { top: -1.75rem; }
+    .cn__hit { left: -24px; top: -24px; width: 48px; height: 48px; }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .cn__map { max-width: 42rem; } }
+  @media (min-width: 40rem) { :global(.js) .cn__list { display: none; } }
+  @media (min-width: 64rem) { .cn__map { left: 1.25rem; } } /* evens out the margin beside the longest name */
+  @media (min-width: 64rem) { .cn__readout { border-top: 0; border-left: 1px solid color-mix(in oklab, var(--accent) 45%, transparent); padding: .5rem 0 .5rem clamp(1.75rem, 3vw, 2.75rem); min-height: 26rem; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cn :is(path, circle, .cn__label) { transition: none; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import type { StarLight } from '../../lib/plasma';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const TRAVEL = 0.85; // seconds for the light to reach a star
+
+  let mm: gsap.MatchMedia | null = null;
+  let light: gsap.core.Timeline | null = null;
+  const destroy = () => { light?.kill(); light = null; mm?.revert(); mm = null; };
+
+  function setup() {
+    destroy();
+    const root = document.querySelector<HTMLElement>('[data-constellation]');
+    if (!root) return;
+    const one = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const nodes = [...root.querySelectorAll<HTMLAnchorElement>('[data-node]')];
+    const dots = [...root.querySelectorAll<SVGGElement>('[data-dot]')];
+    const beams = [...root.querySelectorAll<SVGGElement>('[data-beam]')];
+    const chords = [...root.querySelectorAll<SVGPathElement>('.cn__chords path')];
+    const head = one<SVGGElement>('[data-head]'), flare = one<SVGCircleElement>('[data-flare]');
+    const readout = one('[data-readout]'), detail = one('[data-readout-detail]');
+    const title = one('[data-readout-title]'), about = one('[data-readout-about]');
+    const link = one<HTMLAnchorElement>('[data-readout-link]'), name = one('[data-readout-name]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let current: string | null = null; // the star that is lit
+    let chosen: string | null = null;  // the star a person picked, as opposed to the opening one
+
+    const kindle = (key: string) => {
+      dots.forEach((d) => d.classList.toggle('is-lit', d.dataset.dot === key));
+      chords.forEach((c) => c.classList.toggle('is-near', c.dataset.ends!.split(' ').includes(key)));
+    };
+
+    // Light leaves "Why?", runs along the line, and the star kindles as it lands.
+    // Returns how far it has got, which the plasma behind reads to keep in step.
+    const send = (key: string) => {
+      light?.kill();
+      const beam = beams.find((b) => b.dataset.beam === key)!;
+      const paths = beam.querySelectorAll('path');
+      const line = paths[0], length = line.getTotalLength();
+      const others = beams.filter((b) => b !== beam);
+      if (reduced.matches) {
+        gsap.set(others, { opacity: 0 }); gsap.set(beam, { opacity: 1 }); gsap.set([head, flare], { opacity: 0 });
+        kindle(key);
+        return { t: 1 };
+      }
+      dots.forEach((d) => d.classList.remove('is-lit'));
+      chords.forEach((c) => c.classList.remove('is-near'));
+      const run = { t: 0 };
+      const step = () => {
+        const p = line.getPointAtLength(length * run.t);
+        head.setAttribute('transform', `translate(${p.x} ${p.y})`);
+        paths.forEach((path) => { path.style.strokeDashoffset = String(1 - run.t); });
+      };
+      gsap.set(paths, { strokeDasharray: 1 });
+      step();
+      light = gsap.timeline()
+        .to(others, { opacity: 0, duration: .35 }, 0)
+        .fromTo(flare, { opacity: 0, scale: .7, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .25, ease: 'power2.out' }, 0)
+        .to(flare, { opacity: .35, duration: .9 }, .3)
+        .set(beam, { opacity: 1 }, 0)
+        .to(run, { t: 1, duration: TRAVEL, ease: 'power2.inOut', onUpdate: step }, 0)
+        .fromTo(head, { opacity: 0 }, { opacity: 1, duration: .2 }, 0)
+        .call(() => kindle(key), undefined, TRAVEL * .88)
+        .to(head, { opacity: 0, duration: .4 }, TRAVEL * .95);
+      return run;
+    };
+
+    const select = (node: HTMLAnchorElement, byPerson = true) => {
+      const key = node.dataset.node!;
+      if (byPerson) { chosen = key; readout.setAttribute('aria-live', 'polite'); }
+      if (key === current) return;
+      current = key;
+      root.classList.add('has-active');
+      nodes.forEach((n) => n.classList.toggle('is-active', n === node));
+      const run = send(key);
+      root.dispatchEvent(new CustomEvent<StarLight>('constellation:select', { detail: { star: node, run }, bubbles: true }));
+      const label = node.querySelector('.cn__label')!.textContent ?? '';
+      title.textContent = label; name.textContent = label;
+      about.textContent = node.dataset.about ?? '';
+      link.href = node.href;
+      detail.hidden = false;
+      if (!reduced.matches) {
+        gsap.fromTo(detail.children, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .55, stagger: .07, delay: byPerson ? .12 : .5, ease: 'power3.out', overwrite: true });
+      }
+    };
+
+    // Pressing a link also focuses it, so remember what was chosen before the press.
+    let press: { type: string; chosen: string | null } | null = null;
+    nodes.forEach((n) => {
+      n.addEventListener('pointerdown', (e) => { press = { type: e.pointerType, chosen }; });
+      n.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') select(n); });
+      n.addEventListener('focus', () => select(n));
+      n.addEventListener('click', (e) => {
+        if (press?.type === 'touch' && press.chosen !== n.dataset.node) { e.preventDefault(); select(n); }
+        press = null;
+      });
+    });
+
+    // Once the map has drawn itself, the first star lights on its own: the right
+    // side is never empty, and it shows what the stars do.
+    const open = () => { if (!current) select(nodes[0], false); };
+
+    mm = gsap.matchMedia();
+    mm.add({ motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' }, (ctx) => {
+      if (ctx.conditions?.reduce) { open(); return; }
+      const links = root.querySelectorAll('.cn__links path');
+      const lines = [...links, ...chords];
+      const labels = root.querySelectorAll('.cn__label');
+      gsap.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: one('.cn__map'), start: 'top 62%', once: true }, defaults: { ease: 'power2.out' } });
+      tl.from(root.querySelectorAll('.cn__orbit'), { opacity: 0, scale: .92, svgOrigin: '400 400', duration: 1.2, stagger: .1 }, 0)
+        .from(root.querySelectorAll('.cn__core, .cn__core-ring'), { opacity: 0, scale: .6, svgOrigin: '400 400', duration: .8 }, .1)
+        .from(one('.cn__why'), { opacity: 0, y: 10, duration: .8 }, .3)
+        .to(links, { strokeDashoffset: 0, duration: .9, stagger: .08, ease: 'power2.inOut' }, .5)
+        .from(dots, { opacity: 0, scale: 0, transformOrigin: '50% 50%', duration: .6, stagger: .08, ease: 'back.out(1.8)' }, .9)
+        .from(labels, { opacity: 0, duration: .6, stagger: .08 }, 1.1)
+        .to(chords, { strokeDashoffset: 0, duration: 1.3, stagger: .05, ease: 'power1.inOut' }, 1.3)
+        .call(open, undefined, 2.2);
+      return () => gsap.set(lines, { clearProps: 'strokeDasharray,strokeDashoffset' });
+    });
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', destroy);
+</script>

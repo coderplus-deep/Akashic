@@ -1,0 +1,93 @@
+---
+/**
+ * Original line illustration for "Why Akashic?": stars lift off the open pages
+ * and join up as they climb, branching out until they leave the drawing.
+ *
+ * What is drawn here is the finished picture, which is what people see without
+ * JS or with reduced motion. about.astro ties the climb to the scroll position,
+ * reading each star's distance from the gutter through data-dx / data-dy.
+ */
+const GUTTER = { x: 320, y: 572 };
+
+const S: Record<string, [number, number, number]> = {
+  a: [322, 508, 2.2], b: [284, 452, 2.8], c: [366, 444, 2.6],
+  d: [232, 398, 3.4], e: [326, 380, 4.2], f: [424, 390, 3],
+  g: [166, 338, 2.6], h: [262, 306, 2.8], i: [378, 300, 3.4], j: [490, 326, 3.8],
+  k: [104, 256, 3.4], l: [212, 222, 4], m: [318, 214, 2.6], n: [438, 214, 3.2], o: [556, 240, 2.8],
+  p: [52, 158, 2.4], q: [152, 128, 3], r: [278, 112, 3.6], s: [398, 118, 2.6], t: [520, 134, 3.8],
+  u: [98, 40, 2.4], v: [232, 22, 2.8], w: [462, 28, 3], x: [610, 62, 2.4],
+};
+const JOIN = ['ab', 'ac', 'bd', 'be', 'ce', 'cf', 'dg', 'dh', 'ei', 'fj', 'gk', 'hl', 'hm', 'im', 'in', 'jo', 'kp', 'lq', 'lr', 'ns', 'nt', 'ot', 'qu', 'rv', 'sw', 'tx'];
+
+const at = (k: string): [number, number] => [S[k][0], S[k][1]];
+const joins = [
+  { from: [GUTTER.x, GUTTER.y] as [number, number], to: at('a') },
+  ...JOIN.map((j) => ({ from: at(j[0]), to: at(j[1]) })),
+];
+// Fine dust around the figure, some of it past the frame so the drawing has no
+// hard edge against the page. Golden-angle placement keeps builds identical.
+const dust = Array.from({ length: 54 }, (_, i) => {
+  const t = (i + 1) / 54, a = i * 2.39996;
+  const y = 500 - t * 560 + 26 * Math.sin(a * 1.7), spread = 40 + 330 * Math.sqrt(t);
+  return { x: 320 + spread * Math.cos(a), y, r: 0.6 + ((i * 13) % 6) / 8 };
+});
+const away = (x: number, y: number) => ({ 'data-dx': (GUTTER.x - x).toFixed(1), 'data-dy': (GUTTER.y - y).toFixed(1) });
+---
+<svg class="bos" viewBox="0 0 640 660" fill="none" aria-hidden="true" focusable="false" data-bos>
+  <defs>
+    <radialGradient id="bos-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="var(--bos-light)" stop-opacity=".5" />
+      <stop offset=".45" stop-color="var(--bos-light)" stop-opacity=".16" />
+      <stop offset="1" stop-color="var(--bos-light)" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <ellipse class="bos__glow" cx="320" cy="500" rx="330" ry="250" fill="url(#bos-glow)" />
+
+  <!-- the horizon scale the stars climb through -->
+  <g class="bos__dome" stroke="var(--accent)" stroke-linecap="round">
+    <path d="M100 540 A220 220 0 0 1 540 540" stroke-width="1" pathLength="1" />
+    <path d="M148 540 A172 172 0 0 1 492 540" stroke-width=".7" pathLength="1" />
+    <path d="M200 540 A120 120 0 0 1 440 540" stroke-width=".7" pathLength="1" />
+  </g>
+
+  <g class="bos__book" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 150)">
+    <path d="M320 380 C 260 352, 170 346, 92 362 L92 470 C 170 456, 260 462, 320 488" stroke-width="1.6" fill="var(--bg)" />
+    <path d="M320 380 C 380 352, 470 346, 548 362 L548 470 C 470 456, 380 462, 320 488" stroke-width="1.6" fill="var(--bg)" />
+    <path d="M320 380 L320 488" stroke-width="1.2" />
+    <path d="M86 372 L86 478 C 170 464, 262 470, 320 496 C 378 470, 470 464, 554 478 L554 372" stroke-width="1" />
+    <g stroke-width=".7" opacity=".5">
+      <path d="M118 392 C 180 382, 250 386, 296 402" /><path d="M118 410 C 180 400, 250 404, 296 420" />
+      <path d="M118 428 C 180 418, 250 422, 296 438" /><path d="M118 446 C 170 438, 230 440, 270 452" />
+      <path d="M344 402 C 390 386, 460 382, 522 392" /><path d="M344 420 C 390 404, 460 400, 522 410" />
+      <path d="M344 438 C 390 422, 460 418, 522 428" /><path d="M370 452 C 410 440, 470 438, 522 446" />
+    </g>
+  </g>
+
+  <!-- light falling on the pages, and rising out of the gutter -->
+  <ellipse class="bos__pages" cx="320" cy="572" rx="190" ry="52" fill="url(#bos-glow)" />
+  <ellipse class="bos__shaft" cx="320" cy="420" rx="125" ry="215" fill="url(#bos-glow)" />
+
+  <g class="bos__joins" stroke="var(--accent)" stroke-width="1" stroke-linecap="round">
+    {joins.map(({ from, to }) => <path d={`M${from[0]} ${from[1]}L${to[0]} ${to[1]}`} pathLength="1" />)}
+  </g>
+  <g class="bos__dust" fill="var(--accent)">
+    {dust.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(2)} {...away(p.x, p.y)} />)}
+  </g>
+  <g class="bos__stars" fill="var(--accent)">
+    {Object.values(S).map(([x, y, r]) => (
+      <g data-star {...away(x, y)}>
+        {r >= 3.4 && <path d={`M${x} ${y - r * 3.4}Q${x} ${y} ${x + r * 3.4} ${y}Q${x} ${y} ${x} ${y + r * 3.4}Q${x} ${y} ${x - r * 3.4} ${y}Q${x} ${y} ${x} ${y - r * 3.4}Z`} />}
+        <circle cx={x} cy={y} r={r} />
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .bos { --bos-light: #d8b45c; display: block; width: 100%; height: auto; overflow: visible; color: var(--fg); }
+  :global([data-theme='dark']) .bos { --bos-light: var(--accent); }
+  .bos__shaft { opacity: .6; }
+  .bos__joins { opacity: .8; }
+  .bos__dust { opacity: .7; }
+</style>
