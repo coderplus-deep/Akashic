@@ -46,9 +46,7 @@ Deep Patwa's handwritten signature may not be copied or reused for any purpose.
 
 The source code is treated separately from the editorial content, but the rights in it are also reserved.
 
-The code can be viewed in a [public repository on GitHub](https://github.com/coderplus-deep/Akashic). **It is not open source.** Being able to see it is not permission to use it. GitHub's terms allow its users to view and fork public repositories within GitHub, and we grant no licence beyond that. You need our written permission to copy, modify, distribute or use the code elsewhere.
-
-The repository also holds essays, illustrations, the logo and the signature. Sections 1 to 4 apply to those files wherever they are found.
+**The code is not open source, and we grant no licence to use it.** Your browser has to download some of it to show you the site, but that is not permission to reuse it. You need our written permission to copy, modify, distribute or use the code elsewhere.
 
 ## 6. Other people's work
 

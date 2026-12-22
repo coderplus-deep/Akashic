@@ -105,4 +105,4 @@ src/
 
 ## Licence
 
-The code is public to view but is not open source. The code, essays, illustrations, logo and signature are all rights reserved. See [LICENSE](LICENSE).
+The code is not open source. The code, essays, illustrations, logo and signature are all rights reserved. See [LICENSE](LICENSE).
