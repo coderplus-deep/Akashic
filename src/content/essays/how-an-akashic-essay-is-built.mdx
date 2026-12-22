@@ -1,6 +1,6 @@
 ---
 title: How an Akashic essay is built
-description: A working specimen of the article template — typography, equations, figures, footnotes, citations and an interactive explainer — to copy from when writing the first real essay.
+description: A working specimen of the article template — typography, equations, figures, tables, footnotes, citations, sidenotes, code and an interactive explainer — to copy from when writing a real essay.
 pubDate: 2026-12-20
 field: science
 tags: [style guide, template]
@@ -9,34 +9,47 @@ featured: true
 placeholder: true
 ---
 
-import Figure from '../../components/mdx/Figure.astro';
-import Callout from '../../components/mdx/Callout.astro';
-import Cite from '../../components/mdx/Cite.astro';
-import References from '../../components/mdx/References.astro';
-import Artwork from '../../components/Artwork.astro';
 import OrbitExplainer from '../../components/islands/OrbitExplainer.tsx';
 
-This page is a specimen, not an essay. It exists so the article template can be seen with every kind of content it supports, and so there is something to copy when the first real essay is written. Delete it, or set `draft: true`, before launch.
+This page is a specimen, not an essay. It exists so the article template can be seen with every kind of content it supports, and so there is something to copy when the first real essay is written. Delete it, or set `draft: true`, before launch.<Sidenote>Sidenotes like this one sit in the margin on wide screens. On a phone, tap the small number to open them in place.</Sidenote>
 
 <Callout label="Before you publish">
-Every essay lives in `src/content/essays/` as an `.mdx` file. The block at the top, called frontmatter, sets the title, description, date, field and artwork. The README walks through it step by step.
+Every essay lives in `src/content/essays/` as an `.mdx` file. The block at the top, called frontmatter, sets the title, description, date, field and artwork. The components on this page need no imports; the README lists them all.
 </Callout>
 
 ## Headings build the contents
 
-Every second-level and third-level heading appears in the table of contents beside the text on wide screens, and in a collapsible list on phones. Keep headings short; they double as navigation.
+Every second-level and third-level heading appears in the contents list beside the text on wide screens, and in a bar that stays under the header on phones. The current section is highlighted as you read. Keep headings short; they double as navigation.
 
 ### A third-level heading
 
-Paragraphs are set in Newsreader at a measure of roughly sixty-five to seventy-five characters, which is a comfortable line length for long reading. Emphasis is *italic*, strong emphasis is **bold**, and inline code looks like `getCollection('essays')`.
+Paragraphs are set in Newsreader at 18 to 20 pixels, with a measure of roughly seventy characters, a comfortable line length for long reading. Emphasis is *italic*, strong emphasis is **bold**, and inline code looks like `getCollection('essays')`.
 
 ## Mathematics
 
-Inline mathematics sits in the line, like $e^{i\pi} + 1 = 0$, and display equations get their own space. Kepler's first law states that a planet's orbit is an ellipse with the Sun at one focus.<Cite id="kepler" n={1} /> For an ellipse with semi-major axis $a$ and eccentricity $e$, the semi-minor axis is
+Inline mathematics sits in the line, like $e^{i\pi} + 1 = 0$, and display equations get their own space. Kepler's first law states that a planet's orbit is an ellipse with the Sun at one focus.<Cite id="kepler" n={1} />
+
+<Callout type="definition" title="Eccentricity">
+For an ellipse with semi-major axis $a$ whose foci lie a distance $c$ from the centre, the eccentricity is $e = c / a$, with $0 \le e < 1$.
+</Callout>
+
+<Callout type="theorem" title="Semi-minor axis">
+An ellipse with semi-major axis $a$ and eccentricity $e$ has semi-minor axis
 
 $$
-b = a\sqrt{1 - e^{2}}
+b = a\sqrt{1 - e^{2}} \tag{1}
 $$
+</Callout>
+
+<Explain summary="Why equation (1) holds">
+Take the end of the minor axis, at distance $b$ from the centre. It is equally far from both foci, and by the definition of an ellipse those two distances add up to $2a$, so each is $a$. The right triangle formed by the centre, that point and one focus then gives
+
+$$
+a^{2} = b^{2} + c^{2} = b^{2} + a^{2}e^{2},
+$$
+
+and solving for $b$ gives equation (1).
+</Explain>
 
 ## An interactive explainer
 
@@ -44,31 +57,89 @@ Interactive pieces are React components that load only when they scroll into vie
 
 <OrbitExplainer client:visible />
 
-## Figures
+## Figures and tables
 
-<Figure number={1} caption="Generated artwork. Each essay chooses a motif in its frontmatter; the drawing is generated at build time, so no image files are needed.">
+<Figure number={1} size="wide" caption="Generated artwork. Each essay chooses a motif in its frontmatter; the drawing is generated at build time, so no image files are needed. A wide figure extends into the margin on large screens." credit="Illustration: Akashic">
   <Artwork motif="spiral" seed="specimen-figure" class="aspect-[16/9]" />
 </Figure>
 
-## Footnotes and quotations
+A plain Markdown table scrolls sideways on narrow screens instead of squeezing the text. Wrap it in `Table` to give it a number, caption and source.<Cite id="nasa" n={2} />
+
+<Table number={1} caption="Orbital eccentricity of selected bodies." source="NASA Planetary Fact Sheet" sourceUrl="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">
+
+| Body           | Eccentricity | Semi-major axis (10⁶ km) | Orbital period (days) |
+| -------------- | -----------: | -----------------------: | --------------------: |
+| Mercury        |        0.206 |                     57.9 |                  88.0 |
+| Venus          |        0.007 |                    108.2 |                 224.7 |
+| Earth          |        0.017 |                    149.6 |                 365.2 |
+| Mars           |        0.094 |                    228.0 |                 687.0 |
+
+</Table>
+
+## Quotations
+
+> A plain Markdown quotation is set in italics with a hairline rule beside it, and should always name its source.
+
+<Quote by="Author's name" source="Title of the work" href="https://example.com">
+An attributed quotation uses the `Quote` component, which adds the author and a linked title underneath.
+</Quote>
+
+<Quote pull>
+A pull quote lifts one of the essay's own sentences out of the flow.
+</Quote>
+
+## Asides
+
+<Callout type="key">
+A key idea gathers the one thing the reader should keep from a section.
+</Callout>
+
+<Callout type="example">
+An example works through a concrete case.
+</Callout>
+
+<Callout type="warning">
+A caution flags a common mistake or a limit of the argument.
+</Callout>
+
+## A timeline
+
+<Timeline caption="From heliocentrism to universal gravitation" items={[
+  { date: '1543', title: 'Copernicus, De revolutionibus orbium coelestium', text: 'Places the Sun near the centre of the planetary system.' },
+  { date: '1609', title: 'Kepler, Astronomia Nova', text: 'Publishes the first two laws of planetary motion.' },
+  { date: '1610', title: 'Galileo, Sidereus Nuncius', text: 'Reports telescopic observations, including four moons of Jupiter.' },
+  { date: '1687', title: 'Newton, Philosophiæ Naturalis Principia Mathematica', text: 'Derives Kepler’s laws from a law of universal gravitation.' },
+]} />
+
+## Code
+
+Fenced code blocks get a language label and a copy button.
+
+```python
+from math import sqrt
+
+def semi_minor_axis(a: float, e: float) -> float:
+    """Semi-minor axis of an ellipse, equation (1)."""
+    return a * sqrt(1 - e**2)
+
+print(semi_minor_axis(149.6, 0.017))  # Earth, in millions of km
+```
+
+## Footnotes and lists
 
 Footnotes are written with standard Markdown syntax and collected at the end of the essay.[^1]
-
-> A quotation is set in italics with a hairline rule beside it, and should always name its source.
 
 - Lists use a small orbit marker.
 - Numbered lists use monospaced numerals.
 
+1. First step.
+2. Second step.
+
 ---
 
-| Element      | Syntax                    |
-| ------------ | ------------------------- |
-| Footnote     | `[^1]` and `[^1]: text`   |
-| Equation     | `$…$` or `$$…$$`          |
-| Citation     | `<Cite id="…" n={1} />`   |
-
 <References items={[
-  { id: 'kepler', text: 'Kepler, J. (1609). Astronomia Nova.' },
+  { id: 'kepler', text: 'Kepler, J. (1609). *Astronomia Nova*. Heidelberg.' },
+  { id: 'nasa', text: 'Williams, D. R. Planetary Fact Sheet. NASA Space Science Data Coordinated Archive.', url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/' },
 ]} />
 
-[^1]: Like this one. Footnotes are numbered automatically.
+[^1]: Like this one. Footnotes are numbered automatically, and the arrow returns to the place you were reading.

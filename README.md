@@ -33,12 +33,19 @@ The dev server reloads as you edit. Drafts are visible in dev only.
 
    If a field is wrong, `npm run dev` or `npm run build` shows an error that names it.
 3. **Write.** Ordinary Markdown works: `## headings` (they build the contents list), `*italic*`, `**bold**`, links, lists, tables, footnotes (`text[^1]` … `[^1]: note`), and maths (`$e^{i\pi}+1=0$` inline, `$$ … $$` on its own lines).
-4. **Use components** when you need them, by importing them at the top of the `.mdx` file. `src/content/essays/how-an-akashic-essay-is-built.mdx` shows every one:
-   - `Figure` – a framed figure with number, caption and source.
-   - `Callout` – a side note box.
-   - `Cite` + `References` – numbered citations linked to a reference list.
-   - `Artwork` – an extra generated illustration.
-   - `OrbitExplainer` – an example interactive React explainer. Add `client:visible` so it loads only when scrolled into view. New explainers go in `src/components/islands/`.
+4. **Use components** when you need them. They are available in every `.mdx` essay without importing (only interactive React explainers need an import). `src/content/essays/how-an-akashic-essay-is-built.mdx` shows every one:
+   - `<Figure number={1} caption="…" source="…" sourceUrl="…" credit="…" size="column|wide|full">` – a numbered figure with caption and source. `wide` extends into the margin on large screens.
+   - `<Table number={1} caption="…" source="…">` – wraps a Markdown table with a caption and source. All tables scroll sideways on phones.
+   - `<Callout type="note|key|definition|theorem|proof|example|warning" title="…">` – set-apart passages. `label="…"` overrides the label.
+   - `<Explain summary="…">` – an expandable explanation (derivations, background).
+   - `<Sidenote>…</Sidenote>` – a margin note on wide screens, tap-to-open on phones. Put it straight after the word it annotates.
+   - `<Quote by="…" source="…" href="…">` – an attributed quotation; `<Quote pull>` for a pull quote.
+   - `<Timeline items={[{ date, title, text }]} caption="…" />` – a historical timeline.
+   - `<Cite id="kepler" n={1} />` + `<References items={[{ id: 'kepler', text: 'Kepler, J. (1609). *Astronomia Nova*.', url, note }]} />` – numbered citations. `References` shows a Sources button at the end of the essay that opens a side panel listing every work; clicking a citation opens the panel at that entry. Add `url` to show an open-in-new-tab button. Number citations in the order the references are listed.
+   - `<CodeBlock title="file.py">` around a fenced code block adds a file name. Every code block gets a language label and copy button automatically.
+   - `<Artwork motif="…" seed="…" />` – an extra generated illustration.
+   - Equations: `$…$` inline, `$$…$$` display; number one with `\tag{1}`.
+   - Interactive explainers are React components in `src/components/islands/`. Import them and add `client:visible` so they load only when scrolled into view.
 5. **Check it.** `npm run build` must finish without errors. Optionally `npm run check` and `npm run lint`.
 6. **Publish.** Set `draft: false`, then commit and push:
    ```bash
@@ -47,6 +54,10 @@ The dev server reloads as you edit. Drafts are visible in dev only.
    git push
    ```
    Once the repo is connected to Vercel, every push to `main` deploys automatically. RSS, sitemap, search index and the social preview image update on their own.
+
+## Reactions
+
+Every essay ends with emoji reactions (👍, a heart whose colour is picked at random for each reader, 👎, 😂, 🧠). A reader's choice is remembered on their own device only; there are no shared totals because the site has no server. Shared counts would need a small free backend such as Supabase.
 
 ## Before launch
 

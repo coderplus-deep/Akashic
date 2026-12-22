@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import EssayLayout from '../../layouts/EssayLayout.astro';
+import { articleComponents } from '../../components/mdx';
 import { getEssays, related, type Essay } from '../../lib/essays';
 
 export async function getStaticPaths() {
@@ -12,5 +13,5 @@ const { essay, all } = Astro.props;
 const { Content, headings } = await render(essay);
 ---
 <EssayLayout essay={essay} headings={headings} related={related(essay, all)}>
-  <Content />
+  <Content components={articleComponents} />
 </EssayLayout>

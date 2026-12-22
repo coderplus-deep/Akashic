@@ -1,0 +1,15 @@
+---
+/** A captioned table for comparisons. Put a normal Markdown table inside. */
+interface Props { caption?: string; number?: number; source?: string; sourceUrl?: string }
+const { caption, number, source, sourceUrl } = Astro.props;
+---
+<figure class="figure figure--table" id={number !== undefined ? `table-${number}` : undefined}>
+  {caption && (
+    <figcaption class="figure__caption figure__caption--top">
+      {number !== undefined && <span class="figure__num">Table {number}</span>}
+      <span>{caption}</span>
+    </figcaption>
+  )}
+  <slot />
+  {source && <p class="figure__source figure__source--below">Source: {sourceUrl ? <a href={sourceUrl} rel="noopener">{source}</a> : source}</p>}
+</figure>

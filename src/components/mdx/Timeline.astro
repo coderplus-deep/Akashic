@@ -1,0 +1,18 @@
+---
+/** A historical timeline. items: [{ date, title, text?, href? }] in order. */
+interface Item { date: string; title: string; text?: string; href?: string }
+interface Props { items: Item[]; caption?: string }
+const { items, caption } = Astro.props;
+---
+<figure class="timeline">
+  {caption && <figcaption class="figure__caption figure__caption--top">{caption}</figcaption>}
+  <ol>
+    {items.map((it) => (
+      <li>
+        <span class="timeline__date">{it.date}</span>
+        <span class="timeline__title">{it.href ? <a href={it.href}>{it.title}</a> : it.title}</span>
+        {it.text && <span class="timeline__text">{it.text}</span>}
+      </li>
+    ))}
+  </ol>
+</figure>

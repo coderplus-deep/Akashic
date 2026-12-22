@@ -1,8 +1,24 @@
 ---
-interface Props { label?: string }
-const { label = 'Note' } = Astro.props;
+/**
+ * A set-apart passage. Choose a `type` for the kind of aside; the label
+ * defaults to the type's name and can be overridden.
+ *   note · key · definition · theorem · proof · example · warning
+ */
+type Kind = 'note' | 'key' | 'definition' | 'theorem' | 'proof' | 'example' | 'warning';
+interface Props { type?: Kind; label?: string; title?: string }
+const { type = 'note', label, title } = Astro.props;
+const KINDS: Record<Kind, { label: string; glyph: string }> = {
+  note: { label: 'Note', glyph: '◦' },
+  key: { label: 'Key idea', glyph: '✦' },
+  definition: { label: 'Definition', glyph: '≝' },
+  theorem: { label: 'Theorem', glyph: '∴' },
+  proof: { label: 'Proof', glyph: '⊢' },
+  example: { label: 'Example', glyph: '→' },
+  warning: { label: 'Caution', glyph: '!' },
+};
+const k = KINDS[type];
 ---
-<aside class="my-8 border-l border-accent bg-surface/60 py-4 pl-5 pr-4 font-sans text-[0.95rem] leading-relaxed">
-  <p class="meta mb-1 text-accent">{label}</p>
-  <div class="[&>p+p]:mt-3"><slot /></div>
+<aside class:list={['callout not-prose', `callout--${type}`]} aria-label={title ? `${label ?? k.label}: ${title}` : (label ?? k.label)}>
+  <p class="callout__label"><span class="callout__glyph" aria-hidden="true">{k.glyph}</span>{label ?? k.label}{title && <span class="callout__title">{title}</span>}</p>
+  <div class="callout__body"><slot /></div>
 </aside>

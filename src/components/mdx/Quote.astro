@@ -1,0 +1,13 @@
+---
+/** An attributed quotation. `pull` sets it larger, as a pull quote of the essay's own words. */
+interface Props { by?: string; source?: string; href?: string; pull?: boolean }
+const { by, source, href, pull } = Astro.props;
+---
+<figure class:list={['quote', pull && 'quote--pull']}>
+  <blockquote cite={href}><slot /></blockquote>
+  {(by || source) && (
+    <figcaption class="quote__by">
+      {by}{by && source && ', '}{source && (href ? <a href={href} rel="noopener"><cite>{source}</cite></a> : <cite>{source}</cite>)}
+    </figcaption>
+  )}
+</figure>
