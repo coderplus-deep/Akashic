@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { SITE, FIELDS, FIELD_KEYS } from '../consts';
+import { SITE, FIELDS, FIELD_KEYS, POLICIES } from '../consts';
+const path = Astro.url.pathname.replace(/\/$/, '');
 const year = new Date().getFullYear();
 const copyright = year > 2026 ? `2026–${year}` : '2026';
 const socials = [
@@ -68,9 +69,43 @@ const socials = [
       </button>
     </div>
   </div>
+  <nav class="shell border-t border-rule" aria-label="Policies">
+    <ul class="policies">
+      {POLICIES.map((p) => (
+        <li>
+          <a href={p.href} target="_blank" rel="noopener" class="policies__link" aria-current={path === p.href ? 'page' : undefined}>
+            {p.label}<span class="sr-only"> (opens in a new tab)</span>
+            <span class="policies__arrow" aria-hidden="true">
+              <svg viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8" /></svg>
+              <svg viewBox="0 0 12 12"><path d="M2.5 9.5l7-7M4 2.5h5.5V8" /></svg>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
 </footer>
 
 <style>
+  /* Policy links. On hover the arrow leaves along its own diagonal and a second one follows it in. */
+  .policies { display: flex; flex-wrap: wrap; gap: 0 1.6rem; padding-block: .85rem 1.1rem; }
+  .policies__link {
+    display: inline-flex; align-items: center; gap: .3rem; min-height: 2.25rem;
+    font-size: .8125rem; color: var(--muted); transition: color 200ms;
+  }
+  .policies__link:hover, .policies__link:focus-visible { color: var(--accent); }
+  .policies__link[aria-current='page'] { color: var(--fg); }
+  .policies__arrow { position: relative; width: .7rem; height: .7rem; overflow: hidden; opacity: .65; transition: opacity 200ms; }
+  .policies__arrow svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.2;
+    stroke-linecap: round; stroke-linejoin: round; transition: transform 320ms cubic-bezier(.45, 0, .2, 1);
+  }
+  .policies__arrow svg + svg { transform: translate(-110%, 110%); }
+  .policies__link:is(:hover, :focus-visible) .policies__arrow { opacity: 1; }
+  .policies__link:is(:hover, :focus-visible) .policies__arrow svg { transform: translate(110%, -110%); }
+  .policies__link:is(:hover, :focus-visible) .policies__arrow svg + svg { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .policies__arrow svg { transition: none; } }
+
   /* Chevron bounce, adapted from Deep's chevrons-up Lottie: dip, lift, settle; second chevron lags. */
   @keyframes chev { 0% { transform: translateY(0); } 18% { transform: translateY(1px); } 46% { transform: translateY(-3px); } 75% { transform: translateY(0.45px); } 100% { transform: translateY(0); } }
   .to-top:hover .to-top__c1, .to-top:focus-visible .to-top__c1 { animation: chev 600ms ease-in-out; }

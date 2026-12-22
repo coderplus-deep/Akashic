@@ -1,0 +1,14 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import PolicyLayout from '../layouts/PolicyLayout.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('policies')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((policy) => ({ params: { policy: policy.id }, props: { policy, others: all.filter((p) => p.id !== policy.id) } }));
+}
+interface Props { policy: CollectionEntry<'policies'>; others: CollectionEntry<'policies'>[] }
+const { policy, others } = Astro.props;
+const { Content, headings } = await render(policy);
+---
+<PolicyLayout policy={policy} others={others} headings={headings}><Content /></PolicyLayout>
