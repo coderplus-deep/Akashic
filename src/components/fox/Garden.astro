@@ -1,0 +1,142 @@
+---
+/**
+ * The painted garden with the fox in it. Fills whatever box it is given.
+ *
+ * Everything in the picture is placed in hundredths of the painting's width, so
+ * the fox, the trail and the plants stay together at any size. `--garden-size`
+ * is that width, `--garden-sink` how far the picture hangs below the box.
+ *
+ * src/lib/fox/garden.ts brings it to life. Without it, the painting and the
+ * line still show.
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import '../../styles/fox.css';
+
+interface Props {
+  line: string;
+  /** `walk`: the fox walks in. `seated`: it is already there. */
+  arrive?: 'walk' | 'seated';
+}
+const { line, arrive = 'walk' } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/garden/*.webp', { eager: true });
+const art = (name: string) => files[`../../assets/garden/${name}.webp`].default;
+const layers = ['garden', 'cloud', 'foxglove', 'poppies', 'seedheads', 'daisies'].flatMap((name) => [`${name}-day`, `${name}-night`]);
+const full = layers.map((name) => `--${name}:url(${art(name).src})`);
+// Phones get smaller paintings.
+const small = await Promise.all(layers.map(async (name) =>
+  `--${name}:url(${(await getImage({ src: art(name), width: Math.round(art(name).width * 0.56), format: 'webp', quality: 80 })).src})`));
+const css = `.garden{${full.join(';')}}@media(max-width:37.49rem){.garden{${small.join(';')}}}`;
+
+const ratio = (name: string) => `aspect-ratio:${art(`${name}-day`).width}/${art(`${name}-day`).height}`;
+const HOURS = ['day', 'night'];
+const plants = ['foxglove', 'poppies', 'seedheads', 'daisies'];
+const stars = [[62, 12], [88, 20], [12, 8], [54, 36], [94, 42], [30, 47]];
+// Vulpecula, the little fox: its five main stars where they really are, with east to the left as we see it.
+const vulpecula = [[70.2, 34], [56.1, 17.7], [28.1, 20.6], [19.5, 2.3], [3, 2]];
+---
+<aside class="garden" data-garden={arrive} transition:persist="garden">
+  <style is:inline set:html={css}></style>
+  <div class="garden__stage" aria-hidden="true">
+    {HOURS.map((h) => <i class={`garden__paint at-${h}`} data-painted style={`--img:var(--garden-${h})`}></i>)}
+    {['a', 'b'].map((n) => <div class={`garden__cloud garden__cloud--${n}`} style={ratio('cloud')}>{HOURS.map((h) => <i class={`at-${h}`} data-painted style={`--img:var(--cloud-${h})`}></i>)}</div>)}
+    <svg class="garden__vulpecula" viewBox="0 0 80 36">
+      <path d={`M${vulpecula.map((p) => p.join(' ')).join('L')}`} />
+      {vulpecula.map(([x, y], i) => <circle cx={x} cy={y} r={i === 1 ? 1 : 0.72} />)}
+    </svg>
+    {stars.map(([x, y], i) => <i class="garden__star" style={`left:${x}cqw;top:${y}cqw;animation-delay:${-i * 0.9}s`}></i>)}
+    <svg class="fox garden__fox" viewBox="-225 -258 350 280" data-fox-stage></svg>
+    <div class="garden__friend" data-friend>
+      <svg class="at-day" viewBox="-20 -20 40 40"><g transform="rotate(18)">
+        <g class="garden__wing garden__wing--l"><path fill="#e8b24a" d="M0 2C-5-13-18-15-18-6-18 1-8 4 0 4Z" /><path fill="#d2743f" d="M0 3C-9 3-14 8-11 13-7 17-1 10 0 5Z" /></g>
+        <g class="garden__wing garden__wing--r"><path fill="#f0c566" d="M0 2C5-13 18-15 18-6 18 1 8 4 0 4Z" /><path fill="#dd8a52" d="M0 3C9 3 14 8 11 13 7 17 1 10 0 5Z" /></g>
+        <path stroke="#4b3426" stroke-width="2.4" stroke-linecap="round" d="M0-4V9" /><path fill="none" stroke="#4b3426" stroke-width=".8" stroke-linecap="round" d="M0-4C-1-8-4-10-6-10M0-4C1-8 4-10 6-10" />
+      </g></svg>
+      <i class="at-night"></i>
+    </div>
+    {Array.from({ length: 13 }, () => <i class="garden__fly" data-fly></i>)}
+  </div>
+  <div class="garden__plants" aria-hidden="true">
+    {plants.map((name) => <div class={`garden__plant garden__plant--${name}`} style={ratio(name)}>{HOURS.map((h) => <i class={`at-${h}`} data-painted style={`--img:var(--${name}-${h})`}></i>)}</div>)}
+  </div>
+  <p class="garden__line">
+    <span class="sr-only">{line}</span>
+    <span aria-hidden="true">{line.split(' ').map((word, i) => <Fragment>{i > 0 && <b data-letter> </b>}<span>{[...word].map((c) => <b data-letter>{c}</b>)}</span></Fragment>)}</span>
+  </p>
+</aside>
+
+<style is:global>
+  .garden {
+    --garden-size: max(100cqw, 90.91cqh); --garden-sink: 0px; --dusk: 0s;
+    --day: 1; --night: 0; --ink: #2c4637; --gold: #a87b34;
+    position: relative; overflow: hidden; container-type: size; isolation: isolate;
+    background: linear-gradient(#d3e1d8, #f8ecd0 52%, #a9bd90 60%, #8aa674);
+  }
+  /* Before the scene wakes it follows the page's theme. Afterwards it changes hour only when the painting is ready. */
+  [data-theme='dark'] .garden:not([data-light]), .garden[data-light='night'] {
+    --day: 0; --night: 1; --ink: #f4e9cf; --gold: #e2c17c;
+    background: linear-gradient(#142a33, #2c4a4b 52%, #22413a 60%, #15302a);
+  }
+  .garden[data-awake] { --dusk: 1.1s; } /* fades are for a change of hour, not for the page opening */
+  .garden__stage { position: absolute; left: 50%; bottom: var(--garden-sink); width: var(--garden-size); aspect-ratio: 1000 / 1100; transform: translateX(-50%); container-type: inline-size; }
+  .garden__stage > * { position: absolute; }
+  .garden .at-day { opacity: var(--day); transition: opacity var(--dusk) ease; }
+  .garden .at-night { opacity: var(--night); transition: opacity var(--dusk) ease; }
+  /* Only the painting on show is downloaded. */
+  .garden [data-painted] { position: absolute; inset: 0; background-size: 100% 100%; }
+  html:not([data-theme='dark']) .garden:not([data-light]) .at-day[data-painted],
+  [data-theme='dark'] .garden:not([data-light]) .at-night[data-painted],
+  .garden[data-art~='day'] .at-day[data-painted],
+  .garden[data-art~='night'] .at-night[data-painted] { background-image: var(--img); }
+
+  .garden__cloud { left: 4cqw; top: 33cqw; width: 34cqw; opacity: calc(.5 + .35 * var(--day)); transition: opacity var(--dusk) ease; animation: garden-drift 80s ease-in-out infinite alternate; }
+  .garden__cloud--b { left: 44cqw; top: 25cqw; width: 25cqw; animation-duration: 110s; animation-direction: alternate-reverse; }
+  @keyframes garden-drift { from { translate: -3cqw 0; } to { translate: 7cqw 0; } }
+
+  .garden__fox { left: 0; top: 0; width: 52.5cqw; height: 42cqw; will-change: transform; transition: opacity .35s; }
+  .garden:not([data-awake]) .garden__fox { opacity: 0; }
+
+  .garden__plants { position: absolute; inset: 0; pointer-events: none; }
+  .garden__plant { --drop: -.015; position: absolute; bottom: calc(var(--garden-size) * var(--drop) + var(--garden-sink)); width: calc(var(--garden-size) * var(--w)); transform-origin: 50% 100%; animation: garden-sway 6s ease-in-out infinite alternate; }
+  .garden__plant--foxglove { --w: .29; left: calc(var(--garden-size) * -.035); }
+  .garden__plant--poppies { --w: .27; right: calc(var(--garden-size) * -.03); animation-duration: 7.3s; animation-delay: -3s; }
+  .garden__plant--seedheads { --w: .18; --drop: -.07; right: calc(var(--garden-size) * .17); animation-duration: 5.4s; animation-delay: -1s; }
+  .garden__plant--daisies { --w: .2; --drop: -.05; left: calc(var(--garden-size) * .22); animation-duration: 6.6s; animation-delay: -4s; }
+  @keyframes garden-sway { from { rotate: -1.3deg; } to { rotate: 1.5deg; } }
+
+  .garden__star { width: .55cqw; height: .55cqw; border-radius: 50%; background: #fff4d2; scale: .9; opacity: calc(var(--night) * .8); transition: opacity var(--dusk) ease; animation: garden-twinkle 4s ease-in-out infinite alternate; }
+  @keyframes garden-twinkle { from { scale: .45; } to { scale: 1.15; } }
+  .garden__vulpecula { left: 7cqw; top: 29cqw; width: 34cqw; overflow: visible; opacity: calc(var(--night) * .85); transition: opacity var(--dusk) ease; }
+  .garden__vulpecula path { fill: none; stroke: #e9d9a8; stroke-width: .35; stroke-opacity: .42; stroke-dasharray: 1.4 1.2; }
+  .garden__vulpecula circle { fill: #fdf0c8; }
+
+  .garden__fly { left: 0; top: 0; width: 3.4cqw; height: 3.4cqw; margin: -1.7cqw; border-radius: 50%; background: radial-gradient(#fff3b8 0 22%, rgb(255 214 110 / .75) 34%, rgb(255 200 90 / 0) 70%); opacity: 0; will-change: transform; }
+  .garden__friend { left: 0; top: 0; width: 4.6cqw; height: 4.6cqw; margin: -2.3cqw; will-change: transform; }
+  .garden:not([data-awake]) .garden__friend { visibility: hidden; }
+  .garden__friend svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .garden__friend i { position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(#fff6c8 0 12%, rgb(255 220 120 / .7) 22%, rgb(255 200 90 / 0) 66%); }
+  .garden__wing { transform-box: fill-box; animation: garden-flap .26s ease-in-out infinite alternate; }
+  .garden__wing--l { transform-origin: 100% 60%; }
+  .garden__wing--r { transform-origin: 0 60%; }
+  @keyframes garden-flap { from { transform: scaleX(1); } to { transform: scaleX(.28); } }
+
+  .garden__line {
+    position: absolute; z-index: 2; inset-inline: 0; top: 11.5cqh; padding-inline: 8cqw; text-align: center; text-wrap: balance;
+    font: italic 400 clamp(1.9rem, 6.5cqw, 3.7rem)/1.13 var(--font-serif); letter-spacing: -.018em;
+    color: var(--ink); transition: color var(--dusk) ease;
+  }
+  .garden__line span { white-space: nowrap; }
+  .garden__line > span { white-space: normal; }
+  .garden__line b { font-weight: 400; }
+  .js .garden:not([data-told]) [data-letter=''], .js .garden:not([data-told]) [data-letter='true'] { opacity: 0; }
+  .garden__line u { display: inline-block; width: .055em; height: .92em; margin-inline: .04em -.095em; vertical-align: -.12em; background: var(--gold); text-decoration: none; animation: garden-caret .9s steps(1) infinite; }
+  @keyframes garden-caret { 0% { opacity: 1; } 55% { opacity: 0; } }
+
+  .garden[data-asleep] * { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .garden[data-awake] { --dusk: .01s; }
+    .garden * { animation: none !important; }
+    .garden__friend { display: none; }
+  }
+</style>

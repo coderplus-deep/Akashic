@@ -1,0 +1,22 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import Field from '../components/auth/Field.astro';
+import GoogleButton from '../components/auth/GoogleButton.astro';
+import Consent from '../components/auth/Consent.astro';
+---
+<AuthLayout title="Sign up" description="Create a free Akashic reader account." page="register">
+  <div data-view="form">
+    <h1>Create your account</h1>
+    <GoogleButton />
+    <p class="auth__or"><span>or</span></p>
+    <form method="post" novalidate data-form="register">
+      <Field name="name" label="Full name" autocomplete="name" maxlength={80} />
+      <Field name="email" label="Email address" type="email" autocomplete="email" />
+      <Field name="password" label="Password" type="password" autocomplete="new-password" minlength={8} strength />
+      <p class="form-status" role="alert" data-form-status></p>
+      <button type="submit" class="btn btn--go" data-busy="Creating your account…">Create account</button>
+    </form>
+    <Consent />
+    <p class="auth__swap">Already a reader? <a href="/sign-in" data-keep-next>Log in</a></p>
+  </div>
+</AuthLayout>

@@ -4,6 +4,11 @@ dist/
 .vercel/
 .env
 .env.*
+!.env.example
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+.firebase/
+*-debug.log
 .DS_Store
 test-results/
 screenshots/

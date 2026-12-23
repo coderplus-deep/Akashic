@@ -1,0 +1,58 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import Field from '../components/auth/Field.astro';
+---
+<AuthLayout title="Your account" description="Your Akashic account." page="account" arrive="seated">
+  <div data-view="loading"><p class="auth__lede" role="status">Opening your account…</p></div>
+
+  <div data-view="unavailable" hidden>
+    <h1 tabindex="-1">Your account is out of reach</h1>
+    <p class="auth__lede" data-unavailable-text></p>
+    <p class="auth__actions"><button type="button" class="btn btn--go" data-retry>Try again</button><a class="btn btn--quiet" href="/essays">Read the essays</a></p>
+  </div>
+
+  <div data-view="account" hidden>
+    <h1 tabindex="-1">Your account</h1>
+
+    <section class="confirm" data-confirm hidden aria-labelledby="confirm-h">
+      <h2 id="confirm-h">Confirm your email</h2>
+      <p data-confirm-text>We sent a link to <strong data-email></strong>. Open it to finish setting up your account. It sometimes lands in spam.</p>
+      <p class="auth__actions">
+        <button type="button" class="btn btn--go" data-check>I have confirmed it</button>
+        <button type="button" class="btn btn--quiet" data-resend>Send it again</button>
+      </p>
+      <p class="form-status" role="status" data-confirm-status></p>
+    </section>
+
+    <form method="post" novalidate data-form="rename" class="account__form">
+      <Field name="name" label="Full name" autocomplete="name" maxlength={80} />
+      <button type="submit" class="btn btn--quiet">Save name</button>
+      <p class="form-status" role="status" data-form-status></p>
+    </form>
+
+    <dl class="account__facts">
+      <div><dt>Email</dt><dd data-email></dd></div>
+      <div><dt>You log in with</dt><dd data-methods></dd></div>
+    </dl>
+    <p class="auth__fine">Your name and email are private. Bookmarks and shared reactions will live here when they arrive.</p>
+
+    <p class="auth__actions account__leave">
+      <button type="button" class="btn btn--quiet" data-account-signout>Log out</button>
+      <button type="button" class="textlink" data-delete-open>Delete account</button>
+    </p>
+  </div>
+
+  <dialog class="dialog" data-delete-dialog aria-labelledby="delete-h">
+    <form method="post" novalidate data-form="delete">
+      <h2 id="delete-h">Delete your account?</h2>
+      <p>This removes your profile and login for good. It cannot be undone. You can still read everything.</p>
+      <div data-delete-password><Field name="password" id="delete-password" label="Your password" type="password" autocomplete="current-password" /></div>
+      <p data-delete-google hidden>Google will ask you to log in once more, so that only you can do this.</p>
+      <p class="form-status" role="alert" data-form-status></p>
+      <p class="auth__actions">
+        <button type="submit" class="btn btn--go">Delete account</button>
+        <button type="button" class="btn btn--quiet" data-delete-cancel>Keep it</button>
+      </p>
+    </form>
+  </dialog>
+</AuthLayout>

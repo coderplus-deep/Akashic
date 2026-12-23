@@ -1,7 +1,9 @@
 ---
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import AccountMenu from './auth/AccountMenu.astro';
 import { NAV } from '../consts';
+import { showAccounts } from '../lib/accounts/config';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
@@ -26,10 +28,11 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     </nav>
 
     <div class="flex items-center gap-1">
-      <a href="/search" class="grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:text-fg" aria-label="Search essays">
+      <a href="/search" class="header-search grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:text-fg" aria-label="Search essays">
         <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m20 20-4.6-4.6" stroke-linecap="round" /></svg>
       </a>
       <ThemeToggle />
+      {showAccounts && <AccountMenu />}
       <button type="button" class="grid size-9 place-items-center rounded-full text-muted hover:text-fg md:hidden" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <span class="sr-only">Menu</span>
         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -50,6 +53,13 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
         </li>
       ))}
       <li data-menu-item><a href="/search" class="flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">04</span>Search</a></li>
+      {showAccounts && (
+        <li data-menu-item>
+          <a href="/sign-in" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">05</span>Log in</a>
+          <a href="/register" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">06</span>Sign up</a>
+          <a href="/account" class="acct-reader flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">05</span>Your account</a>
+        </li>
+      )}
     </ul>
   </nav>
 </header>

@@ -1,11 +1,11 @@
 ---
 title: Privacy Policy
-description: What Akashic stores on your device, what our host handles, what happens when you write to us, and the choices you have.
+description: What Akashic stores on your device, what an optional reader account holds, what our providers handle, and the choices you have.
 updated: 2026-12-23
 order: 1
 ---
 
-Akashic is a place to read. It has no accounts, no comments, no contact forms, no advertising and no analytics, and it does not set cookies. This page explains the small amount of information that is still involved when you visit, and what happens if you write to us.
+Akashic is a place to read. You can read everything without an account. It has no comments, no contact forms, no advertising and no analytics, and the site itself does not set cookies. This page explains the small amount of information involved when you visit, what we keep if you choose to create an account, and what happens if you write to us.
 
 ## 1. Who we are
 
@@ -15,18 +15,21 @@ For anything to do with your personal information, write to Deep Patwa at [deepp
 
 ## 2. What stays on your own device
 
-The site saves a few small items in your browser so that it works the way you left it. They are not sent to us, and we cannot see them.
+The site saves a few small items in your browser so that it works the way you left it. Unless the table says otherwise, they are not sent to us, and we cannot see them.
 
 | What is saved | Why | How long it lasts |
 |---|---|---|
 | Your theme choice (system, light or dark), once you use the theme switch | To show your chosen theme next time | Until you clear it |
 | A heart colour, picked at random the first time you open an essay | So your heart reaction keeps the same colour | Until you clear it |
 | Your reaction to an essay, if you leave one | To show you your own choice when you return | Until you remove the reaction or clear it |
+| If you sign in: the name on your account, and whether your email is confirmed | To show your menu at the top of each page | Until you sign out |
+| If you use an account page: a short-lived pass from our bot check, and a small item that Google reCAPTCHA saves for itself | To show that requests come from this site and a real visitor | The pass stops working soon after you leave. Both stay until you clear them |
+| If you sign in: your Google Firebase session, which includes your name, email address and sign-in tokens | To keep you signed in. This is sent to Google when you use your account | Until you sign out or the session is ended |
 | Your scroll position on pages you have visited | To return you to the right place when you go back or reload | Until you close the tab |
 
-You can delete all of these at any time by clearing this site's data in your browser settings. The site will still work.
+You can delete all of these at any time by clearing this site's data in your browser settings. The site will still work, and you will be signed out.
 
-Reactions are private to you. We do not receive them, count them or publish totals.
+Reactions stay on your device, whether or not you have an account. We do not receive them, count them or publish totals.
 
 ## 3. What our host handles when you visit
 
@@ -42,7 +45,36 @@ Search runs inside your browser. Your browser downloads an index of our essays a
 
 The words you type are added to the page's web address, so that you can bookmark or share a search. This means they may appear in your browser history. If you reload, bookmark or share that address, the search words are sent to our host as part of the page request.
 
-## 5. When you write to us
+## 5. If you create an account
+
+An account is optional. You need to be 18 or older to create one.
+
+**What we ask for.** Your full name, your email address and a password. If you choose Continue with Google instead, Google shows you its own sign-in window and then shares your name, email address, Google account identifier and profile picture address with our account service. We do not ask for your Google password, we cannot see it, and we do not show or copy your picture.
+
+**What is stored, and where.** Accounts run on Firebase, a service provided by Google.
+
+| What | Where it is kept | Why |
+|---|---|---|
+| Your name, email address, how you sign in (with the Google details above, if you use Google), whether your email is confirmed, and when you joined and last signed in | Firebase Authentication | To create your account and sign you in |
+| Your password, in scrambled (hashed) form. We cannot read it | Firebase Authentication | To check that it is you |
+| Your IP address and browser details when you use your account | Firebase Authentication | Google uses these to protect accounts and prevent abuse |
+| Your name, and the dates your profile was created and last changed | Cloud Firestore, a Google database. We chose its Mumbai, India location | To hold your private profile |
+
+Google says that Firebase Authentication runs only from data centres in the United States, so the information in the first three rows is processed there. It says it keeps logged IP addresses for a few weeks. You can read more in [Google's Firebase privacy information](https://firebase.google.com/support/privacy) and [Google's Privacy Policy](https://policies.google.com/privacy).
+
+**What we use it for.** Only to run your account: signing you in, confirming your email address, helping you recover your password and keeping accounts secure. The only emails we send because of your account are about the account itself. We do not send newsletters or use your details for advertising.
+
+**Who can see it.** Other readers cannot see your profile or email address. We can see them in our Firebase project, and we look only when we need to help you, fix a problem or protect the site.
+
+**Keeping bots out.** The account pages use reCAPTCHA, a Google Cloud service, through Firebase App Check. When you use one of these pages, reCAPTCHA looks at details of your browser and device and at how the page is being used, and judges whether the visit comes from a person or a program. Firebase then accepts or refuses the request. We do not receive those details. Google says reCAPTCHA sets one necessary cookie for this, named _GRECAPTCHA, and that it handles this information on behalf of the sites that use the service, not for purposes of its own. You can read more in [Google's reCAPTCHA questions and answers](https://docs.cloud.google.com/recaptcha/docs/faq). Reading pages never load reCAPTCHA.
+
+**When Google is contacted.** Reading pages do not contact Firebase. Your browser contacts Google when you open the sign-in, registration, password reset or account pages, use a link in one of our account emails, or sign out. Google may use cookies or similar storage on its own web addresses when you sign in with it.
+
+**How long we keep it.** Until you delete your account. You can do that yourself at any time from your account page. Your profile and sign-in are then removed straight away from the systems we control. Google says that Firebase Authentication data is removed from its live and backup systems within 180 days. If you cannot sign in, write to us and we will delete it for you.
+
+You agree to this use when you create an account. You can withdraw that consent at any time by deleting it.
+
+## 6. When you write to us
 
 The contact link on the site opens your own email app. If you send a message, we receive your email address, your name if you include it, and whatever you choose to write.
 
@@ -52,34 +84,34 @@ We keep correspondence for as long as we need it to deal with your message and a
 
 Please do not send passwords, bank details, health records or other sensitive information. We do not need them.
 
-## 6. Share buttons and links to other sites
+## 7. Share buttons and links to other sites
 
 Essays can be shared through WhatsApp, LinkedIn, Facebook and X. These buttons are ordinary links. Nothing loads from those companies, and nothing is sent to them, until you choose one. When you do, the essay's title or address is passed to that service so it can prepare your post. On some phones, your device's own share menu opens instead.
 
 We also link to our LinkedIn and GitHub pages and to the sources cited in essays. Once you leave Akashic, the other site's privacy policy applies.
 
-## 7. What we do not do
+## 8. What we do not do
 
 - We do not sell, rent or trade personal information.
 - We do not show advertising or build profiles of readers.
 - We do not use analytics or tracking pixels.
-- We do not share your correspondence with anyone, except the service providers named above, or where the law requires it, or where it is needed to establish or defend a legal claim.
+- We do not share your account details or correspondence with anyone, except the service providers named above, or where the law requires it, or where it is needed to establish or defend a legal claim.
 
-We do not show a cookie banner because the site does not set cookies or use tracking that would call for one.
+We do not show a cookie banner because the site does not set cookies itself or use tracking. The items described in section 2, and the reCAPTCHA cookie described in section 5, are there only to provide what you ask for and to keep accounts safe.
 
-## 8. Security
+## 9. Security
 
-The site is a set of ready-made pages with no reader database behind it, so there are no reader accounts or profiles for anyone to break into. We limit access to our mailbox and publishing accounts. No website or email service is perfectly secure, and we cannot promise that ours is.
+The site itself is a set of ready-made pages. Account details are held by Firebase, sent over encrypted connections, guarded against automated abuse, and protected by rules that let each reader open only their own profile. We never store your password in our database. We limit access to our Firebase project, mailbox and publishing accounts. No website or email service is perfectly secure, and we cannot promise that ours is.
 
 If we learn of a breach involving personal information we hold, we will take steps to contain it and will notify the people affected and the authorities as the law requires.
 
-## 9. Young readers
+## 10. Young readers
 
-We do not set a minimum age for reading Akashic, and we do not knowingly ask children for personal information. If you are under 18, please ask a parent or guardian before you email us. A parent or guardian who believes a child has sent us personal information can ask us to delete it.
+There is no minimum age for reading Akashic. Accounts are only for people aged 18 or older, and we do not knowingly collect account details from anyone younger. If you are under 18, please do not create an account, and ask a parent or guardian before you email us. A parent or guardian who believes a child has created an account or sent us personal information can ask us to delete it.
 
-## 10. Your choices and requests
+## 11. Your choices and requests
 
-You can write to us to:
+If you have an account, you can see your details, correct your name and delete the account yourself on your [account page](/account). You can also write to us to:
 
 - ask what personal information we hold about you and how we have used it
 - ask us to correct, complete or update it
@@ -90,7 +122,7 @@ You can write to us to:
 
 We may need to check that a request really comes from you. Some requests may be limited by law, and if we cannot do what you ask, we will tell you why.
 
-## 11. Grievance Officer
+## 12. Grievance Officer
 
 **Deep Patwa**, Akashic, Vadodara, Gujarat, India  
 [deeppersonal1234@gmail.com](mailto:deeppersonal1234@gmail.com)
@@ -99,9 +131,9 @@ Please use the subject line "Privacy". We will deal with your grievance as quick
 
 India's Digital Personal Data Protection Act, 2023 also creates a Data Protection Board. Once the relevant provisions are in force, you may be able to take a complaint to the Board if ours is not resolved.
 
-## 12. If this changes
+## 13. If this changes
 
-Akashic may grow. If we decide to introduce advertising, sponsorship, analytics, accounts, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
+Akashic may grow. If we decide to introduce advertising, sponsorship, analytics, bookmarks, shared reactions, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
 
 If Akashic becomes a company or changes hands, the personal information described here may pass to the new owner, for the same purposes. We will say so on this page.
 

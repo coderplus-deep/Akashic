@@ -1,0 +1,34 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import Field from '../components/auth/Field.astro';
+import GoogleButton from '../components/auth/GoogleButton.astro';
+import Consent from '../components/auth/Consent.astro';
+---
+<AuthLayout title="Log in" description="Log in to your Akashic account." page="sign-in">
+  <div data-view="form">
+    <h1>Welcome back</h1>
+    <GoogleButton />
+    <p class="auth__or"><span>or</span></p>
+    <form method="post" novalidate data-form="sign-in">
+      <Field name="email" label="Email address" type="email" autocomplete="username" />
+      <Field name="password" label="Password" type="password" autocomplete="current-password" />
+      <p class="auth__aside"><a href="/reset-password">Forgot password?</a></p>
+      <p class="form-status" role="alert" data-form-status></p>
+      <button type="submit" class="btn btn--go" data-busy="Logging in…">Log in</button>
+    </form>
+    <p class="auth__swap">New here? <a href="/register" data-keep-next>Create an account</a></p>
+    <Consent />
+  </div>
+
+  <div data-view="link" hidden>
+    <h1 tabindex="-1">You already have an account</h1>
+    <p class="auth__lede"><strong data-link-email></strong> is registered with a password. Enter it once to add Google to the same account. After that, either one will log you in.</p>
+    <form method="post" novalidate data-form="link">
+      <Field name="password" id="link-password" label="Password" type="password" autocomplete="current-password" />
+      <p class="auth__aside"><a href="/reset-password">Forgot password?</a></p>
+      <p class="form-status" role="alert" data-form-status></p>
+      <button type="submit" class="btn btn--go" data-busy="Connecting…">Connect Google and log in</button>
+    </form>
+    <p class="auth__fine"><button type="button" class="textlink" data-link-cancel>Go back</button></p>
+  </div>
+</AuthLayout>

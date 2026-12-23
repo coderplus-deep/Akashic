@@ -57,19 +57,26 @@ The dev server reloads as you edit. Drafts are visible in dev only.
 
 ## Reactions
 
-Every essay ends with emoji reactions (👍, a heart whose colour is picked at random for each reader, 👎, 😂, 🧠). A reader's choice is remembered on their own device only; there are no shared totals because the site has no server. Shared counts would need a small free backend such as Supabase.
+Every essay ends with emoji reactions (👍, a heart whose colour is picked at random for each reader, 👎, 😂, 🧠). A reader's choice is remembered on their own device only; there are no shared totals yet. The rules for safe shared totals are written and tested, and switched off until that phase (see docs/accounts.md).
+
+## Reader accounts
+
+Readers can create an optional account with email and password or Google. It runs on Firebase's free Spark plan. **[docs/accounts.md](docs/accounts.md)** has the Firebase Console steps, the data model, the security rules and how to test. Without the settings in `.env`, the site works normally and accounts stay hidden on the live site.
+
+An essay's file name is its permanent ID. Do not rename the file after publishing.
 
 ## Policy pages
 
 Privacy, Terms, Disclaimer, Editorial Policy and Copyright live in `src/content/policies/` as Markdown. The file name is the page's address. When you change the text, change `updated` in the frontmatter too: it is the "Last updated" date readers see. The footer row is the `POLICIES` list in `src/consts.ts`.
 
-The Privacy Policy describes what this code does. Update it **before** adding analytics, ads, a newsletter, comments, accounts, embeds or anything else that stores or sends reader data.
+The Privacy Policy describes what this code does. Update it **before** adding analytics, ads, a newsletter, comments, embeds or anything else that stores or sends reader data.
 
 ## Before launch
 
 - In Vercel, open **Team Settings → Data Preferences** and opt out of AI training before the first deploy. Data that has already been shared cannot be recalled.
 - Check that the hosting section of the Privacy Policy still matches where the site is hosted. Vercel's Hobby plan is for personal or non-commercial use, so ads or sponsorship are likely to need a paid plan.
 
+- Follow Part 3 of [docs/accounts.md](docs/accounts.md) so sign-in works on the live address.
 - Delete the four starter entries in `src/content/essays/` (they are marked `placeholder: true` and show a "Placeholder" badge).
 - Write your bio in `src/pages/about.astro`.
 - Add social links in `src/consts.ts` (empty ones are hidden).
@@ -91,16 +98,35 @@ src/
   components/         ← Header, Footer, Logo, Artwork, OrbitHero…
   components/mdx/     ← components for use inside essays
   components/islands/ ← interactive React pieces
-  layouts/            ← BaseLayout (every page), EssayLayout (articles)
+  components/auth/    ← header account menu and the account forms
+  components/fox/     ← the Akashic fox, and the garden beside the account forms
+  lib/accounts/       ← everything that talks to Firebase
+  lib/fox/            ← how the fox is drawn, posed and moved
+  assets/garden/      ← the paintings, made by scripts/paint-garden
+  layouts/            ← BaseLayout (every page), EssayLayout (articles), AuthLayout
   pages/              ← routes: /, /essays, /archive, /fields/*, /about, /search, rss.xml, og images
   styles/global.css   ← colours, fonts, reading typography
 ```
+
+## The fox
+
+The Akashic fox is one drawing posed by numbers, so it can take on any mood. To put it on a page:
+
+```astro
+import Fox from '../components/fox/Fox.astro';
+
+<Fox mood="error" class="mx-auto w-56" />
+```
+
+Moods are `idle`, `name`, `email`, `password`, `reveal`, `error`, `loading` and `success`. Add or adjust them in `src/lib/fox/fox.ts`. It arrives already drawn, follows the light and dark themes, rests when it is off screen, and keeps still for readers who ask for less motion.
+
+The garden is painted by code. Change it in `scripts/paint-garden/index.html`, then run `npm run paint`.
 
 ## Design notes
 
 - Colours: light `#F9F8F4 / #EEECE5 / #202526 / accent #82642D`; dark `#101315 / #191E22 / #EEE8DA / accent #C5AB79`. Body and muted text pass WCAG AA in both themes.
 - Type: Newsreader for editorial text, Geist for interface, Geist Mono for metadata. All fonts are self-hosted.
-- Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. Everything respects `prefers-reduced-motion`.
+- Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. The fox and its garden live only on the account pages. Everything respects `prefers-reduced-motion`.
 - The theme switch cycles System → Light → Dark and remembers the choice.
 
 ## Licence

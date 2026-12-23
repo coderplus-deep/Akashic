@@ -1,0 +1,31 @@
+---
+/**
+ * The Akashic fox on its own, for any page: a lost page, an empty shelf, a
+ * search that found nothing.
+ *
+ *   <Fox mood="error" />
+ *   <Fox mood="loading" label="Looking…" class="mx-auto w-48" />
+ *
+ * It arrives already drawn, then breathes, blinks and flicks its tail. Moods
+ * are listed in src/lib/fox/fox.ts. Change one later with
+ * `import { moodOf } from '../lib/fox/alive'`.
+ */
+import '../../styles/fox.css';
+import type { Mood } from '../../lib/fox/fox';
+import { drawFox } from '../../lib/fox/still';
+
+interface Props {
+  mood?: Mood;
+  /** Say what the fox means here. Leave it out when nearby words already do. */
+  label?: string;
+  /** Set to false for a still picture. */
+  alive?: boolean;
+  class?: string;
+}
+const { mood = 'idle', label, alive = true, class: cls = 'w-56' } = Astro.props;
+const id = `fox-${mood}-${Math.random().toString(36).slice(2, 7)}`;
+---
+<svg class:list={['fox', cls]} viewBox="-225 -258 350 280" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}
+  data-fox={alive ? mood : undefined} data-fox-id={id} set:html={drawFox(mood, id)} />
+
+<script>import '../../lib/fox/alive';</script>

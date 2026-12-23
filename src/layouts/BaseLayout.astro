@@ -11,8 +11,11 @@ interface Props {
   ogImage?: string;
   type?: 'website' | 'article';
   publishedTime?: Date;
+  noindex?: boolean;
+  /** No site header or footer. The page brings its own `<main id="main">`. */
+  bare?: boolean;
 }
-const { title, description = SITE.description, ogImage = '/og/default.png', type = 'website', publishedTime } = Astro.props;
+const { title, description = SITE.description, ogImage = '/og/default.png', type = 'website', publishedTime, noindex = false, bare = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(ogImage, Astro.site);
@@ -25,7 +28,7 @@ const og = new URL(ogImage, Astro.site);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -55,6 +58,14 @@ const og = new URL(ogImage, Astro.site);
         window.__applyTheme();
         mq.addEventListener('change', window.__applyTheme);
         document.addEventListener('astro:after-swap', window.__applyTheme);
+        // Show the profile menu instead of Log in and Sign up from the first paint. See lib/accounts/reader.ts.
+        window.__applyReader = function () {
+          let on = false;
+          try { on = !!localStorage.getItem('akashic:reader'); } catch { /* storage blocked */ }
+          document.documentElement.toggleAttribute('data-reader', on);
+        };
+        window.__applyReader();
+        document.addEventListener('astro:after-swap', window.__applyReader);
       })();
     </script>
     <ClientRouter />
@@ -62,11 +73,15 @@ const og = new URL(ogImage, Astro.site);
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <Header />
-    <main id="main" class="flex-1">
-      <slot />
-    </main>
-    <Footer />
+    {bare ? <slot /> : (
+      <Fragment>
+        <Header />
+        <main id="main" class="flex-1">
+          <slot />
+        </main>
+        <Footer />
+      </Fragment>
+    )}
     <script>
       import { initMotion, destroyMotion } from '../lib/motion';
       document.addEventListener('astro:page-load', initMotion);

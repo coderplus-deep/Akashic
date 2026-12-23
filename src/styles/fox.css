@@ -1,0 +1,44 @@
+/* The Akashic fox: colours by day and by night. See src/lib/fox/fox.ts. */
+.fox {
+  --fx-fur: #d9763c; --fx-fur-lo: #b95a2c; --fx-fur-hi: #eb9a5c; --fx-hair: #a84e25;
+  --fx-cream: #fbf1de; --fx-cream-lo: #ecd6b6; --fx-cream-hair: #d9b98f;
+  --fx-sock: #4b2e27; --fx-sock-lo: #38211d; --fx-sock-hi: #7a5345;
+  --fx-ear: #e9b18e; --fx-ink: #2e1c1a; --fx-iris: #a8622f; --fx-brow: #8a3f1f; --fx-tongue: #d9705f; --fx-blush: #ea8f6a;
+  --fx-star: #fbe3ae; --fx-shadow: rgb(64 48 24 / .24); --fx-cast: rgb(150 88 40 / .24);
+  overflow: visible;
+}
+/* In a garden the fox follows the garden's light, which waits for its painting. */
+[data-theme='dark'] .fox:not([data-light] .fox), [data-light='night'] .fox {
+  --fx-fur: #b9612f; --fx-fur-lo: #83401f; --fx-fur-hi: #e0924f; --fx-hair: #7c3a1b;
+  --fx-cream: #eadcc0; --fx-cream-lo: #bda584; --fx-cream-hair: #a48b67;
+  --fx-sock: #34211f; --fx-sock-lo: #231615; --fx-sock-hi: #6b4a3f;
+  --fx-ear: #b67b5a; --fx-ink: #1c1112; --fx-iris: #c9833f; --fx-brow: #5f2a14; --fx-tongue: #bb5b50; --fx-blush: #c8663f;
+  --fx-star: #ffdf95; --fx-shadow: rgb(0 0 0 / .42); --fx-cast: rgb(70 34 16 / .3);
+}
+.fx-fur { fill: var(--fx-fur); }
+.fx-fur-lo { fill: var(--fx-fur-lo); }
+.fx-fur-hi { fill: var(--fx-fur-hi); }
+.fx-cream { fill: var(--fx-cream); }
+.fx-cream-lo { fill: var(--fx-cream-lo); }
+.fx-edge { stroke: var(--fx-cream); stroke-width: .9; stroke-linejoin: round; }
+.fx-hair { fill: none; stroke: var(--fx-hair); stroke-width: 1.15; stroke-linecap: round; opacity: .55; }
+.fx-hair--cream { stroke: var(--fx-cream-hair); opacity: .7; }
+.fx-line { fill: none; stroke: var(--fx-fur-lo); stroke-width: 1.6; stroke-linecap: round; }
+.fx-sock { fill: var(--fx-sock); }
+.fx-sock-lo { fill: var(--fx-sock-lo); }
+.fx-sock-hi { fill: none; stroke: var(--fx-sock-hi); stroke-width: 1.1; stroke-linecap: round; }
+.fx-ear { fill: var(--fx-ear); }
+.fx-eye { fill: var(--fx-ink); stroke: var(--fx-ink); stroke-width: 2.5; stroke-linejoin: round; }
+.fx-iris { fill: none; stroke: var(--fx-iris); stroke-width: 1.9; stroke-linecap: round; }
+.fx-glint { fill: #fffaf0; }
+.fx-brow { fill: none; stroke: var(--fx-brow); stroke-width: 2.4; stroke-linecap: round; }
+.fx-blush { fill: var(--fx-blush); opacity: .42; }
+.fx-ink { fill: var(--fx-ink); }
+.fx-nosehi { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 1.5; stroke-linecap: round; }
+.fx-mouth { fill: none; stroke: var(--fx-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fx-tongue { fill: var(--fx-tongue); }
+.fx-star { fill: var(--fx-star); }
+.fx-starline { fill: none; stroke: var(--fx-star); stroke-width: 1; }
+.fx-shadow { fill: var(--fx-shadow); }
+.fx-cast { fill: var(--fx-cast); }
+.fox * { transition: fill .9s ease, stroke .9s ease; }
