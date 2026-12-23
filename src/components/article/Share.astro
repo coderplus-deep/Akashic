@@ -37,6 +37,7 @@ const COPY = 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.
 ) : (
 <div class:list={['share', cls]} data-share data-title={title} data-url={url}>
   <div class="share__buttons">
+  <slot />
   <button type="button" class="share__toggle" data-share-toggle aria-expanded="false" aria-controls={menuId}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg>
     <span>Share</span>

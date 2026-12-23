@@ -2,7 +2,7 @@
 export const errorCode = (e: unknown): string =>
   typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '';
 
-const OFFLINE = 'We could not reach the login service. Check your connection and try again. Every essay stays open to read without an account.';
+const OFFLINE = 'We could not reach your account. Check your connection and try again. Every essay stays open to read without an account.';
 
 // The same words for a wrong password and an unknown email, so nobody can test who has an account.
 const MISMATCH = 'That email and password do not match. If you joined with Google, use Continue with Google instead.';
@@ -28,6 +28,8 @@ const MESSAGES: Record<string, string> = {
   'auth/unauthorized-domain': 'Google login is not set up for this web address yet. You can use your email and password.',
   'auth/operation-not-allowed': 'This way of logging in is not switched on yet.',
   'unavailable': OFFLINE,
+  'unknown': OFFLINE, // Firestore's word for a request that never arrived
+  'permission-denied': 'Saving is not available right now. Please try again later.',
 };
 
 // App Check turned the request away, or never got an answer from reCAPTCHA.

@@ -4,6 +4,8 @@
  * included, load without contacting Firebase. It grants nothing: access is
  * always decided by Firebase Authentication and the Firestore rules.
  */
+import { writeSaved } from './saved';
+
 const KEY = 'akashic:reader';
 
 export interface ReaderNote { name: string; verified: boolean }
@@ -19,6 +21,7 @@ export function writeNote(note: ReaderNote | null) {
   try {
     if (note) localStorage.setItem(KEY, JSON.stringify(note)); else localStorage.removeItem(KEY);
   } catch { /* storage blocked: the header simply keeps showing Log in */ }
+  if (!note) writeSaved([]); // the next reader on this device starts fresh
   window.__applyReader?.();
   document.dispatchEvent(new Event('akashic:reader'));
 }

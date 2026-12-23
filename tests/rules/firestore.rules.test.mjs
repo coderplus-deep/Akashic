@@ -11,7 +11,6 @@ import {
 
 const shipped = readFileSync('firebase/firestore.rules', 'utf8');
 const opened = shipped
-  .replace('function bookmarksOpen() { return false; }', 'function bookmarksOpen() { return true; }')
   .replace('function reactionsOpen() { return false; }', 'function reactionsOpen() { return true; }');
 
 const ZERO = { up: 0, heart: 0, down: 0, laugh: 0, brain: 0 };
@@ -56,10 +55,35 @@ describe('rules as shipped', () => {
     await assertSucceeds(setDoc(me, profile()));
     await assertFails(updateDoc(me, { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
   });
-  it('keeps bookmarks, reactions and totals closed until the next phase', async () => {
+  it('lets a confirmed reader save, list and remove essays', async () => {
+    const db = as(env, 'ada');
+    const mark = doc(db, 'users/ada/bookmarks/on-orbits');
+    await assertSucceeds(setDoc(mark, { createdAt: serverTimestamp() }));
+    await assertSucceeds(getDocs(collection(db, 'users/ada/bookmarks')));
+    await assertSucceeds(deleteDoc(mark));
+  });
+  it('keeps saved essays private', async () => {
+    await seed(env, 'users/ada/bookmarks/on-orbits', { createdAt: Timestamp.now() });
+    for (const db of [as(env, 'bob'), env.unauthenticatedContext().firestore()]) {
+      await assertFails(getDocs(collection(db, 'users/ada/bookmarks')));
+      await assertFails(getDocs(collectionGroup(db, 'bookmarks')));
+      await assertFails(getDoc(doc(db, 'users/ada/bookmarks/on-orbits')));
+      await assertFails(setDoc(doc(db, 'users/ada/bookmarks/another'), { createdAt: serverTimestamp() }));
+      await assertFails(deleteDoc(doc(db, 'users/ada/bookmarks/on-orbits')));
+    }
+  });
+  it('refuses unconfirmed readers, extra fields, forged dates and odd IDs', async () => {
+    const at = (id, verified) => doc(as(env, 'ada', verified), `users/ada/bookmarks/${id}`);
+    await assertFails(setDoc(at('on-orbits', false), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(at('on-orbits'), { createdAt: serverTimestamp(), note: 'x' }));
+    await assertFails(setDoc(at('on-orbits'), {}));
+    await assertFails(setDoc(at('on-orbits'), { createdAt: Timestamp.fromMillis(0) }));
+    await assertFails(setDoc(at('Not an essay'), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(at('x'.repeat(151)), { createdAt: serverTimestamp() }));
+  });
+  it('keeps reactions and totals closed until the next phase', async () => {
     await seed(env, 'essayStats/orbits', { reactions: ZERO });
     const db = as(env, 'ada');
-    await assertFails(setDoc(doc(db, 'users/ada/bookmarks/orbits'), { createdAt: serverTimestamp() }));
     await assertFails(setDoc(doc(db, 'users/ada/reactions/orbits'), { kind: 'up', updatedAt: serverTimestamp() }));
     await assertFails(getDoc(doc(db, 'essayStats/orbits')));
     await assertFails(updateDoc(doc(db, 'essayStats/orbits'), { 'reactions.up': 1 }));
@@ -71,7 +95,7 @@ describe('rules as shipped', () => {
   });
 });
 
-describe('next phase, with the switches open', () => {
+describe('next phase, with the switch open', () => {
   let env;
   before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-akashic-next', firestore: { rules: opened } }); });
   after(() => env.cleanup());
@@ -87,14 +111,6 @@ describe('next phase, with the switches open', () => {
     return b.commit();
   };
 
-  it('keeps bookmarks private and tied to real essays', async () => {
-    const db = as(env, 'ada');
-    await assertSucceeds(setDoc(doc(db, 'users/ada/bookmarks/orbits'), { createdAt: serverTimestamp() }));
-    await assertSucceeds(getDocs(collection(db, 'users/ada/bookmarks')));
-    await assertFails(setDoc(doc(db, 'users/ada/bookmarks/invented'), { createdAt: serverTimestamp() }));
-    await assertFails(getDocs(collection(as(env, 'bob'), 'users/ada/bookmarks')));
-    await assertFails(getDocs(collectionGroup(as(env, 'bob'), 'bookmarks')));
-  });
   it('moves a total by exactly one with a reaction, a change and a removal', async () => {
     await assertSucceeds(react('ada', 'up', { ...ZERO, up: 1 }));
     await assertSucceeds(react('bob', 'up', { ...ZERO, up: 2 }));

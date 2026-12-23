@@ -5,6 +5,7 @@ import Artwork from '../components/Artwork.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import EssayRow from '../components/EssayRow.astro';
 import Share from '../components/article/Share.astro';
+import Save from '../components/article/Save.astro';
 import Reactions from '../components/article/Reactions.astro';
 import type { MarkdownHeading } from 'astro';
 import type { Essay } from '../lib/essays';
@@ -43,7 +44,7 @@ const jsonLd = {
         <div aria-hidden="true" class="text-faint">·</div>
         <div><dt class="sr-only">Reading time</dt><dd>{minutes} min read</dd></div>
       </dl>
-      <div class="mt-6 flex justify-center lg:hidden"><Share title={d.title} url={url} class="share--inline" /></div>
+      <div class="mt-6 flex justify-center lg:hidden"><Share title={d.title} url={url} class="share--inline"><Save essayId={essay.id} /></Share></div>
     </header>
 
     <div class="shell">
@@ -65,6 +66,7 @@ const jsonLd = {
       <aside class="hidden lg:block">
         <div class="sticky top-28">
           <TableOfContents headings={headings} />
+          <Save essayId={essay.id} label="Save essay" class="save--rail" />
           <Share title={d.title} url={url} class="share--rail" layout="row" />
         </div>
       </aside>
