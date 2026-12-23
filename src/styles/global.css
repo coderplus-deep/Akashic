@@ -514,11 +514,14 @@
 /* Header: sign in, or the reader's menu. */
 .acct { position: relative; margin-left: .35rem; font-family: var(--font-sans); }
 .acct__signin {
-  display: none; align-items: center; min-height: 2.25rem; padding: 0 1.05rem; border: 1px solid var(--rule); border-radius: 999px;
-  font-size: .88rem; white-space: nowrap; transition: color 200ms, border-color 200ms;
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .85rem; border: 1px solid var(--accent); border-radius: 999px;
+  font-size: .88rem; white-space: nowrap; transition: color 200ms, background-color 200ms;
 }
-@media (min-width: 40rem) { .acct__signin { display: inline-flex; } }
-.acct__signin:hover { color: var(--accent); border-color: var(--accent); }
+/* Phones have room for the short label only. The menu carries the full one. */
+.acct__signup { display: none; white-space: pre; }
+@media (min-width: 40rem) { .acct__signin { padding-inline: 1.05rem; } .acct__signup { display: inline; } }
+@media (max-width: 21.99rem) { .acct__signin { display: none; } }
+.acct__signin:hover { background: var(--accent-soft); color: var(--accent); }
 .acct__reader, .acct-reader { display: none; }
 [data-reader] .acct__signin, [data-reader] .acct-visitor { display: none; }
 [data-reader] .acct__reader { display: block; }

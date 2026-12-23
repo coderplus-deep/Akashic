@@ -18,7 +18,7 @@ import Field from '../../components/auth/Field.astro';
     <p class="auth__lede">For <strong data-reset-email></strong>.</p>
     <form method="post" novalidate data-form="new-password">
       <input type="text" name="username" autocomplete="username" hidden data-reset-username />
-      <Field name="password" label="New password" type="password" autocomplete="new-password" minlength={8} hint="At least 8 characters. A few unrelated words work well." />
+      <Field name="password" label="New password" type="password" autocomplete="new-password" minlength={8} hint="At least 8 characters." />
       <p class="form-status" role="alert" data-form-status></p>
       <button type="submit" class="btn btn--primary btn--wide">Save password</button>
     </form>
@@ -27,7 +27,7 @@ import Field from '../../components/auth/Field.astro';
   <div data-view="done" hidden>
     <h1 tabindex="-1" data-done-title></h1>
     <p class="auth__lede" data-done-text></p>
-    <p class="auth__actions"><a class="btn btn--primary" href="/sign-in" data-done-link>Sign in</a><a class="btn btn--quiet" href="/essays">Read the essays</a></p>
+    <p class="auth__actions"><a class="btn btn--primary" href="/sign-in" data-done-link>Log in</a><a class="btn btn--quiet" href="/essays">Read the essays</a></p>
   </div>
 
   <div data-view="problem" hidden>

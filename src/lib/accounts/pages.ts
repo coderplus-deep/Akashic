@@ -256,7 +256,7 @@ function start() {
         light(1); show('password');
         form('new-password', async ({ password }) => {
           await service.finishReset(code, password);
-          done('Password saved', 'You can sign in with it now.', '/sign-in', 'Sign in');
+          done('Password saved', 'You can log in with it now.', '/sign-in', 'Log in');
         });
         return;
       }
@@ -277,7 +277,7 @@ function start() {
           const user = await service.applyCode(code);
           if (recover) done('Email restored', 'If you did not ask for the change, reset your password too.', '/reset-password', 'Reset password');
           else if (user) done('Email confirmed', 'Your account is ready.', '/account', 'Your account');
-          else done('Email confirmed', 'Your account is ready. Sign in to open it.', '/sign-in', 'Sign in');
+          else done('Email confirmed', 'Your account is ready. Log in to open it.', '/sign-in', 'Log in');
         } catch (err) { status.textContent = messageFor(err) ?? ''; }
       });
     } catch (err) { fail(err); }

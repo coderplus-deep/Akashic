@@ -1,12 +1,12 @@
 ---
 /**
- * Header control: "Sign in" for visitors, a profile menu for readers.
+ * Header control: "Log in / Sign up" for visitors, a profile menu for readers.
  * `data-reader` on <html> (set before first paint, see BaseLayout) decides which
- * one shows. Firebase loads only if the reader chooses Sign out.
+ * one shows. Firebase loads only if the reader chooses Log out.
  */
 ---
 <div class="acct" data-acct>
-  <a href="/sign-in" class="acct__signin" data-signin-link>Sign in</a>
+  <a href="/sign-in" class="acct__signin" data-signin-link>Log in<span class="acct__signup"> / Sign up</span></a>
   <div class="acct__reader">
     <button type="button" class="acct__toggle" aria-expanded="false" aria-controls="acct-menu" data-acct-toggle>
       <span class="sr-only" data-acct-label>Your account</span>
@@ -18,10 +18,10 @@
       <span class="acct__dot" aria-hidden="true"></span>
     </button>
     <div class="acct__menu" id="acct-menu" hidden data-acct-menu>
-      <p class="acct__who"><span class="meta">Signed in as</span><span class="acct__name" data-acct-name></span></p>
+      <p class="acct__who"><span class="meta">Logged in as</span><span class="acct__name" data-acct-name></span></p>
       <ul>
         <li><a href="/account" class="acct__item"><span class="acct__confirm">Confirm your email</span><span class="acct__account">Your account</span></a></li>
-        <li><button type="button" class="acct__item" data-signout>Sign out</button></li>
+        <li><button type="button" class="acct__item" data-signout>Log out</button></li>
       </ul>
       <p class="acct__status" role="status" data-acct-status></p>
     </div>
@@ -64,7 +64,7 @@
 
     const status = menu.querySelector<HTMLElement>('[data-acct-status]')!;
     menu.querySelector('[data-signout]')!.addEventListener('click', async () => {
-      status.textContent = 'Signing out…';
+      status.textContent = 'Logging out…';
       try {
         const { signOut } = await import('../../lib/accounts/service');
         await signOut();
@@ -72,7 +72,7 @@
         open(false);
         document.querySelector<HTMLElement>('.acct__signin')?.focus();
         if (location.pathname.startsWith('/account')) location.assign('/sign-in');
-      } catch { status.textContent = 'We could not sign you out. Please try again.'; }
+      } catch { status.textContent = 'We could not log you out. Please try again.'; }
     });
   }
 

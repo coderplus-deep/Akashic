@@ -18,7 +18,7 @@ export function readNote(): ReaderNote | null {
 export function writeNote(note: ReaderNote | null) {
   try {
     if (note) localStorage.setItem(KEY, JSON.stringify(note)); else localStorage.removeItem(KEY);
-  } catch { /* storage blocked: the header simply keeps showing Sign in */ }
+  } catch { /* storage blocked: the header simply keeps showing Log in */ }
   window.__applyReader?.();
   document.dispatchEvent(new Event('akashic:reader'));
 }

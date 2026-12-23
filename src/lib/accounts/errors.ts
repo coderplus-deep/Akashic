@@ -2,7 +2,7 @@
 export const errorCode = (e: unknown): string =>
   typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '';
 
-const OFFLINE = 'We could not reach the sign-in service. Check your connection and try again. Every essay stays open to read without an account.';
+const OFFLINE = 'We could not reach the login service. Check your connection and try again. Every essay stays open to read without an account.';
 
 // The same words for a wrong password and an unknown email, so nobody can test who has an account.
 const MISMATCH = 'That email and password do not match. If you joined with Google, use Continue with Google instead.';
@@ -11,7 +11,7 @@ const MESSAGES: Record<string, string> = {
   'auth/invalid-credential': MISMATCH,
   'auth/wrong-password': MISMATCH,
   'auth/user-not-found': MISMATCH,
-  'auth/email-already-in-use': 'This email already has an account. Sign in instead, using Google if that is how you joined, or reset your password.',
+  'auth/email-already-in-use': 'This email already has an account. Log in instead, using Google if that is how you joined, or reset your password.',
   'auth/invalid-email': 'That does not look like an email address.',
   'auth/weak-password': 'Please choose a longer password.',
   'auth/password-does-not-meet-requirements': 'That password does not meet the requirements. Try a longer one.',
@@ -25,8 +25,8 @@ const MESSAGES: Record<string, string> = {
   'auth/user-mismatch': 'That is a different Google account. Choose the one you use for Akashic.',
   'auth/expired-action-code': 'This link has expired. Please ask for a new one.',
   'auth/invalid-action-code': 'This link has already been used or is no longer valid. Please ask for a new one.',
-  'auth/unauthorized-domain': 'Google sign-in is not set up for this web address yet. You can use your email and password.',
-  'auth/operation-not-allowed': 'This way of signing in is not switched on yet.',
+  'auth/unauthorized-domain': 'Google login is not set up for this web address yet. You can use your email and password.',
+  'auth/operation-not-allowed': 'This way of logging in is not switched on yet.',
   'unavailable': OFFLINE,
 };
 
