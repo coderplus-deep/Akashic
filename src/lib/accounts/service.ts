@@ -4,6 +4,7 @@
  * a reading page.
  */
 import { initializeApp } from 'firebase/app';
+import { ReCaptchaEnterpriseProvider, getToken, initializeAppCheck } from 'firebase/app-check';
 import {
   EmailAuthProvider, GoogleAuthProvider, applyActionCode, browserLocalPersistence, browserPopupRedirectResolver, checkActionCode,
   confirmPasswordReset, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, indexedDBLocalPersistence,
@@ -12,13 +13,28 @@ import {
   updateProfile, verifyPasswordResetCode, type AuthCredential, type User,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore/lite';
-import { firebaseConfig, useEmulators } from './config';
+import { firebaseConfig, recaptchaKey, useEmulators } from './config';
 import { errorCode } from './errors';
 import { writeNote } from './reader';
 
 export type { User };
 
 const app = initializeApp(firebaseConfig);
+
+/**
+ * The bot check. reCAPTCHA scores the visit out of sight, App Check turns a
+ * passing score into a short-lived token, and Firebase itself refuses requests
+ * that come without one once enforcement is on. A script that skips this page
+ * therefore gets nowhere. Never started on reading pages or at log out.
+ */
+if (recaptchaKey && !useEmulators && /^\/(sign-in|register|reset-password|account|auth)(\/|$)/.test(location.pathname)) {
+  // `npm run dev` prints a debug token to allow in the Firebase Console, because localhost cannot pass reCAPTCHA.
+  if (import.meta.env.DEV) window.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  const appCheck = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(recaptchaKey), isTokenAutoRefreshEnabled: true });
+  // Ask at once. If the first token were fetched after a press, Google's window would open too late and be blocked.
+  getToken(appCheck).catch(() => { /* asked again when a form is sent */ });
+}
+
 export const auth = initializeAuth(app, {
   // Persistent sessions: the reader stays signed in until they sign out.
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],

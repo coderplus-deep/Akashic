@@ -2,13 +2,13 @@
 import AuthLayout from '../layouts/AuthLayout.astro';
 import Field from '../components/auth/Field.astro';
 ---
-<AuthLayout title="Your account" description="Your Akashic account." page="account" lit={2}>
+<AuthLayout title="Your account" description="Your Akashic account." page="account" arrive="seated">
   <div data-view="loading"><p class="auth__lede" role="status">Opening your account…</p></div>
 
   <div data-view="unavailable" hidden>
     <h1 tabindex="-1">Your account is out of reach</h1>
     <p class="auth__lede" data-unavailable-text></p>
-    <p class="auth__actions"><button type="button" class="btn btn--primary" data-retry>Try again</button><a class="btn btn--quiet" href="/essays">Read the essays</a></p>
+    <p class="auth__actions"><button type="button" class="btn btn--go" data-retry>Try again</button><a class="btn btn--quiet" href="/essays">Read the essays</a></p>
   </div>
 
   <div data-view="account" hidden>
@@ -18,7 +18,7 @@ import Field from '../components/auth/Field.astro';
       <h2 id="confirm-h">Confirm your email</h2>
       <p data-confirm-text>We sent a link to <strong data-email></strong>. Open it to finish setting up your account. It sometimes lands in spam.</p>
       <p class="auth__actions">
-        <button type="button" class="btn btn--primary" data-check>I have confirmed it</button>
+        <button type="button" class="btn btn--go" data-check>I have confirmed it</button>
         <button type="button" class="btn btn--quiet" data-resend>Send it again</button>
       </p>
       <p class="form-status" role="status" data-confirm-status></p>
@@ -50,7 +50,7 @@ import Field from '../components/auth/Field.astro';
       <p data-delete-google hidden>Google will ask you to log in once more, so that only you can do this.</p>
       <p class="form-status" role="alert" data-form-status></p>
       <p class="auth__actions">
-        <button type="submit" class="btn btn--primary">Delete account</button>
+        <button type="submit" class="btn btn--go">Delete account</button>
         <button type="button" class="btn btn--quiet" data-delete-cancel>Keep it</button>
       </p>
     </form>

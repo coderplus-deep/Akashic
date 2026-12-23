@@ -1,21 +1,36 @@
 ---
+/** Every account page: the garden on one side (above, on phones), the form on the other. */
 import BaseLayout from './BaseLayout.astro';
-import StarChart from '../components/auth/StarChart.astro';
-import { accountsConfigured } from '../lib/accounts/config';
+import Garden from '../components/fox/Garden.astro';
+import Logo from '../components/Logo.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { accountsConfigured, recaptchaKey } from '../lib/accounts/config';
 
-interface Props { title: string; description: string; page: string; lit?: 0 | 1 | 2 | 3 }
-const { title, description, page, lit } = Astro.props;
+interface Props {
+  title: string; description: string; page: string;
+  /** Whether the fox walks in, or is already sitting there. */
+  arrive?: 'walk' | 'seated';
+}
+const { title, description, page, arrive } = Astro.props;
 ---
-<BaseLayout title={title} description={description} noindex>
-  <section class="auth shell" data-auth-page={page} data-configured={String(accountsConfigured)}>
-    <div class="auth__main">
-      <noscript><p class="notice">Accounts need JavaScript. Every essay can be read without it.</p></noscript>
-      {!accountsConfigured && (
-        <p class="notice">Accounts are not switched on yet. Every essay is open to read without one.</p>
-      )}
-      <slot />
-    </div>
-    <div class="auth__art"><StarChart lit={lit} /></div>
-  </section>
+<BaseLayout title={title} description={description} noindex bare>
+  <div class="auth" data-auth-page={page} data-configured={String(accountsConfigured)}>
+    <header class="auth__head">
+      <a href="/" class="auth__back" aria-label="Back to Akashic" data-auth-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7" /></svg>
+      </a>
+      <a href="/" class="auth__brand" aria-label="Akashic — home"><Logo size={34} /><span>Akashic</span></a>
+      <ThemeToggle />
+    </header>
+    <Garden line="Let your curiosity find a home." arrive={arrive} />
+    <main id="main" class="auth__main">
+      <div class="auth__box">
+        <noscript><p class="notice">Accounts need JavaScript. Every essay can be read without it.</p></noscript>
+        {!accountsConfigured && <p class="notice">Accounts are not switched on yet. Every essay is open to read without one.</p>}
+        <slot />
+        {recaptchaKey && <p class="auth__guard">This site is protected by reCAPTCHA.</p>}
+      </div>
+    </main>
+  </div>
 </BaseLayout>
 <script>import '../lib/accounts/pages';</script>

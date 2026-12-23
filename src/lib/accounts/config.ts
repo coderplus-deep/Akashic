@@ -14,4 +14,7 @@ export const accountsConfigured = Object.values(firebaseConfig).every(Boolean);
 /** Show account links on the live site only once accounts can work. Always shown in `npm run dev`. */
 export const showAccounts = accountsConfigured || env.DEV;
 
+/** The public half of the reCAPTCHA key behind Firebase App Check. Without it, the bot check is off. */
+export const recaptchaKey = env.PUBLIC_RECAPTCHA_SITE_KEY ?? '';
+
 export const useEmulators = env.PUBLIC_FIREBASE_EMULATORS === '1';

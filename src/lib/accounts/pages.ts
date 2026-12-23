@@ -1,8 +1,10 @@
 /** Behaviour for /sign-in, /register, /reset-password, /account and /auth/action. */
+import { companion } from './companion';
 import { accountsConfigured } from './config';
 import { messageFor } from './errors';
 import { readNote, safeNext } from './reader';
 import type { NeedsPassword, User } from './service';
+import { STRENGTH, strength } from './strength';
 
 type Service = typeof import('./service');
 const loadService = () => import('./service');
@@ -20,8 +22,7 @@ function start() {
   const gone = new AbortController();
   document.addEventListener('astro:before-swap', () => gone.abort(), { once: true });
 
-  const chart = page.querySelector<SVGElement>('[data-chart]');
-  const light = (n: number) => chart?.setAttribute('data-lit', String(n));
+  const fox = companion(page);
 
   const setText = (sel: string, text: string) => $$(sel).forEach((el) => { el.textContent = text; });
   const show = (view: string, focus = true) => {
@@ -29,17 +30,41 @@ function start() {
     if (focus) $<HTMLElement>(`[data-view="${view}"] h1`)?.focus();
   };
   const next = safeNext(new URLSearchParams(location.search).get('next'));
-  const leave = (user: User) => location.assign(user.emailVerified ? next ?? '/account' : '/account');
+  /** Moves on, and never comes back, so buttons stay busy until the next page. Back then skips this one. */
+  const go = (to: string) => { location.replace(to); return new Promise<never>(() => {}); };
+  const destination = (user: User) => (user.emailVerified ? next ?? '/account' : '/account');
+  /** The fox jumps for joy, then the reader is on the way. */
+  const welcome = async (to: string) => { await fox.rejoice(); return go(to); };
 
-  if (next) $$<HTMLAnchorElement>('[data-keep-next]').forEach((a) => { a.href += `?next=${encodeURIComponent(next)}`; });
+  if (next) {
+    $$<HTMLAnchorElement>('[data-keep-next]').forEach((a) => { a.href += `?next=${encodeURIComponent(next)}`; });
+    const back = $<HTMLAnchorElement>('[data-auth-back]')!;
+    back.href = next;
+    back.setAttribute('aria-label', 'Back to the page you were on');
+  }
 
-  $$<HTMLButtonElement>('[data-reveal-password]').forEach((btn) => btn.addEventListener('click', () => {
-    const input = document.getElementById(btn.getAttribute('aria-controls')!) as HTMLInputElement;
-    const reveal = input.type === 'password';
-    input.type = reveal ? 'text' : 'password';
-    btn.setAttribute('aria-pressed', String(reveal));
-    btn.firstChild!.textContent = reveal ? 'Hide' : 'Show';
-  }));
+  $$<HTMLButtonElement>('[data-reveal-password]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the cursor, and a phone's keyboard, where they are
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.getAttribute('aria-controls')!) as HTMLInputElement;
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      btn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+      if (!input.closest('[data-field]')!.contains(document.activeElement)) input.focus();
+      fox.follow();
+    });
+  });
+
+  $$('[data-strength]').forEach((meter) => {
+    const input = $<HTMLInputElement>('input', meter.closest('[data-field]')!)!;
+    const own = $$<HTMLInputElement>('[data-field] input', input.form!).filter((i) => i !== input);
+    input.form!.addEventListener('input', () => {
+      const n = strength(input.value, own.map((i) => i.value));
+      if (meter.dataset.strength === String(n)) return;
+      meter.dataset.strength = String(n);
+      $('span', meter)!.textContent = STRENGTH[n];
+    });
+  });
 
   // ── Forms ──────────────────────────────────────────────────────────────
 
@@ -59,7 +84,7 @@ function start() {
 
   // `method="post"` in the markup keeps passwords out of the address bar if a form is ever sent before this script runs.
   /** Validates, shows progress and turns any failure into a message beside the button. */
-  function form(name: string, run: (values: Record<string, string>, say: (text: string) => void) => Promise<void>, opts: { chart?: boolean; passwordOnly?: boolean } = {}) {
+  function form(name: string, run: (values: Record<string, string>, say: (text: string) => void) => Promise<void>, opts: { passwordOnly?: boolean } = {}) {
     const el = $<HTMLFormElement>(`[data-form="${name}"]`);
     if (!el) return;
     const inputs = $$<HTMLInputElement>('[data-field] input', el);
@@ -70,7 +95,6 @@ function start() {
     inputs.forEach((input) => {
       input.addEventListener('input', () => {
         if (input.hasAttribute('aria-invalid')) mark(input, problem(input));
-        if (opts.chart) light(Math.floor((inputs.filter((i) => !problem(i)).length / inputs.length) * 2));
       });
       input.addEventListener('blur', () => { if (input.value) mark(input, problem(input)); });
     });
@@ -83,12 +107,21 @@ function start() {
       const shown = inputs.filter((i) => !i.closest('[hidden]'));
       shown.forEach((i) => mark(i, problem(i)));
       const bad = shown.find((i) => problem(i));
-      if (bad) { bad.focus(); return; }
+      if (bad) { fox.show('error', 2.6); bad.focus(); return; }
       if (!accountsConfigured) { say(OFF); return; }
+      const label = submit.textContent;
       submit.setAttribute('aria-disabled', 'true');
+      if (submit.dataset.busy) submit.textContent = submit.dataset.busy;
+      fox.show('loading');
       try {
         await run(Object.fromEntries(shown.map((i) => [i.name, i.name === 'password' ? i.value : i.value.trim()])), say);
-      } catch (err) { say(messageFor(err, opts.passwordOnly) ?? ''); } finally { submit.removeAttribute('aria-disabled'); }
+      } catch (err) {
+        const text = messageFor(err, opts.passwordOnly);
+        say(text ?? '');
+        if (text) fox.show('error', 2.6); else fox.follow();
+      }
+      submit.removeAttribute('aria-disabled');
+      submit.textContent = label;
     });
   }
 
@@ -108,15 +141,17 @@ function start() {
       if (!accountsConfigured) { status.textContent = OFF; return; }
       if (btn.getAttribute('aria-disabled') === 'true') return;
       btn.setAttribute('aria-disabled', 'true');
+      fox.show('loading');
       try {
         if (!service) await warm();
-        const user = await service!.signInWithGoogle();
-        light(3);
-        leave(user);
+        await welcome(destination(await service!.signInWithGoogle()));
       } catch (err) {
-        if (service && err instanceof service.NeedsPassword) askToLink(err);
-        else status.textContent = messageFor(err) ?? '';
-      } finally { btn.removeAttribute('aria-disabled'); }
+        const text = messageFor(err) ?? '';
+        if (service && err instanceof service.NeedsPassword) { fox.follow(); askToLink(err); }
+        else if (text) { status.textContent = text; fox.show('error', 2.6); }
+        else fox.follow(); // the reader closed Google's window
+      }
+      btn.removeAttribute('aria-disabled');
     });
   }
 
@@ -134,7 +169,7 @@ function start() {
     if (!accountsConfigured || !readNote()) return;
     try {
       const user = await (await loadService()).currentUser();
-      if (user && !gone.signal.aborted) leave(user);
+      if (user && !gone.signal.aborted) go(destination(user));
     } catch { /* stay on the form */ }
   }
 
@@ -142,19 +177,14 @@ function start() {
     skipIfSignedIn();
     googleButton();
     form('sign-in', async ({ email, password }) => {
-      const user = await (await loadService()).signIn(email, password);
-      light(3);
-      leave(user);
-    }, { chart: true });
+      await welcome(destination(await (await loadService()).signIn(email, password)));
+    });
     form('register', async ({ name, email, password }) => {
       const { emailSent } = await (await loadService()).register(name, email, password);
-      light(3);
-      location.assign(emailSent ? '/account' : '/account?email=failed');
-    }, { chart: true });
+      await welcome(emailSent ? '/account' : '/account?email=failed');
+    });
     form('link', async ({ password }) => {
-      const user = await (await loadService()).linkGoogle(pending!, password);
-      light(3);
-      leave(user);
+      await welcome(destination(await (await loadService()).linkGoogle(pending!, password)));
     }, { passwordOnly: true });
     $('[data-link-cancel]')?.addEventListener('click', () => { pending = null; show('form', false); $('[data-google]')?.focus(); });
   }
@@ -163,14 +193,14 @@ function start() {
     form('reset', async ({ email }) => {
       await (await loadService()).requestPasswordReset(email);
       setText('[data-sent-email]', email);
-      light(3);
       show('sent');
-    }, { chart: true });
+      void fox.rejoice();
+    });
   }
 
   async function accountPage() {
     if (!accountsConfigured) { setText('[data-view="loading"] p', ''); return; }
-    const unavailable = (err: unknown) => { setText('[data-unavailable-text]', messageFor(err) ?? ''); show('unavailable'); };
+    const unavailable = (err: unknown) => { setText('[data-unavailable-text]', messageFor(err) ?? ''); show('unavailable'); fox.show('error'); };
     $('[data-retry]')!.addEventListener('click', () => location.reload());
 
     let service: Service;
@@ -193,7 +223,6 @@ function start() {
       const hadFocus = box.contains(document.activeElement);
       box.hidden = user.emailVerified;
       if (box.hidden && hadFocus) $('[data-view="account"] h1')!.focus();
-      light(user.emailVerified ? 3 : 2);
       $('[data-delete-password]')!.hidden = !m.password;
       $('[data-delete-google]')!.hidden = m.password;
     };
@@ -203,7 +232,12 @@ function start() {
     show('account', false);
 
     // The email may have been confirmed since this session began, on this device or another.
-    const check = async () => { await service.refresh(user); render(); };
+    const check = async () => {
+      const before = user.emailVerified;
+      await service.refresh(user);
+      render();
+      if (!before && user.emailVerified) void fox.rejoice();
+    };
     check().catch(() => { /* offline: show what this device already knows */ });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && !user.emailVerified) check().catch(() => {});
@@ -219,7 +253,7 @@ function start() {
       confirmStatus.textContent = 'Sending…';
       try { await service.sendVerification(user); confirmStatus.textContent = 'Sent. It can take a few minutes to arrive.'; } catch (err) { confirmStatus.textContent = messageFor(err) ?? ''; }
     });
-    form('rename', async ({ name }, say) => { await service.rename(name); nameInput.value = user.displayName ?? name; say('Saved.'); });
+    form('rename', async ({ name }, say) => { await service.rename(name); nameInput.value = user.displayName ?? name; say('Saved.'); fox.follow(); });
     $('[data-account-signout]')!.addEventListener('click', () => service.signOut().catch(() => {}));
 
     const dialog = $<HTMLDialogElement>('[data-delete-dialog]')!;
@@ -229,7 +263,7 @@ function start() {
     form('delete', async ({ password }) => {
       stop(); // leave for the homepage, not the sign-in page
       await service.deleteAccount(password);
-      location.replace('/');
+      await go('/');
     }, { passwordOnly: true });
   }
 
@@ -237,11 +271,11 @@ function start() {
     const q = new URLSearchParams(location.search);
     const mode = q.get('mode');
     const code = q.get('oobCode') ?? '';
-    const fail = (err?: unknown) => { setText('[data-problem-text]', (err ? messageFor(err) : null) ?? 'It may be incomplete. Open it again from the email, or ask for a new one.'); show('problem'); };
+    const fail = (err?: unknown) => { setText('[data-problem-text]', (err ? messageFor(err) : null) ?? 'It may be incomplete. Open it again from the email, or ask for a new one.'); show('problem'); fox.show('error'); };
     const done = (title: string, text: string, href: string, label: string) => {
       setText('[data-done-title]', title); setText('[data-done-text]', text);
       const a = $<HTMLAnchorElement>('[data-done-link]')!; a.href = href; a.textContent = label;
-      light(3); show('done');
+      show('done'); void fox.rejoice();
     };
     if (!accountsConfigured) { setText('[data-view="loading"] p', ''); return; }
     if (!code) { fail(); return; }
@@ -253,7 +287,7 @@ function start() {
         const email = await service.checkResetCode(code);
         setText('[data-reset-email]', email);
         $<HTMLInputElement>('[data-reset-username]')!.value = email;
-        light(1); show('password');
+        show('password');
         form('new-password', async ({ password }) => {
           await service.finishReset(code, password);
           done('Password saved', 'You can log in with it now.', '/sign-in', 'Log in');
@@ -268,7 +302,7 @@ function start() {
         setText('[data-confirm-lede]', 'This puts your earlier email address back on your account.');
         setText('[data-apply]', 'Restore my email');
       }
-      light(2); show('confirm');
+      show('confirm');
       // A press, not a page load, so that email scanners cannot use up the link.
       $('[data-apply]')!.addEventListener('click', async () => {
         const status = $('[data-view="confirm"] [data-form-status]')!;

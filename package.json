@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "emulators": "npx firebase-tools@16 emulators:start --project demo-akashic",
     "test:rules": "npx firebase-tools@16 emulators:exec --project demo-akashic --only firestore \"node --test tests/rules/*.test.mjs\"",
-    "new": "node scripts/new-essay.mjs"
+    "new": "node scripts/new-essay.mjs",
+    "paint": "node scripts/paint-garden/paint.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

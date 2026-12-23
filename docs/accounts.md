@@ -36,7 +36,7 @@ Run `npm install`, then `npm run dev`, and open <http://localhost:4321/register>
 
 - Register with an email address you can open, then follow the link in the email.
 - The menu's gold dot disappears once the email is confirmed, and Firestore → Data shows `users/<your id>` with a name and two dates.
-- Sign out, sign in with Google using the same address, and check that Authentication → Users still lists one account.
+- Log out, log in with Google using the same address, and check that Authentication → Users still lists one account.
 - Try "Forgot your password?", then delete the account from the account page.
 
 If Google's window says the domain is not authorised, go back to step 4.
@@ -50,6 +50,22 @@ If Google's window says the domain is not authorised, go back to step 4.
 5. Once you no longer test against this project locally, remove `localhost` from Authorized domains. [Firebase recommends this](https://firebase.google.com/docs/auth/faq-and-troubleshooting) for live projects.
 6. Read the Privacy Policy and Terms once more and change `updated` to the day you publish them.
 
+## Part 4. Turn on the bot check
+
+The check is reCAPTCHA behind [Firebase App Check](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider). Readers see no puzzle. reCAPTCHA scores the visit, App Check turns a passing score into a short-lived token, and **Firebase itself refuses requests without one**, so a script that skips the page gets nowhere. Do this once the site has its live address.
+
+1. **Make the key.** Open [Fraud Defense](https://console.cloud.google.com/security/recaptcha) in Google Cloud, which is the new name for reCAPTCHA. Choose the `Akashic` project, and enable the reCAPTCHA Enterprise API if asked. Create a **Web** key, add your live address without `https://`, and leave "Use checkbox challenge" unselected. Do not add `localhost`. If anything asks you to attach billing, stop: this does not need it.
+2. **Give the key to Firebase.** Security → App Check → Apps → `Akashic web` → reCAPTCHA Enterprise. Paste the key and keep the token lifetime of 1 hour.
+3. **Give the key to the site.** In Vercel, add `PUBLIC_RECAPTCHA_SITE_KEY` with the same key and redeploy. The account pages now say "This site is protected by reCAPTCHA", which Google asks for because its badge is hidden.
+4. **Watch first.** App Check → APIs shows how many requests to Authentication and Cloud Firestore carry a valid token. Nothing is refused yet. Try signing up, logging in, Google, a password reset and deleting an account on the live site, and give it a few days.
+5. **Then enforce.** When nearly all requests are verified, press **Enforce** for Authentication, then for Cloud Firestore. It can take up to 15 minutes. If readers have trouble, **Unenforce** in the same place undoes it.
+
+App Check for Authentication is still marked as a preview by Google. Until step 5, accounts rely on Firebase's own limits (below) and confirmed emails.
+
+Once it is enforced, your own computer needs a pass too: put the key in `.env`, run `npm run dev`, open the sign-up page, copy the debug token from the browser's console, and add it under App Check → Apps → ⋮ → Manage debug tokens. Never publish that token.
+
+The Privacy Policy describes the bot check. If you publish without it, take out the "Keeping bots out" paragraph, the bot check row in section 2 and the mention in section 8.
+
 ## What the free plan allows
 
 From Firebase's [Authentication](https://firebase.google.com/docs/auth/limits) and [Firestore](https://firebase.google.com/docs/firestore/quotas) limits, checked 23 December 2026:
@@ -61,8 +77,9 @@ From Firebase's [Authentication](https://firebase.google.com/docs/auth/limits) a
 | New accounts from one IP address | 100 an hour |
 | Firestore reads, writes, deletes | 50,000, 20,000 and 20,000 a day |
 | Firestore storage | 1 GiB |
+| [reCAPTCHA checks](https://docs.cloud.google.com/recaptcha/docs/billing-information) | 10,000 a month. A visit to the account pages uses one or two |
 
-With no billing account attached there is nothing to charge. When a limit is reached, that one action stops until it resets, and reading is not affected.
+With no billing account attached there is nothing to charge. When a limit is reached, that one action stops until it resets, and reading is not affected. The reCAPTCHA limit is the exception to watch: once the bot check is enforced, passing 10,000 in a month would stop logins until the 1st, so press **Unenforce** if you ever come close.
 
 ## How it works
 
@@ -72,7 +89,10 @@ src/lib/accounts/service.ts   everything that talks to Firebase
 src/lib/accounts/pages.ts     behaviour of the account pages
 src/lib/accounts/reader.ts    the small device note that lets the header show the menu
 src/lib/accounts/errors.ts    messages readers see
-src/components/auth/          header menu, form field, star chart, Google button
+src/lib/accounts/strength.ts  the password strength bar
+src/lib/accounts/companion.ts tells the fox what the forms are doing
+src/components/auth/          header menu, form field, Google button
+src/components/fox/           the garden beside the forms, and the fox on its own
 src/pages/                    sign-in, register, reset-password, account, auth/action
 firebase/firestore.rules      who can read and write what
 tests/rules/                  tests for those rules

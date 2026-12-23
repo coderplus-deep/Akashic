@@ -99,17 +99,34 @@ src/
   components/mdx/     ← components for use inside essays
   components/islands/ ← interactive React pieces
   components/auth/    ← header account menu and the account forms
+  components/fox/     ← the Akashic fox, and the garden beside the account forms
   lib/accounts/       ← everything that talks to Firebase
+  lib/fox/            ← how the fox is drawn, posed and moved
+  assets/garden/      ← the paintings, made by scripts/paint-garden
   layouts/            ← BaseLayout (every page), EssayLayout (articles), AuthLayout
   pages/              ← routes: /, /essays, /archive, /fields/*, /about, /search, rss.xml, og images
   styles/global.css   ← colours, fonts, reading typography
 ```
 
+## The fox
+
+The Akashic fox is one drawing posed by numbers, so it can take on any mood. To put it on a page:
+
+```astro
+import Fox from '../components/fox/Fox.astro';
+
+<Fox mood="error" class="mx-auto w-56" />
+```
+
+Moods are `idle`, `name`, `email`, `password`, `reveal`, `error`, `loading` and `success`. Add or adjust them in `src/lib/fox/fox.ts`. It arrives already drawn, follows the light and dark themes, rests when it is off screen, and keeps still for readers who ask for less motion.
+
+The garden is painted by code. Change it in `scripts/paint-garden/index.html`, then run `npm run paint`.
+
 ## Design notes
 
 - Colours: light `#F9F8F4 / #EEECE5 / #202526 / accent #82642D`; dark `#101315 / #191E22 / #EEE8DA / accent #C5AB79`. Body and muted text pass WCAG AA in both themes.
 - Type: Newsreader for editorial text, Geist for interface, Geist Mono for metadata. All fonts are self-hosted.
-- Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. Everything respects `prefers-reduced-motion`.
+- Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. The fox and its garden live only on the account pages. Everything respects `prefers-reduced-motion`.
 - The theme switch cycles System → Light → Dark and remembers the choice.
 
 ## Licence

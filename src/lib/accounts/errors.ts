@@ -30,11 +30,15 @@ const MESSAGES: Record<string, string> = {
   'unavailable': OFFLINE,
 };
 
+// App Check turned the request away, or never got an answer from reCAPTCHA.
+const GUARD = 'The check that keeps bots out did not go through. If you use an ad or script blocker, pause it for this page, reload and try again.';
+
 /** Null means the reader chose to stop, so there is nothing to say. */
 export function messageFor(e: unknown, passwordOnly = false): string | null {
   const code = errorCode(e);
   if (passwordOnly && ['auth/invalid-credential', 'auth/wrong-password'].includes(code)) return 'That password is not right.';
   if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(code)) return null;
+  if (code.startsWith('appCheck/') || code.startsWith('auth/firebase-app-check')) return GUARD;
   if (e instanceof TypeError) return OFFLINE; // a script or request that never arrived
   return MESSAGES[code] ?? `Something went wrong. Please try again.${code ? ` (${code})` : ''}`;
 }

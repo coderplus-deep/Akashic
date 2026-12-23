@@ -12,8 +12,10 @@ interface Props {
   type?: 'website' | 'article';
   publishedTime?: Date;
   noindex?: boolean;
+  /** No site header or footer. The page brings its own `<main id="main">`. */
+  bare?: boolean;
 }
-const { title, description = SITE.description, ogImage = '/og/default.png', type = 'website', publishedTime, noindex = false } = Astro.props;
+const { title, description = SITE.description, ogImage = '/og/default.png', type = 'website', publishedTime, noindex = false, bare = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(ogImage, Astro.site);
@@ -71,11 +73,15 @@ const og = new URL(ogImage, Astro.site);
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <Header />
-    <main id="main" class="flex-1">
-      <slot />
-    </main>
-    <Footer />
+    {bare ? <slot /> : (
+      <Fragment>
+        <Header />
+        <main id="main" class="flex-1">
+          <slot />
+        </main>
+        <Footer />
+      </Fragment>
+    )}
     <script>
       import { initMotion, destroyMotion } from '../lib/motion';
       document.addEventListener('astro:page-load', initMotion);
