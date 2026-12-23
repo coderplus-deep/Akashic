@@ -513,17 +513,30 @@
 
 /* Header: sign in, or the reader's menu. */
 .acct { position: relative; margin-left: .35rem; font-family: var(--font-sans); }
-.acct__signin {
-  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .85rem; border: 1px solid var(--accent); border-radius: 999px;
-  font-size: .88rem; white-space: nowrap; transition: color 200ms, background-color 200ms;
+.acct__visitor { display: flex; gap: .5rem; }
+.acct__btn {
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 1rem; border: 1px solid var(--accent); border-radius: 999px;
+  font-size: .88rem; white-space: nowrap; transition: color 200ms, background-color 200ms, border-color 200ms;
 }
-/* Phones have room for the short label only. The menu carries the full one. */
-.acct__signup { display: none; white-space: pre; }
-@media (min-width: 40rem) { .acct__signin { padding-inline: 1.05rem; } .acct__signup { display: inline; } }
-@media (max-width: 21.99rem) { .acct__signin { display: none; } }
 .acct__signin:hover { background: var(--accent-soft); color: var(--accent); }
+.acct__signup { background: var(--accent); color: var(--bg); }
+.acct__signup:hover { background: var(--fg); border-color: var(--fg); }
+/* Phones: both buttons need the room, so search waits in the menu until the reader logs in. */
+@media (max-width: 39.99rem) {
+  .acct { margin-inline: .1rem; }
+  .acct__visitor { gap: .35rem; }
+  .acct__btn { padding-inline: .55rem; font-size: .84rem; }
+  html:not([data-reader]) header:has(.acct) {
+    .header-search { display: none; }
+    .shell { gap: .5rem; }
+    a[href='/'] .font-serif { font-size: 1.3rem; }
+    [data-theme-toggle], [data-menu-toggle] { width: 2rem; }
+  }
+}
+/* The narrowest phones keep the monogram and drop the word beside it. */
+@media (max-width: 21.99rem) { html:not([data-reader]) header:has(.acct) a[href='/'] .font-serif { display: none; } }
 .acct__reader, .acct-reader { display: none; }
-[data-reader] .acct__signin, [data-reader] .acct-visitor { display: none; }
+[data-reader] .acct__visitor, [data-reader] .acct-visitor { display: none; }
 [data-reader] .acct__reader { display: block; }
 [data-reader] .acct-reader { display: flex; }
 .acct__toggle { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; cursor: pointer; }

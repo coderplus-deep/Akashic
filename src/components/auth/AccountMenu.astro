@@ -1,12 +1,15 @@
 ---
 /**
- * Header control: "Log in / Sign up" for visitors, a profile menu for readers.
+ * Header control: Log in and Sign up for visitors, a profile menu for readers.
  * `data-reader` on <html> (set before first paint, see BaseLayout) decides which
  * one shows. Firebase loads only if the reader chooses Log out.
  */
 ---
 <div class="acct" data-acct>
-  <a href="/sign-in" class="acct__signin" data-signin-link>Log in<span class="acct__signup"> / Sign up</span></a>
+  <div class="acct__visitor">
+    <a href="/sign-in" class="acct__btn acct__signin" data-signin-link>Log in</a>
+    <a href="/register" class="acct__btn acct__signup" data-signin-link>Sign up</a>
+  </div>
   <div class="acct__reader">
     <button type="button" class="acct__toggle" aria-expanded="false" aria-controls="acct-menu" data-acct-toggle>
       <span class="sr-only" data-acct-label>Your account</span>
@@ -46,7 +49,7 @@
     // Bring readers back to the page they were on.
     const here = location.pathname + location.search;
     const away = !/^\/(sign-in|register|reset-password|account|auth)(\/|$)/.test(location.pathname) && here !== '/';
-    document.querySelectorAll<HTMLAnchorElement>('[data-signin-link]').forEach((a) => { a.href = away ? `/sign-in?next=${encodeURIComponent(here)}` : '/sign-in'; });
+    document.querySelectorAll<HTMLAnchorElement>('[data-signin-link]').forEach((a) => { a.href = a.pathname + (away ? `?next=${encodeURIComponent(here)}` : ''); });
 
     const root = document.querySelector<HTMLElement>('[data-acct]');
     const toggle = root?.querySelector<HTMLButtonElement>('[data-acct-toggle]');

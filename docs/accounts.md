@@ -1,6 +1,6 @@
 # Reader accounts: setup and reference
 
-Accounts use Firebase Authentication and Cloud Firestore on the free **Spark** plan. Until the settings below exist, the site builds and reads normally and the live site shows no Log in / Sign up button.
+Accounts use Firebase Authentication and Cloud Firestore on the free **Spark** plan. Until the settings below exist, the site builds and reads normally and the live site shows no Log in or Sign up button.
 
 ## Part 1. Set up Firebase (about 20 minutes, once)
 
