@@ -1,0 +1,113 @@
+rules_version = '2';
+
+// Akashic: who may read and write what.
+//
+//   users/{uid}                       a reader's private profile
+//   users/{uid}/bookmarks/{essayId}   essays they saved          (next phase)
+//   users/{uid}/reactions/{essayId}   their reaction to an essay (next phase)
+//   essayStats/{essayId}              public reaction totals     (next phase)
+//
+// {uid} is the Firebase Authentication user ID. {essayId} is the essay's file
+// name in src/content/essays without its extension.
+//
+// Anything not allowed here is refused. Tests: npm run test:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Switches for the next phase ──────────────────────────────────────
+    // Closed until the features exist, so nobody can fill the free quota.
+    // Before opening them, read "Opening bookmarks and reactions" in
+    // docs/accounts.md: account deletion must cover the new records first.
+    function bookmarksOpen() { return false; }
+    function reactionsOpen() { return false; }
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    // Owner with a confirmed email address. Google accounts arrive confirmed.
+    function isVerifiedOwner(uid) {
+      return isOwner(uid) && request.auth.token.email_verified == true;
+    }
+    // Deep creates one essayStats document per essay from the console or a
+    // trusted script. Readers cannot, so they cannot invent essay IDs.
+    function isEssay(essayId) {
+      return exists(/databases/$(database)/documents/essayStats/$(essayId));
+    }
+
+    // ── Profiles ─────────────────────────────────────────────────────────
+    function validProfile() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['displayName', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['displayName', 'createdAt', 'updatedAt'])
+        && d.displayName is string
+        && d.displayName.size() >= 1
+        && d.displayName.size() <= 80
+        && d.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isVerifiedOwner(uid) && validProfile()
+        && request.resource.data.createdAt == request.time;
+      allow update: if isVerifiedOwner(uid) && validProfile()
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(uid);
+
+      // ── Bookmarks ──────────────────────────────────────────────────────
+      match /bookmarks/{essayId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if bookmarksOpen() && isVerifiedOwner(uid) && isEssay(essayId)
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+      }
+
+      // ── Reactions ──────────────────────────────────────────────────────
+      // One document per reader per essay. Every change must arrive in the
+      // same batch as the matching change to essayStats.
+      match /reactions/{essayId} {
+        allow read: if isOwner(uid);
+        allow create, update: if reactionsOpen() && isVerifiedOwner(uid)
+          && request.resource.data.keys().hasOnly(['kind', 'updatedAt'])
+          && request.resource.data.kind in kinds()
+          && request.resource.data.updatedAt == request.time
+          && totalsMove(essayId, resource == null ? '' : resource.data.kind, request.resource.data.kind);
+        allow delete: if reactionsOpen() && isOwner(uid)
+          && totalsMove(essayId, resource.data.kind, '');
+      }
+    }
+
+    // ── Reaction totals ──────────────────────────────────────────────────
+    // A reader can move a total only by the one step their own reaction makes.
+    function kinds() { return ['up', 'heart', 'down', 'laugh', 'brain']; }
+
+    function step(kind, before, after) {
+      return (after == kind ? 1 : 0) - (before == kind ? 1 : 0);
+    }
+    function totalsMove(essayId, before, after) {
+      let old = get(/databases/$(database)/documents/essayStats/$(essayId)).data.reactions;
+      let now = getAfter(/databases/$(database)/documents/essayStats/$(essayId)).data.reactions;
+      return before != after
+        && now.keys().hasOnly(kinds())
+        && now.up == old.up + step('up', before, after)
+        && now.heart == old.heart + step('heart', before, after)
+        && now.down == old.down + step('down', before, after)
+        && now.laugh == old.laugh + step('laugh', before, after)
+        && now.brain == old.brain + step('brain', before, after);
+    }
+    function myReaction(essayId) {
+      return /databases/$(database)/documents/users/$(request.auth.uid)/reactions/$(essayId);
+    }
+
+    match /essayStats/{essayId} {
+      allow get: if reactionsOpen();
+      allow update: if reactionsOpen() && request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+        && totalsMove(
+          essayId,
+          exists(myReaction(essayId)) ? get(myReaction(essayId)).data.kind : '',
+          existsAfter(myReaction(essayId)) ? getAfter(myReaction(essayId)).data.kind : ''
+        );
+    }
+  }
+}

@@ -10,6 +10,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
+    "emulators": "npx firebase-tools@16 emulators:start --project demo-akashic",
+    "test:rules": "npx firebase-tools@16 emulators:exec --project demo-akashic --only firestore \"node --test tests/rules/*.test.mjs\"",
     "new": "node scripts/new-essay.mjs"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
+    "firebase": "^13.5.1",
     "gsap": "^3.15.1",
     "katex": "^0.19.1",
     "lucide-react": "^1.94.0",
@@ -41,6 +44,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",

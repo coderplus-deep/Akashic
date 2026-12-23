@@ -18,7 +18,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
-  integrations: [mdx(), react(), sitemap()],
+  integrations: [mdx(), react(), sitemap({ filter: (page) => !/\/(sign-in|register|reset-password|account|auth\/action)\/?$/.test(page) })],
   markdown: {
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex, rehypeTables] }),
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark-dimmed' } },

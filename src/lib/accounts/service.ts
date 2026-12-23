@@ -1,0 +1,215 @@
+/**
+ * Everything that talks to Firebase. Loaded only by the account pages, and by
+ * the header at the moment a reader signs out. Never import it statically from
+ * a reading page.
+ */
+import { initializeApp } from 'firebase/app';
+import {
+  EmailAuthProvider, GoogleAuthProvider, applyActionCode, browserLocalPersistence, browserPopupRedirectResolver, checkActionCode,
+  confirmPasswordReset, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, indexedDBLocalPersistence,
+  initializeAuth, linkWithCredential, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, reload,
+  sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut as fbSignOut,
+  updateProfile, verifyPasswordResetCode, type AuthCredential, type User,
+} from 'firebase/auth';
+import { connectFirestoreEmulator, deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore/lite';
+import { firebaseConfig, useEmulators } from './config';
+import { errorCode } from './errors';
+import { writeNote } from './reader';
+
+export type { User };
+
+const app = initializeApp(firebaseConfig);
+export const auth = initializeAuth(app, {
+  // Persistent sessions: the reader stays signed in until they sign out.
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+  // On pages with a Google button, let Firebase prepare Google's window early.
+  // Safari and phones block it if it opens too long after the press.
+  popupRedirectResolver: /^\/(sign-in|register|account)(\/|$)/.test(location.pathname) ? browserPopupRedirectResolver : undefined,
+});
+const db = getFirestore(app);
+if (useEmulators) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
+auth.useDeviceLanguage();
+
+const google = () => {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  return p;
+};
+
+export const NAME_MAX = 80;
+export const cleanName = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
+const nameOf = (u: User) => cleanName(u.displayName) || 'Reader';
+
+const noteFor = (u: User | null) => writeNote(u ? { name: nameOf(u), verified: u.emailVerified } : null);
+
+/** The signed-in reader, or null, once Firebase has restored the session. */
+export async function currentUser(): Promise<User | null> {
+  await auth.authStateReady();
+  noteFor(auth.currentUser);
+  return auth.currentUser;
+}
+
+/** Runs when the reader signs in or out, in this tab or another. */
+export const onReader = (fn: (u: User | null) => void) => onAuthStateChanged(auth, fn);
+
+// ── Profile ──────────────────────────────────────────────────────────────
+
+const profileRef = (uid: string) => doc(db, 'users', uid);
+
+/**
+ * Creates the private Firestore profile the first time a reader arrives with a
+ * confirmed email. Never blocks signing in: if Firestore cannot be reached, the
+ * next visit to the account page tries again.
+ */
+async function ensureProfile(user: User) {
+  if (!user.emailVerified) return;
+  try {
+    // The rules read "confirmed" from the ID token, which can predate the click in the email.
+    const token = await user.getIdTokenResult();
+    if (token.claims.email_verified !== true) await user.getIdToken(true);
+    if ((await getDoc(profileRef(user.uid))).exists()) return;
+    await setDoc(profileRef(user.uid), { displayName: nameOf(user), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  } catch (e) {
+    console.warn('Akashic: the profile could not be saved yet.', errorCode(e));
+  }
+}
+
+async function welcome(user: User) {
+  noteFor(user);
+  await ensureProfile(user);
+  return user;
+}
+
+export async function rename(name: string) {
+  const user = auth.currentUser!;
+  const displayName = cleanName(name);
+  if (user.emailVerified) {
+    await ensureProfile(user);
+    await updateDoc(profileRef(user.uid), { displayName, updatedAt: serverTimestamp() });
+  }
+  await updateProfile(user, { displayName });
+  noteFor(user);
+}
+
+// ── Email and password ───────────────────────────────────────────────────
+
+/** Where the button in Firebase's emails brings the reader back to. */
+const returnTo = (path: string) => ({ url: new URL(path, location.origin).href });
+
+/** If this address is not an authorised domain yet, still send the email, just without a way back. */
+async function withReturn(send: (settings?: { url: string }) => Promise<void>, path: string) {
+  try { await send(returnTo(path)); } catch (e) {
+    if (!['auth/unauthorized-continue-uri', 'auth/invalid-continue-uri'].includes(errorCode(e))) throw e;
+    await send();
+  }
+}
+
+export const sendVerification = (user: User) => withReturn((s) => sendEmailVerification(user, s), '/account');
+
+/** Creates the account. `emailSent` is false if the confirmation email failed; the reader can ask for another. */
+export async function register(name: string, email: string, password: string) {
+  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  let emailSent = true;
+  try { await updateProfile(user, { displayName: cleanName(name) }); } catch { /* editable on the account page */ }
+  try { await sendVerification(user); } catch { emailSent = false; }
+  noteFor(user);
+  return { user, emailSent };
+}
+
+export async function signIn(email: string, password: string) {
+  return welcome((await signInWithEmailAndPassword(auth, email, password)).user);
+}
+
+/** Resolves the same way whether or not the address has an account. */
+export async function requestPasswordReset(email: string) {
+  try {
+    await withReturn((s) => sendPasswordResetEmail(auth, email, s), '/sign-in');
+  } catch (e) {
+    if (errorCode(e) !== 'auth/user-not-found') throw e;
+  }
+}
+
+/** Asks Firebase whether the email has been confirmed since the page loaded. */
+export async function refresh(user: User) {
+  await reload(user);
+  if (user.emailVerified) await ensureProfile(user);
+  noteFor(user);
+  return user;
+}
+
+// ── Google ───────────────────────────────────────────────────────────────
+
+/** Thrown when the email already belongs to an account with another sign-in method. */
+export class NeedsPassword extends Error {
+  constructor(readonly email: string, readonly credential: AuthCredential) { super('needs-password'); }
+}
+
+/** Call directly from a click, or the browser will block the window. */
+export async function signInWithGoogle() {
+  try {
+    return await welcome((await signInWithPopup(auth, google(), browserPopupRedirectResolver)).user);
+  } catch (e) {
+    const err = e as Parameters<typeof GoogleAuthProvider.credentialFromError>[0];
+    if (errorCode(e) === 'auth/account-exists-with-different-credential') {
+      const credential = GoogleAuthProvider.credentialFromError(err);
+      const email = err.customData?.email;
+      if (credential && typeof email === 'string') throw new NeedsPassword(email, credential);
+    }
+    throw e;
+  }
+}
+
+/** Proves ownership with the existing password, then adds Google to that same account. */
+export async function linkGoogle(pending: NeedsPassword, password: string) {
+  const { user } = await signInWithEmailAndPassword(auth, pending.email, password);
+  await linkWithCredential(user, pending.credential);
+  await reload(user);
+  return welcome(user);
+}
+
+// ── Leaving ──────────────────────────────────────────────────────────────
+
+export async function signOut() {
+  await fbSignOut(auth);
+  noteFor(null);
+}
+
+export const methods = (user: User) => ({
+  password: user.providerData.some((p) => p.providerId === EmailAuthProvider.PROVIDER_ID),
+  google: user.providerData.some((p) => p.providerId === GoogleAuthProvider.PROVIDER_ID),
+});
+
+/**
+ * Deletes the Firestore record first, while the reader is still allowed to,
+ * then the sign-in account. If the first step fails, nothing else happens.
+ *
+ * Next phase: delete users/{uid}/bookmarks and users/{uid}/reactions (lowering
+ * the totals) here before opening those switches in firebase/firestore.rules.
+ */
+export async function deleteAccount(password?: string) {
+  const user = auth.currentUser!;
+  if (methods(user).password) {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email!, password ?? ''));
+  } else {
+    await reauthenticateWithPopup(user, google(), browserPopupRedirectResolver);
+  }
+  await deleteDoc(profileRef(user.uid));
+  await deleteUser(user);
+  noteFor(null);
+}
+
+// ── Links in emails (/auth/action) ───────────────────────────────────────
+
+export const checkResetCode = (code: string) => verifyPasswordResetCode(auth, code);
+export const finishReset = (code: string, password: string) => confirmPasswordReset(auth, code, password);
+export const checkCode = (code: string) => checkActionCode(auth, code);
+export async function applyCode(code: string) {
+  await applyActionCode(auth, code);
+  await auth.authStateReady();
+  // Signed in on this device already? Then record the confirmation straight away.
+  if (auth.currentUser) await refresh(auth.currentUser).catch(() => {});
+  return auth.currentUser;
+}

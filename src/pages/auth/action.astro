@@ -1,0 +1,38 @@
+---
+/** Where the links in Akashic's emails lead, once the custom action URL is set in Firebase. */
+import AuthLayout from '../../layouts/AuthLayout.astro';
+import Field from '../../components/auth/Field.astro';
+---
+<AuthLayout title="Your account" description="Finish an account step from an Akashic email." page="action">
+  <div data-view="loading"><p class="auth__lede" role="status">Checking your link…</p></div>
+
+  <div data-view="confirm" hidden>
+    <h1 tabindex="-1" data-confirm-title>Confirm your email</h1>
+    <p class="auth__lede" data-confirm-lede>One press and your account is ready.</p>
+    <p class="form-status" role="alert" data-form-status></p>
+    <button type="button" class="btn btn--primary" data-apply>Confirm my email</button>
+  </div>
+
+  <div data-view="password" hidden>
+    <h1 tabindex="-1">Choose a new password</h1>
+    <p class="auth__lede">For <strong data-reset-email></strong>.</p>
+    <form method="post" novalidate data-form="new-password">
+      <input type="text" name="username" autocomplete="username" hidden data-reset-username />
+      <Field name="password" label="New password" type="password" autocomplete="new-password" minlength={8} hint="At least 8 characters. A few unrelated words work well." />
+      <p class="form-status" role="alert" data-form-status></p>
+      <button type="submit" class="btn btn--primary btn--wide">Save password</button>
+    </form>
+  </div>
+
+  <div data-view="done" hidden>
+    <h1 tabindex="-1" data-done-title></h1>
+    <p class="auth__lede" data-done-text></p>
+    <p class="auth__actions"><a class="btn btn--primary" href="/sign-in" data-done-link>Sign in</a><a class="btn btn--quiet" href="/essays">Read the essays</a></p>
+  </div>
+
+  <div data-view="problem" hidden>
+    <h1 tabindex="-1">This link did not work</h1>
+    <p class="auth__lede" data-problem-text></p>
+    <p class="auth__actions"><a class="btn btn--primary" href="/reset-password">Reset password</a><a class="btn btn--quiet" href="/account">Your account</a></p>
+  </div>
+</AuthLayout>

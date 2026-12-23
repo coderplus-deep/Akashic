@@ -1,0 +1,21 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import StarChart from '../components/auth/StarChart.astro';
+import { accountsConfigured } from '../lib/accounts/config';
+
+interface Props { title: string; description: string; page: string; lit?: 0 | 1 | 2 | 3 }
+const { title, description, page, lit } = Astro.props;
+---
+<BaseLayout title={title} description={description} noindex>
+  <section class="auth shell" data-auth-page={page} data-configured={String(accountsConfigured)}>
+    <div class="auth__main">
+      <noscript><p class="notice">Accounts need JavaScript. Every essay can be read without it.</p></noscript>
+      {!accountsConfigured && (
+        <p class="notice">Accounts are not switched on yet. Every essay is open to read without one.</p>
+      )}
+      <slot />
+    </div>
+    <div class="auth__art"><StarChart lit={lit} /></div>
+  </section>
+</BaseLayout>
+<script>import '../lib/accounts/pages';</script>

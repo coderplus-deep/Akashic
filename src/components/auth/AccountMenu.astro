@@ -1,0 +1,84 @@
+---
+/**
+ * Header control: "Sign in" for visitors, a profile menu for readers.
+ * `data-reader` on <html> (set before first paint, see BaseLayout) decides which
+ * one shows. Firebase loads only if the reader chooses Sign out.
+ */
+---
+<div class="acct" data-acct>
+  <a href="/sign-in" class="acct__signin" data-signin-link>Sign in</a>
+  <div class="acct__reader">
+    <button type="button" class="acct__toggle" aria-expanded="false" aria-controls="acct-menu" data-acct-toggle>
+      <span class="sr-only" data-acct-label>Your account</span>
+      <svg viewBox="0 0 40 40" aria-hidden="true" class="acct__orbit" fill="none">
+        <circle cx="20" cy="20" r="13.5" stroke="currentColor" stroke-opacity=".45" />
+        <ellipse cx="20" cy="20" rx="18.5" ry="6.5" stroke="var(--accent)" stroke-width="1.1" />
+      </svg>
+      <span class="acct__initial" aria-hidden="true" data-acct-initial></span>
+      <span class="acct__dot" aria-hidden="true"></span>
+    </button>
+    <div class="acct__menu" id="acct-menu" hidden data-acct-menu>
+      <p class="acct__who"><span class="meta">Signed in as</span><span class="acct__name" data-acct-name></span></p>
+      <ul>
+        <li><a href="/account" class="acct__item"><span class="acct__confirm">Confirm your email</span><span class="acct__account">Your account</span></a></li>
+        <li><button type="button" class="acct__item" data-signout>Sign out</button></li>
+      </ul>
+      <p class="acct__status" role="status" data-acct-status></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { readNote } from '../../lib/accounts/reader';
+
+  function sync() {
+    const note = readNote();
+    const set = (sel: string, text: string) => document.querySelectorAll(sel).forEach((el) => { el.textContent = text; });
+    const name = note?.name ?? '';
+    set('[data-acct-name]', name);
+    set('[data-acct-initial]', ([...name][0] ?? '').toUpperCase());
+    set('[data-acct-label]', note?.verified === false ? 'Your account. Your email is not confirmed yet' : 'Your account');
+    document.documentElement.toggleAttribute('data-reader-unconfirmed', note?.verified === false);
+  }
+
+  function setup() {
+    sync();
+    // Bring readers back to the page they were on.
+    const here = location.pathname + location.search;
+    const away = !/^\/(sign-in|register|reset-password|account|auth)(\/|$)/.test(location.pathname) && here !== '/';
+    document.querySelectorAll<HTMLAnchorElement>('[data-signin-link]').forEach((a) => { a.href = away ? `/sign-in?next=${encodeURIComponent(here)}` : '/sign-in'; });
+
+    const root = document.querySelector<HTMLElement>('[data-acct]');
+    const toggle = root?.querySelector<HTMLButtonElement>('[data-acct-toggle]');
+    const menu = root?.querySelector<HTMLElement>('[data-acct-menu]');
+    if (!root || !toggle || !menu || root.dataset.bound) return;
+    root.dataset.bound = '1';
+
+    const open = (v: boolean) => { toggle.setAttribute('aria-expanded', String(v)); menu.hidden = !v; };
+    toggle.addEventListener('click', () => open(menu.hidden));
+    const ctl = new AbortController();
+    document.addEventListener('click', (e) => { if (!root.contains(e.target as Node)) open(false); }, { signal: ctl.signal });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { open(false); toggle.focus(); } }, { signal: ctl.signal });
+    root.addEventListener('focusout', (e) => { if (e.relatedTarget && !root.contains(e.relatedTarget as Node)) open(false); });
+    document.addEventListener('astro:before-swap', () => ctl.abort(), { once: true });
+
+    const status = menu.querySelector<HTMLElement>('[data-acct-status]')!;
+    menu.querySelector('[data-signout]')!.addEventListener('click', async () => {
+      status.textContent = 'Signing out…';
+      try {
+        const { signOut } = await import('../../lib/accounts/service');
+        await signOut();
+        status.textContent = '';
+        open(false);
+        document.querySelector<HTMLElement>('.acct__signin')?.focus();
+        if (location.pathname.startsWith('/account')) location.assign('/sign-in');
+      } catch { status.textContent = 'We could not sign you out. Please try again.'; }
+    });
+  }
+
+  setup();
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('akashic:reader', sync);
+  // Signed in or out in another tab.
+  window.addEventListener('storage', (e) => { if (e.key === 'akashic:reader') { window.__applyReader?.(); sync(); } });
+</script>
