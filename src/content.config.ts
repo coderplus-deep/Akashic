@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { FIELD_KEYS } from './consts';
+import { artworkFields } from './lib/artwork/fields.ts';
 
 const essays = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/essays' }),
@@ -12,8 +13,8 @@ const essays = defineCollection({
     updatedDate: z.coerce.date().optional(),
     field: z.enum(FIELD_KEYS),
     tags: z.array(z.string()).default([]),
-    /** Which generative illustration to draw for this essay. */
-    artwork: z.enum(['orbit', 'lattice', 'wave', 'ledger', 'spiral', 'grid']).default('orbit'),
+    /** Optional art settings. Leave them out: the tags choose the artwork. See docs/artwork.md. */
+    ...artworkFields,
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     /** Marks starter content that should be deleted before launch. */

@@ -1,0 +1,29 @@
+---
+/**
+ * An essay's artwork. One recipe, composed again for each place it appears:
+ * a square in lists, 16:9 in the featured slot, 2.4:1 above the first paragraph
+ * (16:9 on phones). Drawn by Akashic SAGE while the site is built.
+ */
+import type { Essay } from '../../lib/essays';
+import { altOf, groundOf, pieceOf, printOf } from '../../lib/artwork/site.ts';
+interface Props {
+  essay: Essay;
+  placement: 'square' | 'featured' | 'header';
+  /** How wide the picture is shown, as in the `sizes` attribute. */
+  sizes: string;
+  /** Load at once, for the one picture that is on screen when a page opens. */
+  priority?: boolean;
+  /** Says what the picture shows. Leave off beside a heading that already names the essay. */
+  described?: boolean;
+  class?: string;
+}
+const { essay, placement, sizes, priority = false, described = false, class: cls = '' } = Astro.props;
+const piece = await pieceOf(essay), wide = printOf(piece, placement), narrow = placement === 'header' ? printOf(piece, 'featured') : undefined;
+const { paper, ink } = groundOf(piece), alt = described ? altOf(piece) : '';
+---
+<picture>
+  {narrow && <source media="(max-width: 39.99rem)" type="image/avif" srcset={narrow.avif} sizes={sizes} width={narrow.width} height={narrow.height} />}
+  {narrow && <source media="(max-width: 39.99rem)" srcset={narrow.webp} width={narrow.width} height={narrow.height} />}
+  <source type="image/avif" srcset={wide.avif} sizes={sizes} />
+  <img src={wide.webp} width={wide.width} height={wide.height} alt={alt} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" class:list={['block h-full w-full object-cover', cls]} style={`background:${paper};color:${ink}`} />
+</picture>

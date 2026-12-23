@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "essays": {
+    "how-an-akashic-essay-is-built": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "drawn-arc",
+        "motif": "compass",
+        "style": "archival-collage",
+        "layout": "torn",
+        "palette": "verdigris",
+        "paper": "polar",
+        "seed": 3636612610,
+        "mirror": true,
+        "reason": "one fixed point and one that travels (tag \"style guide\", tag \"template\", description, field \"science\")"
+      },
+      "from": {
+        "tags": [
+          "style guide",
+          "template"
+        ],
+        "basis": "tags",
+        "subject": "science",
+        "ideas": [
+          "drawn-arc",
+          "woven-thread"
+        ]
+      }
+    },
+    "placeholder-economics": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "temple-coin",
+        "motif": "bankCoin",
+        "style": "halftone",
+        "layout": "inversion",
+        "palette": "oxblood-vellum",
+        "paper": "ledger",
+        "seed": 602245516,
+        "mirror": false,
+        "reason": "an institution small enough to spend (title, description, field \"economics\")"
+      },
+      "from": {
+        "tags": [
+          "placeholder"
+        ],
+        "basis": "field",
+        "subject": "economics",
+        "ideas": [
+          "temple-coin",
+          "struck-harvest",
+          "tipping-market",
+          "stacked-cargo"
+        ]
+      }
+    },
+    "placeholder-mathematics": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "marked-bead",
+        "motif": "abacus",
+        "style": "engraving",
+        "layout": "crop",
+        "palette": "mustard-cyan",
+        "paper": "graph",
+        "seed": 3705061153,
+        "mirror": false,
+        "reason": "a great deal counted one bead at a time (title, description, field \"mathematics\")"
+      },
+      "from": {
+        "tags": [
+          "placeholder"
+        ],
+        "basis": "field",
+        "subject": "mathematics",
+        "ideas": [
+          "marked-bead",
+          "drawn-arc",
+          "hollow-solid",
+          "thrown-dice"
+        ]
+      }
+    },
+    "placeholder-philosophy": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "standing-columns",
+        "motif": "columns",
+        "style": "geometric",
+        "layout": "shift",
+        "palette": "lavender-stone",
+        "paper": "manuscript",
+        "seed": 799699925,
+        "mirror": false,
+        "reason": "old and still holding something up (title, description, field \"philosophy\")"
+      },
+      "from": {
+        "tags": [
+          "placeholder"
+        ],
+        "basis": "field",
+        "subject": "philosophy",
+        "ideas": [
+          "standing-columns",
+          "turning-page",
+          "last-columns",
+          "impossible-object"
+        ]
+      }
+    }
+  }
+}

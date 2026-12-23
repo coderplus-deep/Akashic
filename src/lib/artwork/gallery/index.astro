@@ -1,0 +1,161 @@
+---
+/**
+ * The private preview at /sage. The integration adds this page only under
+ * `npm run dev`, so it is never part of the public site.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { FORMATS } from '../composition.ts';
+import { IDEAS } from '../domains.ts';
+import { apply, describe, explain, read } from '../generator.ts';
+import { ENGINE, type Source } from '../images.ts';
+import { type Piece, MANIFEST_FILE, renew } from '../manifest.ts';
+import { PALETTES, PALETTE_IDS } from '../palettes.ts';
+import { pieces, sourceOf } from '../site.ts';
+import { type EssayInput, type FormatId, type Recipe, STYLE_IDS } from '../types.ts';
+
+const all = [...(await pieces()).values()], ask = Astro.url.searchParams, chosen = all.find((p) => p.essay.id === ask.get('essay'));
+
+const src = (source: Source, format: FormatId, width: number, quick = false) => `/sage/print?${new URLSearchParams({ of: JSON.stringify(source), format, width: String(width), engine: ENGINE, ...(quick ? { quick: '1' } : {}) })}`;
+const say = (r: Recipe) => `${r.style}, ${r.layout}, ${r.palette}`;
+const state = (p: Piece) => [p.essay.draft && 'draft', p.essay.cover ? 'your own image' : p.recorded ? 'saved' : 'not saved yet', p.recipe !== p.saved.recipe && [p.essay.artSeed !== undefined && `artSeed ${p.essay.artSeed}`, p.essay.artStyle && 'artStyle', p.essay.artPalette && 'artPalette'].filter(Boolean).join(' and '), p.drifted && 'tags have changed'].filter(Boolean).join(' · ');
+const unknown = [...new Set(all.flatMap((p) => read(p.essay).unknown))].sort();
+
+// One essay, with any settings being tried out.
+const seed = ask.get('artSeed'), style = STYLE_IDS.find((s) => s === ask.get('artStyle')), palette = PALETTE_IDS.find((s) => s === ask.get('artPalette'));
+const trying = Boolean(chosen && ((seed !== null && /^\d+$/.test(seed)) || style || palette));
+const wanted = (more: Partial<EssayInput>): EssayInput => ({ ...chosen!.essay, artSeed: undefined, artStyle: undefined, artPalette: undefined, ...more });
+const tried: Partial<EssayInput> = { ...(seed !== null && /^\d+$/.test(seed) ? { artSeed: Number(seed) } : {}), ...(style ? { artStyle: style } : {}), ...(palette ? { artPalette: palette } : {}) };
+const look = (more: Partial<EssayInput>) => apply(wanted(more), chosen!.saved.recipe, chosen!.saved.from);
+const link = (more: Partial<EssayInput>) => `/sage?${new URLSearchParams({ essay: chosen!.essay.id, ...Object.fromEntries(Object.entries({ ...tried, ...more }).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])) })}`;
+const shown = chosen && (trying ? look(tried) : chosen.recipe), source: Source | undefined = chosen && (trying ? { recipe: shown! } : sourceOf(chosen));
+const reading = chosen && read({ ...chosen.essay, tags: chosen.saved.from.tags }), today = chosen && read(chosen.essay);
+const next = chosen && !trying && !chosen.essay.cover ? { reroll: renew('reroll', chosen, all), reselect: chosen.drifted ? renew('reselect', chosen, all) : undefined } : undefined;
+const BASIS = { tags: 'its tags', field: 'its field, because no tag was recognised', words: 'its title and description, because no tag was recognised', nothing: 'nothing it recognised, so it took the neutral picture' };
+const PLACES: [FormatId, string][] = [['header', 'Above the first paragraph'], ['featured', 'Featured slot, and the header on phones'], ['square', 'Essay lists'], ['social', 'Link preview']];
+---
+<BaseLayout title="Akashic SAGE" noindex>
+  <div class="shell sage">
+    {!chosen ? (
+      <Fragment>
+        <header>
+          <p class="meta">Akashic SAGE · only on your computer</p>
+          <h1>Every essay and its artwork</h1>
+          <p class="lede">Choose one to see it in each place, read why it looks the way it does, and try other versions. This page is not part of the published site.</p>
+          {unknown.length > 0 && <p class="note">Tags with no drawing of their own yet: <b>{unknown.join(', ')}</b>. Add a word to an entry of <code>CONCEPTS</code> in <code>src/lib/artwork/domains.ts</code> to teach it.</p>}
+        </header>
+        <ul class="wall">
+          {all.map((p) => (
+            <li><a href={`/sage?essay=${encodeURIComponent(p.essay.id)}`}>
+              <img src={src(sourceOf(p), 'square', 480)} width="480" height="480" alt="" loading="lazy" />
+              <strong>{p.essay.title}</strong>
+              <span>{p.essay.tags?.join(', ') || 'no tags'}</span>
+              <span class="meta">{state(p)}</span>
+            </a></li>
+          ))}
+        </ul>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <header>
+          <p class="meta"><a href="/sage">Akashic SAGE</a> · {trying ? 'trying a version' : state(chosen)}</p>
+          <h1>{chosen.essay.title}</h1>
+          <p class="lede">{chosen.essay.cover && !trying ? 'This essay uses your own image.' : IDEAS[shown!.idea]!.phrase}</p>
+        </header>
+
+        {trying && (
+          <div class="note">
+            <p>To use this version, put these lines in the essay's frontmatter. Remove them and the saved artwork is back.</p>
+            <pre>{Object.entries(tried).map(([k, v]) => `${k}: ${v}`).join('\n')}</pre>
+            <p><a href={`/sage?essay=${encodeURIComponent(chosen.essay.id)}`}>Back to the current artwork</a></p>
+          </div>
+        )}
+
+        <div class="places">
+          {PLACES.map(([format, name]) => (
+            <figure class={`place place--${format}`}><img src={src(source!, format, FORMATS[format].w)} width={FORMATS[format].w} height={FORMATS[format].h} alt={source!.recipe ? describe(source!.recipe) : ''} loading={format === 'header' ? 'eager' : 'lazy'} /><figcaption class="meta">{name} · {FORMATS[format].w} × {FORMATS[format].h}</figcaption></figure>
+          ))}
+        </div>
+
+        <section>
+          <h2>Why it looks like this</h2>
+          <dl>
+            <div><dt>Chosen from</dt><dd>{BASIS[chosen.saved.from.basis]}{chosen.saved.from.tags.length ? ` (${chosen.saved.from.tags.join(', ')})` : ''}</dd></div>
+            <div><dt>Idea</dt><dd>{explain(shown!.idea, reading!)}</dd></div>
+            <div><dt>Subject</dt><dd>{chosen.saved.from.subject}{chosen.saved.from.second ? `, with a second subject from "${IDEAS[chosen.saved.from.second]!.phrase}"` : ''}</dd></div>
+            <div><dt>Style</dt><dd>{shown!.style}, arranged as “{shown!.layout}”</dd></div>
+            <div><dt>Palette</dt><dd>{shown!.palette} {Object.values(PALETTES[shown!.palette as 'sage-parchment']).map((c) => <i style={`background:${c}`} title={c} />)}</dd></div>
+            <div><dt>Seed</dt><dd>{shown!.seed}</dd></div>
+            <div><dt>Runners-up</dt><dd>{reading!.candidates.filter((c) => c.idea !== shown!.idea).slice(0, 4).map((c) => `${IDEAS[c.idea]!.phrase} (${c.score})`).join('; ') || 'none'}</dd></div>
+            <div><dt>Not recognised</dt><dd>{today!.unknown.join(', ') || 'every tag was recognised'}</dd></div>
+          </dl>
+        </section>
+
+        {next && (
+          <section>
+            <h2>Change the saved artwork</h2>
+            <p class="lede">A command shows you the change and asks before it saves anything in <code>{MANIFEST_FILE}</code>.</p>
+            <ul class="wall wall--two">
+              {next.reselect && <li><img src={src({ recipe: next.reselect.recipe }, 'square', 480, true)} width="480" height="480" alt="" loading="lazy" /><strong>From today's tags</strong><span>{next.reselect.recipe.reason}</span><code>npm run artwork -- reselect {chosen.key}</code></li>}
+              <li><img src={src({ recipe: next.reroll.recipe }, 'square', 480, true)} width="480" height="480" alt="" loading="lazy" /><strong>Another roll of the same ideas</strong><span>{say(next.reroll.recipe)}</span><code>npm run artwork -- reroll {chosen.key}</code></li>
+            </ul>
+          </section>
+        )}
+
+        <section>
+          <h2>Other seeds</h2>
+          <ul class="wall wall--small">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => { const r = look({ ...tried, artSeed: n }); return <li><a href={link({ artSeed: n })}><img src={src({ recipe: r }, 'square', 320, true)} width="320" height="320" alt="" loading="lazy" /><strong>artSeed: {n}</strong><span>{say(r)}</span></a></li>; })}
+          </ul>
+        </section>
+        <section>
+          <h2>Other styles</h2>
+          <ul class="wall wall--small">
+            {STYLE_IDS.map((s) => { const r = look({ ...tried, artStyle: s }); return <li><a href={link({ artStyle: s })}><img src={src({ recipe: r }, 'square', 320, true)} width="320" height="320" alt="" loading="lazy" /><strong>artStyle: {s}</strong><span>{say(r)}</span></a></li>; })}
+          </ul>
+        </section>
+        <section>
+          <h2>Other palettes</h2>
+          <ul class="wall wall--small">
+            {PALETTE_IDS.map((s) => <li><a href={link({ artPalette: s })}><img src={src({ recipe: look({ ...tried, artPalette: s }) }, 'square', 320, true)} width="320" height="320" alt="" loading="lazy" /><strong>artPalette: {s}</strong></a></li>)}
+          </ul>
+        </section>
+      </Fragment>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .sage { padding-block: 3.5rem 5rem; }
+  header { max-width: 46rem; }
+  h1 { margin-top: 0.8rem; font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.05; }
+  h2 { font-size: 1.7rem; }
+  a { color: inherit; }
+  .lede { margin-top: 0.9rem; max-width: 60ch; font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.55; color: var(--muted); }
+  .note { margin-top: 1.5rem; max-width: 60ch; border-left: 2px solid var(--accent); padding-left: 1rem; line-height: 1.6; }
+  pre, code { font-family: var(--font-mono); font-size: 0.82rem; }
+  pre { margin-block: 0.7rem; padding: 0.8rem 1rem; background: var(--surface); }
+  li code { display: inline-block; margin-top: 0.4rem; padding: 0.25rem 0.5rem; background: var(--surface); overflow-wrap: anywhere; }
+  section { margin-top: 3.5rem; border-top: 1px solid var(--rule); padding-top: 1.6rem; }
+  img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--surface); }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 2rem 1.5rem; margin-top: 1.8rem; }
+  .wall--small { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.4rem 1rem; }
+  .wall--two { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 22rem)); }
+  .wall strong { display: block; margin-top: 0.7rem; font-weight: 500; line-height: 1.3; }
+  .wall--small strong { font-size: 0.85rem; }
+  .wall span { display: block; margin-top: 0.2rem; font-size: 0.82rem; color: var(--muted); }
+  .wall a { display: block; text-decoration: none; }
+  .wall a:hover strong { color: var(--accent); }
+  .places { display: grid; gap: 1.6rem; grid-template-columns: repeat(12, 1fr); margin-top: 2rem; }
+  .place { grid-column: span 12; }
+  @media (min-width: 48rem) {
+    .place--featured { grid-column: span 5; }
+    .place--square { grid-column: span 3; }
+    .place--social { grid-column: span 4; }
+  }
+  figcaption { margin-top: 0.5rem; }
+  dl { margin-top: 1.2rem; max-width: 52rem; }
+  dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: 0.55rem; border-bottom: 1px solid var(--rule); }
+  dt { color: var(--muted); }
+  i { display: inline-block; width: 1.1rem; height: 1.1rem; margin-left: 0.25rem; border: 1px solid var(--rule); vertical-align: -0.2rem; }
+  @media (max-width: 40rem) { dl div { grid-template-columns: 1fr; gap: 0.1rem; } }
+</style>

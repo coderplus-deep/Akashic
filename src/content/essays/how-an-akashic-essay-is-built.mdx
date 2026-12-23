@@ -4,7 +4,6 @@ description: A working specimen of the article template — typography, equation
 pubDate: 2026-12-20
 field: science
 tags: [style guide, template]
-artwork: orbit
 featured: true
 placeholder: true
 ---
@@ -14,7 +13,7 @@ import OrbitExplainer from '../../components/islands/OrbitExplainer.tsx';
 This page is a specimen, not an essay. It exists so the article template can be seen with every kind of content it supports, and so there is something to copy when the first real essay is written. Delete it, or set `draft: true`, before launch.<Sidenote>Sidenotes like this one sit in the margin on wide screens. On a phone, tap the small number to open them in place.</Sidenote>
 
 <Callout label="Before you publish">
-Every essay lives in `src/content/essays/` as an `.mdx` file. The block at the top, called frontmatter, sets the title, description, date, field and artwork. The components on this page need no imports; the README lists them all.
+Every essay lives in `src/content/essays/` as an `.mdx` file. The block at the top, called frontmatter, sets the title, description, date, field and tags. The tags choose the artwork at the top of the page. The components on this page need no imports; the README lists them all.
 </Callout>
 
 ## Headings build the contents
@@ -59,7 +58,7 @@ Interactive pieces are React components that load only when they scroll into vie
 
 ## Figures and tables
 
-<Figure number={1} size="wide" caption="Generated artwork. Each essay chooses a motif in its frontmatter; the drawing is generated at build time, so no image files are needed. A wide figure extends into the margin on large screens." credit="Illustration: Akashic">
+<Figure number={1} size="wide" caption="A generated illustration. The drawing is made at build time, so no image files are needed. A wide figure extends into the margin on large screens." credit="Illustration: Akashic">
   <Artwork motif="spiral" seed="specimen-figure" class="aspect-[16/9]" />
 </Figure>
 

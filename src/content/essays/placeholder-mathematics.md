@@ -4,7 +4,6 @@ description: A stand-in entry that shows how a mathematics essay sits in lists a
 pubDate: 2026-12-18
 field: mathematics
 tags: [placeholder]
-artwork: lattice
 placeholder: true
 ---
 
