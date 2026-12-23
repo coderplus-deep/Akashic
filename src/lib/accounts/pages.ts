@@ -3,6 +3,7 @@ import { companion } from './companion';
 import { accountsConfigured } from './config';
 import { messageFor } from './errors';
 import { readNote, safeNext } from './reader';
+import { readSaved } from './saved';
 import type { NeedsPassword, User } from './service';
 import { STRENGTH, strength } from './strength';
 
@@ -229,13 +230,55 @@ function start() {
     nameInput.value = user.displayName ?? '';
     if (new URLSearchParams(location.search).get('email') === 'failed') setText('[data-confirm-text]', 'Your account is ready, but we could not send the confirmation email. Please send it again.');
     render();
+    const shelf = $('[data-saved-section]')!;
+    let shown = '';
+    const showSaved = async (ids: string[]) => {
+      if (shown === ids.join() && !shelf.hidden) return;
+      const essays: Array<{ url: string; title: string; field: string }> = ids.length ? await (await fetch('/search.json')).json() : [];
+      const status = $('[data-saved-status]')!;
+      // An essay that has since been taken down is left out.
+      const rows = ids.flatMap((id) => {
+        const essay = essays.find((e) => e.url === `/essays/${id}`);
+        if (!essay) return [];
+        const row = ($<HTMLTemplateElement>('[data-saved-row]')!.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+        const btn = $<HTMLButtonElement>('button', row)!;
+        $<HTMLAnchorElement>('a', row)!.href = essay.url;
+        $('.meta', row)!.textContent = essay.field;
+        $('.saved__title', row)!.textContent = essay.title;
+        // A removed essay keeps its place until the next visit, so a slip is easy to undo.
+        const mark = (saved: boolean) => {
+          row.toggleAttribute('data-removed', !saved);
+          btn.setAttribute('aria-label', `${saved ? 'Remove' : 'Save'} ${essay.title}`);
+        };
+        mark(true);
+        btn.addEventListener('click', async () => {
+          if (btn.getAttribute('aria-disabled') === 'true') return;
+          const saved = row.hasAttribute('data-removed');
+          btn.setAttribute('aria-disabled', 'true');
+          status.textContent = '';
+          mark(saved);
+          try {
+            if (await service.setSaved(id, saved) !== 'ok') mark(!saved);
+          } catch (err) { mark(!saved); status.textContent = messageFor(err) ?? ''; }
+          btn.removeAttribute('aria-disabled');
+        });
+        return [row];
+      });
+      shown = ids.join();
+      $('[data-saved-list]')!.replaceChildren(...rows);
+      $('[data-saved-empty]')!.hidden = rows.length > 0;
+      shelf.hidden = false;
+    };
+    if (user.emailVerified) await showSaved(readSaved()).catch(() => { /* the fresh list follows */ });
     show('account', false);
+    if (location.hash === '#saved') shelf.scrollIntoView();
 
     // The email may have been confirmed since this session began, on this device or another.
     const check = async () => {
       const before = user.emailVerified;
       await service.refresh(user);
       render();
+      if (user.emailVerified) await showSaved(readSaved());
       if (!before && user.emailVerified) void fox.rejoice();
     };
     check().catch(() => { /* offline: show what this device already knows */ });

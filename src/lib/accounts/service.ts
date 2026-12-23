@@ -1,10 +1,10 @@
 /**
- * Everything that talks to Firebase. Loaded only by the account pages, and by
- * the header at the moment a reader signs out. Never import it statically from
+ * Everything that talks to Firebase. Loaded only by the account pages, and
+ * elsewhere at the moment a reader signs out or presses Save. Never import it statically from
  * a reading page.
  */
 import { initializeApp } from 'firebase/app';
-import { ReCaptchaEnterpriseProvider, getToken, initializeAppCheck } from 'firebase/app-check';
+import { ReCaptchaEnterpriseProvider, getToken, initializeAppCheck, type AppCheck } from 'firebase/app-check';
 import {
   EmailAuthProvider, GoogleAuthProvider, applyActionCode, browserLocalPersistence, browserPopupRedirectResolver, checkActionCode,
   confirmPasswordReset, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, indexedDBLocalPersistence,
@@ -12,10 +12,14 @@ import {
   sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut as fbSignOut,
   updateProfile, verifyPasswordResetCode, type AuthCredential, type User,
 } from 'firebase/auth';
-import { connectFirestoreEmulator, deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore/lite';
+import {
+  collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, query, serverTimestamp, setDoc, updateDoc,
+  writeBatch,
+} from 'firebase/firestore/lite';
 import { firebaseConfig, recaptchaKey, useEmulators } from './config';
 import { errorCode } from './errors';
 import { writeNote } from './reader';
+import { askToSave, askedToSave, readSaved, writeSaved } from './saved';
 
 export type { User };
 
@@ -25,14 +29,20 @@ const app = initializeApp(firebaseConfig);
  * The bot check. reCAPTCHA scores the visit out of sight, App Check turns a
  * passing score into a short-lived token, and Firebase itself refuses requests
  * that come without one once enforcement is on. A script that skips this page
- * therefore gets nowhere. Never started on reading pages or at log out.
+ * therefore gets nowhere. Started on the account pages, and when a logged-in
+ * reader presses Save. Never by reading, and never at log out.
  */
-if (recaptchaKey && !useEmulators && /^\/(sign-in|register|reset-password|account|auth)(\/|$)/.test(location.pathname)) {
+let appCheck: AppCheck | undefined;
+async function passBotCheck() {
+  if (!recaptchaKey || useEmulators) return;
   // `npm run dev` prints a debug token to allow in the Firebase Console, because localhost cannot pass reCAPTCHA.
   if (import.meta.env.DEV) window.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-  const appCheck = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(recaptchaKey), isTokenAutoRefreshEnabled: true });
+  appCheck ??= initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(recaptchaKey), isTokenAutoRefreshEnabled: true });
+  await getToken(appCheck);
+}
+if (/^\/(sign-in|register|reset-password|account|auth)(\/|$)/.test(location.pathname)) {
   // Ask at once. If the first token were fetched after a press, Google's window would open too late and be blocked.
-  getToken(appCheck).catch(() => { /* asked again when a form is sent */ });
+  passBotCheck().catch(() => { /* asked again when a form is sent */ });
 }
 
 export const auth = initializeAuth(app, {
@@ -96,6 +106,7 @@ async function ensureProfile(user: User) {
 async function welcome(user: User) {
   noteFor(user);
   await ensureProfile(user);
+  await catchUp(user);
   return user;
 }
 
@@ -108,6 +119,46 @@ export async function rename(name: string) {
   }
   await updateProfile(user, { displayName });
   noteFor(user);
+}
+
+// ── Saved essays ─────────────────────────────────────────────────────────
+
+const savedRef = (uid: string, essayId: string) => doc(db, 'users', uid, 'bookmarks', essayId);
+
+/** Saving twice is fine: the first date is kept. */
+async function keep(uid: string, essayId: string) {
+  const ref = savedRef(uid, essayId);
+  if (!(await getDoc(ref)).exists()) await setDoc(ref, { createdAt: serverTimestamp() });
+}
+
+/** Refreshes this device's copy of the reader's saved essays, newest first. */
+async function fetchSaved(uid: string) {
+  const found = await getDocs(query(collection(db, 'users', uid, 'bookmarks'), orderBy('createdAt', 'desc')));
+  writeSaved(found.docs.map((d) => d.id));
+}
+
+/** After logging in: save the essay they asked for on the way, then fetch the list. Never blocks logging in. */
+async function catchUp(user: User) {
+  if (!user.emailVerified) return;
+  try {
+    const asked = askedToSave();
+    if (asked) { await keep(user.uid, asked); askToSave(null); }
+    await fetchSaved(user.uid);
+  } catch (e) {
+    console.warn('Akashic: saved essays could not be fetched.', errorCode(e));
+  }
+}
+
+/** Saves or removes one essay, or says why this reader cannot yet. */
+export async function setSaved(essayId: string, saved: boolean): Promise<'ok' | 'signed-out' | 'unconfirmed'> {
+  const user = await currentUser();
+  if (!user) return 'signed-out';
+  if (!user.emailVerified) return 'unconfirmed';
+  await passBotCheck();
+  if (saved) await keep(user.uid, essayId); else await deleteDoc(savedRef(user.uid, essayId));
+  const others = readSaved().filter((id) => id !== essayId);
+  writeSaved(saved ? [essayId, ...others] : others);
+  return 'ok';
 }
 
 // ── Email and password ───────────────────────────────────────────────────
@@ -151,8 +202,11 @@ export async function requestPasswordReset(email: string) {
 /** Asks Firebase whether the email has been confirmed since the page loaded. */
 export async function refresh(user: User) {
   await reload(user);
-  if (user.emailVerified) await ensureProfile(user);
   noteFor(user);
+  if (user.emailVerified) {
+    await ensureProfile(user);
+    await catchUp(user);
+  }
   return user;
 }
 
@@ -199,11 +253,11 @@ export const methods = (user: User) => ({
 });
 
 /**
- * Deletes the Firestore record first, while the reader is still allowed to,
- * then the sign-in account. If the first step fails, nothing else happens.
+ * Deletes the Firestore records first, while the reader is still allowed to,
+ * then the sign-in account. If an earlier step fails, the later ones wait.
  *
- * Next phase: delete users/{uid}/bookmarks and users/{uid}/reactions (lowering
- * the totals) here before opening those switches in firebase/firestore.rules.
+ * Next phase: delete users/{uid}/reactions (lowering the totals) here before
+ * opening that switch in firebase/firestore.rules.
  */
 export async function deleteAccount(password?: string) {
   const user = auth.currentUser!;
@@ -211,6 +265,12 @@ export async function deleteAccount(password?: string) {
     await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email!, password ?? ''));
   } else {
     await reauthenticateWithPopup(user, google(), browserPopupRedirectResolver);
+  }
+  const saved = (await getDocs(collection(db, 'users', user.uid, 'bookmarks'))).docs;
+  for (let i = 0; i < saved.length; i += 400) { // a batch holds 500 at most
+    const batch = writeBatch(db);
+    saved.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
   }
   await deleteDoc(profileRef(user.uid));
   await deleteUser(user);

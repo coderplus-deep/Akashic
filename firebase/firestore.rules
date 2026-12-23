@@ -3,7 +3,7 @@ rules_version = '2';
 // Akashic: who may read and write what.
 //
 //   users/{uid}                       a reader's private profile
-//   users/{uid}/bookmarks/{essayId}   essays they saved          (next phase)
+//   users/{uid}/bookmarks/{essayId}   essays they saved
 //   users/{uid}/reactions/{essayId}   their reaction to an essay (next phase)
 //   essayStats/{essayId}              public reaction totals     (next phase)
 //
@@ -14,11 +14,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Switches for the next phase ──────────────────────────────────────
-    // Closed until the features exist, so nobody can fill the free quota.
-    // Before opening them, read "Opening bookmarks and reactions" in
+    // ── Switch for the next phase ────────────────────────────────────────
+    // Closed until the feature exists, so nobody can fill the free quota.
+    // Before opening it, read "Opening shared reactions" in
     // docs/accounts.md: account deletion must cover the new records first.
-    function bookmarksOpen() { return false; }
     function reactionsOpen() { return false; }
 
     // ── Helpers ──────────────────────────────────────────────────────────
@@ -28,11 +27,6 @@ service cloud.firestore {
     // Owner with a confirmed email address. Google accounts arrive confirmed.
     function isVerifiedOwner(uid) {
       return isOwner(uid) && request.auth.token.email_verified == true;
-    }
-    // Deep creates one essayStats document per essay from the console or a
-    // trusted script. Readers cannot, so they cannot invent essay IDs.
-    function isEssay(essayId) {
-      return exists(/databases/$(database)/documents/essayStats/$(essayId));
     }
 
     // ── Profiles ─────────────────────────────────────────────────────────
@@ -55,9 +49,12 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
 
       // ── Bookmarks ──────────────────────────────────────────────────────
+      // The ID only has to look like an essay's file name, so new essays need
+      // no set-up here. A made-up one shows up nowhere but its owner's list.
       match /bookmarks/{essayId} {
         allow read, delete: if isOwner(uid);
-        allow create: if bookmarksOpen() && isVerifiedOwner(uid) && isEssay(essayId)
+        allow create: if isVerifiedOwner(uid)
+          && essayId.matches('[a-z0-9][a-z0-9-]{0,149}')
           && request.resource.data.keys().hasOnly(['createdAt'])
           && request.resource.data.createdAt == request.time;
       }
@@ -99,6 +96,8 @@ service cloud.firestore {
       return /databases/$(database)/documents/users/$(request.auth.uid)/reactions/$(essayId);
     }
 
+    // Deep creates one document per essay from the console or a trusted script.
+    // Readers cannot, so they cannot invent essays here.
     match /essayStats/{essayId} {
       allow get: if reactionsOpen();
       allow update: if reactionsOpen() && request.auth != null

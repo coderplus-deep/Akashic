@@ -23,7 +23,9 @@ The site saves a few small items in your browser so that it works the way you le
 | A heart colour, picked at random the first time you open an essay | So your heart reaction keeps the same colour | Until you clear it |
 | Your reaction to an essay, if you leave one | To show you your own choice when you return | Until you remove the reaction or clear it |
 | If you sign in: the name on your account, and whether your email is confirmed | To show your menu at the top of each page | Until you sign out |
-| If you use an account page: a short-lived pass from our bot check, and a small item that Google reCAPTCHA saves for itself | To show that requests come from this site and a real visitor | The pass stops working soon after you leave. Both stay until you clear them |
+| If you sign in: the list of essays you have saved | To show which essays you have saved | Until you sign out |
+| If you press Save before signing in: the essay you chose | To save it once you have signed in | Until it is saved or you close the tab. We ignore it after an hour |
+| If you use an account page or save an essay: a short-lived pass from our bot check, and a small item that Google reCAPTCHA saves for itself | To show that requests come from this site and a real visitor | The pass stops working soon after you leave. Both stay until you clear them |
 | If you sign in: your Google Firebase session, which includes your name, email address and sign-in tokens | To keep you signed in. This is sent to Google when you use your account | Until you sign out or the session is ended |
 | Your scroll position on pages you have visited | To return you to the right place when you go back or reload | Until you close the tab |
 
@@ -59,18 +61,19 @@ An account is optional. You need to be 18 or older to create one.
 | Your password, in scrambled (hashed) form. We cannot read it | Firebase Authentication | To check that it is you |
 | Your IP address and browser details when you use your account | Firebase Authentication | Google uses these to protect accounts and prevent abuse |
 | Your name, and the dates your profile was created and last changed | Cloud Firestore, a Google database. We chose its Mumbai, India location | To hold your private profile |
+| The essays you save, and when you saved each one | Cloud Firestore, in the same location | To keep your list of saved essays |
 
 Google says that Firebase Authentication runs only from data centres in the United States, so the information in the first three rows is processed there. It says it keeps logged IP addresses for a few weeks. You can read more in [Google's Firebase privacy information](https://firebase.google.com/support/privacy) and [Google's Privacy Policy](https://policies.google.com/privacy).
 
-**What we use it for.** Only to run your account: signing you in, confirming your email address, helping you recover your password and keeping accounts secure. The only emails we send because of your account are about the account itself. We do not send newsletters or use your details for advertising.
+**What we use it for.** Only to run your account: signing you in, confirming your email address, helping you recover your password and keeping accounts secure and keeping your list of saved essays. We do not use that list to profile you or to choose what you see. The only emails we send because of your account are about the account itself. We do not send newsletters or use your details for advertising.
 
-**Who can see it.** Other readers cannot see your profile or email address. We can see them in our Firebase project, and we look only when we need to help you, fix a problem or protect the site.
+**Who can see it.** Other readers cannot see your profile, email address or saved essays. We can see them in our Firebase project, and we look only when we need to help you, fix a problem or protect the site.
 
-**Keeping bots out.** The account pages use reCAPTCHA, a Google Cloud service, through Firebase App Check. When you use one of these pages, reCAPTCHA looks at details of your browser and device and at how the page is being used, and judges whether the visit comes from a person or a program. Firebase then accepts or refuses the request. We do not receive those details. Google says reCAPTCHA sets one necessary cookie for this, named _GRECAPTCHA, and that it handles this information on behalf of the sites that use the service, not for purposes of its own. You can read more in [Google's reCAPTCHA questions and answers](https://docs.cloud.google.com/recaptcha/docs/faq). Reading pages never load reCAPTCHA.
+**Keeping bots out.** The account pages use reCAPTCHA, a Google Cloud service, through Firebase App Check. When you use one of these pages, or save an essay, reCAPTCHA looks at details of your browser and device and at how the page is being used, and judges whether the visit comes from a person or a program. Firebase then accepts or refuses the request. We do not receive those details. Google says reCAPTCHA sets one necessary cookie for this, named _GRECAPTCHA, and that it handles this information on behalf of the sites that use the service, not for purposes of its own. You can read more in [Google's reCAPTCHA questions and answers](https://docs.cloud.google.com/recaptcha/docs/faq). Reading an essay never loads reCAPTCHA. Pressing Save while signed in does.
 
-**When Google is contacted.** Reading pages do not contact Firebase. Your browser contacts Google when you open the sign-in, registration, password reset or account pages, use a link in one of our account emails, or sign out. Google may use cookies or similar storage on its own web addresses when you sign in with it.
+**When Google is contacted.** Reading does not contact Firebase. Your browser contacts Google when you save an essay or remove a saved one while signed in, open the sign-in, registration, password reset or account pages, use a link in one of our account emails or sign out. Google may use cookies or similar storage on its own web addresses when you sign in with it.
 
-**How long we keep it.** Until you delete your account. You can do that yourself at any time from your account page. Your profile and sign-in are then removed straight away from the systems we control. Google says that Firebase Authentication data is removed from its live and backup systems within 180 days. If you cannot sign in, write to us and we will delete it for you.
+**How long we keep it.** Until you delete your account. You can do that yourself at any time from your account page. Your profile, saved essays and sign-in are then removed straight away from the systems we control. Google says that Firebase Authentication data is removed from its live and backup systems within 180 days. If you cannot sign in, write to us and we will delete it for you.
 
 You agree to this use when you create an account. You can withdraw that consent at any time by deleting it.
 
@@ -101,7 +104,7 @@ We do not show a cookie banner because the site does not set cookies itself or u
 
 ## 9. Security
 
-The site itself is a set of ready-made pages. Account details are held by Firebase, sent over encrypted connections, guarded against automated abuse, and protected by rules that let each reader open only their own profile. We never store your password in our database. We limit access to our Firebase project, mailbox and publishing accounts. No website or email service is perfectly secure, and we cannot promise that ours is.
+The site itself is a set of ready-made pages. Account details are held by Firebase, sent over encrypted connections, guarded against automated abuse, and protected by rules that let each reader open only their own profile and saved essays. We never store your password in our database. We limit access to our Firebase project, mailbox and publishing accounts. No website or email service is perfectly secure, and we cannot promise that ours is.
 
 If we learn of a breach involving personal information we hold, we will take steps to contain it and will notify the people affected and the authorities as the law requires.
 
@@ -111,7 +114,7 @@ There is no minimum age for reading Akashic. Accounts are only for people aged 1
 
 ## 11. Your choices and requests
 
-If you have an account, you can see your details, correct your name and delete the account yourself on your [account page](/account). You can also write to us to:
+If you have an account, you can see your details, correct your name, remove saved essays and delete the account yourself on your [account page](/account). You can also write to us to:
 
 - ask what personal information we hold about you and how we have used it
 - ask us to correct, complete or update it
@@ -133,7 +136,7 @@ India's Digital Personal Data Protection Act, 2023 also creates a Data Protectio
 
 ## 13. If this changes
 
-Akashic may grow. If we decide to introduce advertising, sponsorship, analytics, bookmarks, shared reactions, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
+Akashic may grow. If we decide to introduce advertising, sponsorship, analytics, shared reactions, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
 
 If Akashic becomes a company or changes hands, the personal information described here may pass to the new owner, for the same purposes. We will say so on this page.
 

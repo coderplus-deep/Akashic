@@ -1,0 +1,23 @@
+---
+/** Saves an essay to the reader's account. Shown only where accounts are switched on. */
+import { recaptchaKey, showAccounts } from '../../lib/accounts/config';
+interface Props { essayId: string; label?: string; class?: string }
+const { essayId, label = 'Save', class: cls } = Astro.props;
+---
+{showAccounts && (
+  <div class:list={['save', cls]} data-save-box>
+    <button type="button" class="share__toggle save__btn" data-save={essayId}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17L12 16.2 6.5 20.5z" /></svg>
+      <span class="save__label">
+        <span class="save__off">{label}{label === 'Save' && <span class="sr-only"> this essay</span>}</span>
+        <span class="save__on">Saved<span class="sr-only">, press to remove</span></span>
+      </span>
+    </button>
+    <p class="save__status" role="status" data-save-status></p>
+    {recaptchaKey && <p class="save__guard" data-save-guard hidden>This site is protected by reCAPTCHA.</p>}
+  </div>
+)}
+
+<script>
+  import '../../lib/accounts/save-button';
+</script>

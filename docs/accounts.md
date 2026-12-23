@@ -98,9 +98,10 @@ firebase/firestore.rules      who can read and write what
 tests/rules/                  tests for those rules
 ```
 
-- **Reading never depends on Firebase.** Essays and other public pages contain no Firebase code and make no request to it, even for signed-in readers.
+- **Reading never depends on Firebase.** Essays and other public pages contain no Firebase code and make no request to it, even for signed-in readers. The one exception is a press: Save and Log out load Firebase at that moment.
+- **Saving essays.** `src/components/article/Save.astro` is the button and `saved.ts` keeps a copy of the list on the reader's device, so an essay can show "Saved" without asking Firebase. The copy is refreshed at log in and on the account page, so an essay saved on a phone shows on a laptop after either. A visitor who presses Save is sent to log in, and the essay is saved once they have a confirmed account.
 - **Existing accounts.** A confirmed Google email that matches an existing account signs in to that account. If Firebase wants proof first, the reader enters their password once and Google is added to the same account. If someone registered an address but never confirmed it, and its real owner arrives with Google, Firebase drops the unconfirmed password, so the first person cannot keep a way in.
-- **Deleting an account** asks for the password or Google again, removes the Firestore profile, then the sign-in.
+- **Deleting an account** asks for the password or Google again, removes the saved essays and the Firestore profile, then the sign-in.
 
 ## Data model
 
@@ -109,7 +110,7 @@ tests/rules/                  tests for those rules
 | Document | Fields | Who can read | Status |
 | --- | --- | --- | --- |
 | `users/{uid}` | `displayName`, `createdAt`, `updatedAt` | that reader | live |
-| `users/{uid}/bookmarks/{essayId}` | `createdAt` | that reader | closed until the next phase |
+| `users/{uid}/bookmarks/{essayId}` | `createdAt` | that reader | live |
 | `users/{uid}/reactions/{essayId}` | `kind`, `updatedAt` | that reader | closed until the next phase |
 | `essayStats/{essayId}` | `reactions: { up, heart, down, laugh, brain }` | everyone, once open | closed until the next phase |
 
@@ -119,12 +120,12 @@ Email addresses and passwords are held by Firebase Authentication only, never in
 
 Server code would need the paid plan, so the rules do the checking. A reader's reaction and the new total must arrive together in one batch. The rules compare both documents before and after, and accept the change only if each total moved by exactly the step that reader's own reaction makes: one up for a new reaction, one down for a removed one, one of each for a change. Each reader has one reaction per essay because the document's name is the essay. Only you can create an `essayStats` document, so nobody can invent essays. This does not stop one person making several confirmed accounts.
 
-### Opening bookmarks and reactions (next phase)
+### Opening shared reactions (next phase)
 
-1. Make `deleteAccount` in `service.ts` remove the reader's bookmarks and reactions, lowering the totals.
+1. Make `deleteAccount` in `service.ts` remove the reader's reactions, lowering the totals.
 2. Create one `essayStats` document per essay, with all five numbers at 0.
-3. Build the features, and update the Privacy Policy.
-4. Change `bookmarksOpen()` and `reactionsOpen()` to `true` in the rules, run the tests and publish.
+3. Build the feature, and update the Privacy Policy.
+4. Change `reactionsOpen()` to `true` in the rules, run the tests and publish.
 
 ## Testing without a real project
 
