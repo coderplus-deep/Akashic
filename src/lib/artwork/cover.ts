@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import sharp from 'sharp';
 import { frame, per } from './composition.ts';
@@ -13,11 +13,27 @@ import type { FormatId } from './types.ts';
 
 /** An author's own image, fitted into every placement without stretching it or cutting its subject away. */
 
+/** A path the way it is spelled on disk, whatever its capitals. Undefined if there is no such file. */
+function spelling(folder: string, path: string): string | undefined {
+  const real: string[] = [], same = (name: string) => name.normalize('NFC'), alike = (name: string) => same(name).toLowerCase();
+  for (const part of path.split('/').filter(Boolean)) {
+    let names: string[];
+    try { names = readdirSync(join(folder, ...real)); } catch { return undefined; }
+    const found = names.find((name) => same(name) === same(part)) ?? names.find((name) => alike(name) === alike(part));
+    if (!found) return undefined;
+    real.push(found);
+  }
+  return same(`/${real.join('/')}`);
+}
+
 /** Finds the file behind `cover: /images/…`. Only files inside public/ are ever opened. */
 export function coverFile(cover: string): string {
   const folder = join(ROOT, 'public'), file = resolve(folder, `.${cover}`), inside = relative(folder, file);
   if (inside.startsWith('..') || inside.startsWith(sep) || !/\.(png|jpe?g|webp|avif)$/i.test(file)) throw new Error(`cover: "${cover}" must be a .png, .jpg, .webp or .avif file inside public/.`);
-  if (!existsSync(file)) throw new Error(`cover: there is no file at public${cover}. Add the image there, or remove the cover line to use the generated artwork.`);
+  const real = spelling(folder, cover);
+  if (!real) throw new Error(`cover: there is no file at public${cover}. Add the image there, or remove the cover line to use the generated artwork.`);
+  // A Mac opens a file whatever its capitals. A build server does not, so say it here first.
+  if (real !== cover.normalize('NFC')) throw new Error(`cover: the file is called "${real}". Write it exactly like that, because capitals count on the server.`);
   return file;
 }
 

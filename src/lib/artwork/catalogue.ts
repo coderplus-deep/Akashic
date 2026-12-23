@@ -1,7 +1,7 @@
 import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { z } from 'astro/zod';
 import { slug } from 'github-slugger';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { FIELD_KEYS } from '../../consts.ts';
 import { coverFile } from './cover.ts';
@@ -51,7 +51,8 @@ const isReady = (data: Record<string, unknown> | undefined) =>
 const settings = z.object(artworkFields);
 export function readEssays(folder = join(ROOT, ESSAYS)): Catalogue {
   const essays: EssayInput[] = [], files = new Map<string, string>(), problems: Catalogue['problems'] = [];
-  const found = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((f) => /\.mdx?$/.test(f) && !f.split(sep).some((part) => part.startsWith('.'))).sort();
+  // Git keeps no empty folders, so before the first essay there may be none.
+  const found = (existsSync(folder) ? readdirSync(folder, { recursive: true, encoding: 'utf8' }) : []).filter((f) => /\.mdx?$/.test(f) && !f.split(sep).some((part) => part.startsWith('.'))).sort();
   for (const name of found) {
     const file = join(folder, name), shown = relative(ROOT, file);
     let data: Record<string, unknown>;

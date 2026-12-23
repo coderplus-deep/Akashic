@@ -38,6 +38,15 @@ test('from a new essay to saved artwork, and changing it on purpose', (t) => {
   assert.notDeepEqual(saved(box).two!.recipe, first.two!.recipe);
 });
 
+test('"npm run new" gives a draft that is ready for its tags, even for the very first essay', (t) => {
+  const box = sandbox(t), name = 'src/content/essays/what-banks-sell.mdx';
+  rmSync(box.at('src/content'), { recursive: true });
+  assert.match(box.start('What Banks Sell').said, /Created src\/content\/essays\/what-banks-sell\.mdx/);
+  assert.match(box.run('inspect').said, /what-banks-sell {2}\[draft\]/);
+  box.write(name, box.read(name).replace('tags: []', 'tags: [banking]').replace('draft: true', 'draft: false'));
+  assert.match(box.run('sync').said, /Saved what-banks-sell: .+tag "banking"/);
+});
+
 test('reset takes out the art settings and nothing else', (t) => {
   const box = sandbox(t);
   box.write('public/images/mine.png', 'x');

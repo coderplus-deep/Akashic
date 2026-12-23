@@ -1,5 +1,6 @@
 // The whole site, built from a few essays of its own: what readers get, and what they must never get.
 import assert from 'node:assert/strict';
+import { existsSync, rmSync } from 'node:fs';
 import { test } from 'node:test';
 import sharp from 'sharp';
 import { page, website } from './helpers.ts';
@@ -92,4 +93,13 @@ test('a built site', async (t) => {
     assert.equal(site.read(MANIFEST), manifest);
     assert.ok(site.list('dist').some((f) => f.startsWith('artwork/late/header-')));
   });
+});
+
+test('a site with no essays and nothing saved yet still builds', (t) => {
+  const site = website(t, {});
+  rmSync(site.at(MANIFEST));
+  assert.ok(!existsSync(site.at('src/content/essays')));
+  const built = site.build('server');
+  assert.equal(built.code, 0, built.said);
+  assert.ok(site.list('dist').includes('index.html'));
 });

@@ -1,11 +1,10 @@
-import saved from '../../data/artwork-manifest.json';
 import { type Essay, getEssays } from '../essays';
 import { FORMATS } from './composition.ts';
 import { clashes, essayInput } from './catalogue.ts';
 import { coverFile } from './cover.ts';
 import { describe } from './generator.ts';
 import { type Slot, type Source, SITE_FORMATS, heightOf, pathOf, slotsOf } from './images.ts';
-import { type Manifest, type Piece, faults, settle } from './manifest.ts';
+import { type Manifest, type Piece, emptyManifest, faults, settle } from './manifest.ts';
 import { PALETTES, type PaletteId } from './palettes.ts';
 import { prepare } from './pool.ts';
 import type { FormatId } from './types.ts';
@@ -13,17 +12,19 @@ import type { FormatId } from './types.ts';
 /** What the pages use. Everything here runs while the site is being built, and none of it reaches a reader's browser. */
 
 export const inputOf = (essay: Essay) => essayInput(essay.id, essay.data);
+/** The saved choices. Looked up rather than imported, because before the first essay there is no such file. */
+const saved = Object.values(import.meta.glob<Manifest>('../../data/artwork-manifest.json', { eager: true, import: 'default' }))[0] ?? emptyManifest();
 
 let plan: { key: string; pieces: Map<string, Piece> } | undefined;
 /** The artwork of every essay on the site, by essay id. */
 export async function pieces(): Promise<Map<string, Piece>> {
-  const essays = (await getEssays()).map(inputOf), manifest = saved as unknown as Manifest;
+  const essays = (await getEssays()).map(inputOf);
   // The dev server asks again on every page. Work it out only when an essay or a saved choice has changed.
-  const key = JSON.stringify([essays, manifest]);
+  const key = JSON.stringify([essays, saved]);
   if (plan?.key === key) return plan.pieces;
-  const wrong = [...faults(manifest).map((f) => f.text), ...clashes(essays)];
+  const wrong = [...faults(saved).map((f) => f.text), ...clashes(essays)];
   if (wrong.length) throw new Error(`Akashic SAGE cannot choose artwork. ${wrong.join(' ')}`);
-  const made = new Map(settle(essays, manifest).map((p) => [p.essay.id, p]));
+  const made = new Map(settle(essays, saved).map((p) => [p.essay.id, p]));
   plan = { key, pieces: made };
   // While Astro writes the pages, the other processor cores can already be printing.
   if (import.meta.env.PROD) for (const p of made.values()) for (const f of SITE_FORMATS) prepare(sourceOf(p), f).catch(() => {});

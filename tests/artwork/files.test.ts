@@ -2,6 +2,7 @@
 import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { glob } from 'astro/loaders';
 import assert from 'node:assert/strict';
+import { readFileSync, rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
@@ -9,7 +10,7 @@ import type * as Catalogue from '../../src/lib/artwork/catalogue.ts';
 import { FORMATS } from '../../src/lib/artwork/composition.ts';
 import type * as Cover from '../../src/lib/artwork/cover.ts';
 import { SITE_FORMATS, heightOf, nameOf, pathOf, slotsOf } from '../../src/lib/artwork/images.ts';
-import { loadManifest } from '../../src/lib/artwork/manifest.ts';
+import type { Recipe } from '../../src/lib/artwork/types.ts';
 import { page, sandbox } from './helpers.ts';
 
 const FRONT = 'title: An essay\ndescription: About something.\npubDate: 2026-12-01\nfield: finance\ntags: [banking]';
@@ -34,6 +35,14 @@ test('an essay that is still being written is left alone', async (t) => {
   add('empty', ''); add('no-front-matter', 'Text.'); add('half-a-line', '---\ntitle: "An es'); add('no-date', page(FRONT.replace(/pubDate.*/, ''))); add('no-such-field', page(FRONT.replace('finance', 'gossip'))); add('no-title', page(FRONT.replace(/title.*/, ''))); add('ready', page(FRONT));
   const { readEssays } = await box.load<typeof Catalogue>('src/lib/artwork/catalogue.ts'), list = readEssays();
   assert.deepEqual([list.essays.map((e) => e.id), list.problems], [['ready'], []]);
+});
+
+test('an archive with nothing in it yet is not a mistake', async (t) => {
+  const box = sandbox(t);
+  // Git keeps no empty folders, so on a build server this one may be missing altogether.
+  rmSync(box.at('src/content'), { recursive: true });
+  const { readEssays } = await box.load<typeof Catalogue>('src/lib/artwork/catalogue.ts'), list = readEssays();
+  assert.deepEqual([list.essays, list.problems], [[], []]);
 });
 
 test('mistakes in the art settings name the file and what to write instead', async (t) => {
@@ -69,6 +78,10 @@ test('only images inside public/ can be opened, and a changed image gets a new a
   const box = sandbox(t), { coverFile, coverDigest } = await box.load<typeof Cover>('src/lib/artwork/cover.ts');
   box.write('secret.png', 'x'); box.write('public/notes.html', 'x'); box.write('public/a.png', 'one');
   for (const bad of ['/../secret.png', '/../../etc/passwd.png', '/notes.html', '/%2e%2e/secret.png']) assert.throws(() => coverFile(bad), /cover: /, bad);
+  // A Mac opens a file whatever its capitals. A build server does not.
+  box.write('public/Pictures/Me.png', 'x');
+  assert.throws(() => coverFile('/pictures/me.PNG'), /the file is called "\/Pictures\/Me\.png"/);
+  assert.ok(coverFile('/Pictures/Me.png'));
   const before = coverDigest('/a.png');
   box.write('public/a.png', 'two!');
   assert.notEqual(coverDigest('/a.png'), before);
@@ -77,7 +90,7 @@ test('only images inside public/ can be opened, and a changed image gets a new a
 /* ── Addresses ──────────────────────────────────────────────────────── */
 
 test('the address of a picture changes when the picture does, and only then', () => {
-  const { recipe } = Object.values(loadManifest().essays)[0]!, slot = slotsOf('square')[0]!, name = (more: object) => nameOf({ recipe: { ...recipe, ...more } }, slot);
+  const recipe = (Object.values(JSON.parse(readFileSync(new URL('version-1.json', import.meta.url), 'utf8'))) as Recipe[]).find((r) => !r.guest)!, slot = slotsOf('square')[0]!, name = (more: object) => nameOf({ recipe: { ...recipe, ...more } }, slot);
   assert.equal(name({}), name({ reason: 'worded differently' }));
   for (const more of [{ seed: 1 }, { palette: 'night-atlas' }, { mirror: !recipe.mirror }, { layout: 'x' }, { guest: 'key' }]) assert.notEqual(name({}), name(more), JSON.stringify(more));
   assert.match(pathOf('a-key', { recipe }, slot), /^a-key\/square-160\.[0-9a-f]{12}\.avif$/);

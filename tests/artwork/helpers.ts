@@ -24,18 +24,21 @@ const PROJECT = fileURLToPath(new URL('../../', import.meta.url));
 export function sandbox(t: TestContext) {
   const folder = mkdtempSync(join(tmpdir(), 'sage-')), at = (file: string) => join(folder, file);
   t.after(() => rmSync(folder, { recursive: true, force: true }));
-  for (const part of ['src/lib/artwork', 'src/consts.ts', 'scripts/artwork.ts', 'package.json']) cpSync(join(PROJECT, part), at(part), { recursive: true });
+  for (const part of ['src/lib/artwork', 'src/consts.ts', 'scripts/artwork.ts', 'scripts/new-essay.mjs', 'package.json']) cpSync(join(PROJECT, part), at(part), { recursive: true });
   for (const part of ['src/content/essays', 'public']) mkdirSync(at(part), { recursive: true });
   symlinkSync(join(PROJECT, 'node_modules'), at('node_modules'), 'junction');
+  const command = (script: string, words: string[]) => {
+    const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', at(script), ...words], { cwd: folder, encoding: 'utf8', input: '' });
+    return { said: r.stdout + r.stderr, code: r.status };
+  };
   return {
     at,
     read: (file: string) => readFileSync(at(file), 'utf8'),
     write(file: string, content: string | Uint8Array) { mkdirSync(dirname(at(file)), { recursive: true }); writeFileSync(at(file), content); },
     /** Runs `npm run artwork -- …` there. */
-    run(...words: string[]) {
-      const r = spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', at('scripts/artwork.ts'), ...words], { cwd: folder, encoding: 'utf8', input: '' });
-      return { said: r.stdout + r.stderr, code: r.status };
-    },
+    run: (...words: string[]) => command('scripts/artwork.ts', words),
+    /** Runs `npm run new -- "…"` there. */
+    start: (title: string) => command('scripts/new-essay.mjs', [title]),
     /** A module of the copy, which looks for files there and not here. */
     load: <T>(file: string) => import(pathToFileURL(at(file)).href) as Promise<T>,
   };
