@@ -1,5 +1,5 @@
 /** Draws the fox without a browser, so a page can arrive with it already there. */
-import { Fox, MOODS, type Mood } from './fox';
+import { Fox, MOODS, type Mood, type Part } from './fox';
 
 const text = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
@@ -23,12 +23,12 @@ class Node {
   toString(): string { return `<${this.tag}${[...this.attrs].map(([k, v]) => ` ${k}="${text(v)}"`).join('')}>${this.inside}</${this.tag}>`; }
 }
 
-/** The inside of the `<svg>` for one mood. With `bust`, only the head, neck and chest. */
-export function drawFox(mood: Mood, ids: string, bust = false) {
+/** The inside of the `<svg>` for one mood. `part` keeps only the bust or the head. */
+export function drawFox(mood: Mood, ids: string, part?: Part) {
   const svg = new Node('svg');
   const fox = new Fox(svg as unknown as Element, ids, (tag) => new Node(tag) as unknown as Element);
   Object.assign(fox.p, MOODS[mood]);
   fox.settle();
-  if (bust) fox.bust();
+  if (part) fox.only(part);
   return svg.inside;
 }

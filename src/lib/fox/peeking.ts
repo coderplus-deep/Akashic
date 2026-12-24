@@ -4,8 +4,6 @@
  * idle, because a tap leaves no time) and it only runs while the fox is out, so
  * pages stay still and light.
  */
-import type { Pose } from './fox';
-
 const BUTTONS = '.acct__btn';
 const bound = new WeakSet<Element>();
 
@@ -21,39 +19,9 @@ export function hide(svg: SVGSVGElement) {
 
   async function load() {
     loading = true;
-    const { Fox, MOODS, REST } = await import('./fox');
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const fox = new Fox(svg, 'fox-peek');
-    Object.assign(fox.p, MOODS.sneak);
-    fox.settle();
-    fox.bust();
-    const keys = Object.keys(REST) as (keyof Pose)[];
-    let frame = 0;
-    let last = 0;
-
-    const draw = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      const goal: Pose = { ...REST, ...(out ? MOODS.beam : MOODS.sneak) };
-      const k = 1 - Math.exp(-dt * 13);
-      let far = 0;
-      for (const key of keys) {
-        fox.p[key] += (goal[key] - fox.p[key]) * k;
-        far = Math.max(far, Math.abs(goal[key] - fox.p[key]));
-      }
-      fox.step(dt);
-      // Back behind the button and calm again: rest until next time.
-      frame = svg.isConnected && (out || far > 0.01) ? requestAnimationFrame(draw) : 0;
-    };
-    play = () => {
-      if (still.matches) {
-        Object.assign(fox.p, REST, out ? MOODS.beam : MOODS.sneak);
-        fox.settle();
-      } else if (!frame) {
-        last = performance.now();
-        frame = requestAnimationFrame(draw);
-      }
-    };
+    const { act } = await import('./act');
+    const show = act(svg, 'fox-peek', 'bust', 'sneak');
+    play = () => show(out ? 'beam' : 'sneak');
     play();
   }
 

@@ -130,6 +130,8 @@ Moods are `idle`, `name`, `email`, `password`, `reveal`, `error`, `loading` and 
 
 A small fox also hides behind the header's Log in and Sign up buttons (`src/components/fox/PeekingFox.astro`). It leans out and smiles when either button is hovered, focused or pressed, using the moods `sneak` and `beam`. Its drawing code loads only at that moment, or when the page is idle on touch screens.
 
+Once a reader logs in, that fox is gone and its head sits in the bottom corner of essays instead, as a reading companion (`src/components/fox/ReadingFox.astro`, moods `read` and `hush`). It keeps still until it is clicked, says "Quiet! I am reading with you..." for two seconds, and leaves when the essay ends.
+
 The garden is painted by code. Change it in `scripts/paint-garden/index.html`, then run `npm run paint`.
 
 ## Design notes

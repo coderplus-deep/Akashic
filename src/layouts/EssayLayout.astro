@@ -7,6 +7,7 @@ import EssayRow from '../components/EssayRow.astro';
 import Share from '../components/article/Share.astro';
 import Save from '../components/article/Save.astro';
 import Reactions from '../components/article/Reactions.astro';
+import ReadingFox from '../components/fox/ReadingFox.astro';
 import type { MarkdownHeading } from 'astro';
 import type { Essay } from '../lib/essays';
 import { formatDate, isoDate, readingTime } from '../lib/essays';
@@ -91,6 +92,7 @@ const jsonLd = {
       </div>
     </div>
   </article>
+  <ReadingFox />
 
   {related.length > 0 && (
     <section class="shell mt-20 mb-8" aria-labelledby="related-h">
