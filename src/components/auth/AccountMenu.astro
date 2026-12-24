@@ -4,11 +4,13 @@
  * `data-reader` on <html> (set before first paint, see BaseLayout) decides which
  * one shows. Firebase loads only if the reader chooses Log out.
  */
+import PeekingFox from '../fox/PeekingFox.astro';
 ---
 <div class="acct" data-acct>
   <div class="acct__visitor">
     <a href="/sign-in" class="acct__btn acct__signin" data-signin-link>Log in</a>
     <a href="/register" class="acct__btn acct__signup" data-signin-link>Sign up</a>
+    <PeekingFox />
   </div>
   <div class="acct__reader">
     <button type="button" class="acct__toggle" aria-expanded="false" aria-controls="acct-menu" data-acct-toggle>

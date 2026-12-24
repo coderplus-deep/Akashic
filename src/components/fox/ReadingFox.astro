@@ -1,0 +1,22 @@
+---
+/**
+ * The reading companion: the fox's head in the bottom corner of an essay,
+ * for readers who are logged in.
+ * Click it and it asks for quiet, for two seconds. See lib/fox/reading.ts.
+ */
+import '../../styles/fox.css';
+import { drawFox } from '../../lib/fox/still';
+---
+<div class="reading-fox" data-reading-fox>
+  <p class="reading-fox__says" role="status"></p>
+  <button type="button" aria-label="The fox reading with you">
+    <svg class="fox" viewBox="-46 -236 144 142" aria-hidden="true" set:html={drawFox('read', 'fox-read', 'head')} />
+  </button>
+</div>
+
+<script>
+  import { readAlong } from '../../lib/fox/reading';
+  const all = () => document.querySelectorAll<HTMLElement>('[data-reading-fox]').forEach(readAlong);
+  all();
+  document.addEventListener('astro:page-load', all);
+</script>
