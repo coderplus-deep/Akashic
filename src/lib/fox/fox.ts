@@ -565,5 +565,8 @@ export const MOODS = {
   // Reading along in the corner of an essay: eyes on the page, then up at whoever spoke.
   read: { yaw: -0.32, pitch: 0.1, roll: -4, lookX: -0.9, lookY: 0.5, earL: 0.3, earR: 0.2, smile: 0.6 },
   hush: { yaw: 0, pitch: -0.04, roll: 5, lookX: 0, lookY: -0.1, earL: 1.3, earR: 1.3, browL: 1.1, browR: 1.1, smile: 1, wink: 1 },
+  // Inside a "Meet RORY" link: waiting below its edge, then up and delighted.
+  meet: { yaw: 0, lookX: 0, earL: 0.3, earR: 0.3 },
+  cheer: { yaw: 0, happy: 1, mouth: 1, smile: 1.4, earL: 0.7, earR: 0.7, browL: 0.6, browR: 0.6 },
 } satisfies Record<string, Partial<Pose>>;
 export type Mood = keyof typeof MOODS;
