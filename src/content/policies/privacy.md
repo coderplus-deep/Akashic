@@ -19,7 +19,7 @@ The site saves a few small items in your browser so that it works the way you le
 
 | What is saved | Why | How long it lasts |
 |---|---|---|
-| Your theme choice (system, light or dark), once you use the theme switch | To show your chosen theme next time | Until you clear it |
+| Your theme choice (light or dark), once you use the theme switch | To show your chosen theme next time | Until you clear it |
 | A heart colour, picked at random the first time you open an essay | So your heart reaction keeps the same colour | Until you clear it |
 | Your reaction to an essay, if you leave one | To show you your own choice when you return | Until you remove the reaction or clear it |
 | If you sign in: the name on your account, and whether your email is confirmed | To show your menu at the top of each page | Until you sign out |
