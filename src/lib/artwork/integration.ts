@@ -17,7 +17,7 @@ import { ROOT } from './paths.ts';
 
 /** A server that builds the site cannot commit to git, so whatever it wrote would be lost. */
 const onServer = () => Boolean(process.env.CI || process.env.VERCEL);
-const about = (p: Piece) => `"${p.essay.title}": ${p.saved.recipe.reason}. ${p.saved.recipe.style}, ${p.saved.recipe.palette}`;
+const about = (p: Piece) => `"${p.essay.title}": ${p.recipe.reason}. ${p.recipe.style}, ${p.recipe.palette}`;
 
 function report(log: AstroIntegrationLogger, { problems }: Catalogue): void {
   for (const { file, text } of problems) log.warn(`${file}: ${text}`);
@@ -32,7 +32,7 @@ export default function sage(): AstroIntegration {
           const list = readEssays(), manifest = loadManifest(), pieces = settle(list.essays, manifest), next = record(manifest, pieces);
           if (list.problems.length) throw new Error(`Akashic SAGE found a problem in the essays.\n${list.problems.map((p) => `  ${p.file}: ${p.text}`).join('\n')}`);
           if (!next.added.length) return;
-          if (onServer()) logger.warn(`${next.added.length === 1 ? 'One essay has' : `${next.added.length} essays have`} no saved artwork: ${next.added.map((p) => p.key).join(', ')}. The site still builds, with artwork chosen from the tags just now, but a later change could alter it. To save it for good, run "npm run artwork -- sync" on your computer and commit ${MANIFEST_FILE}.`);
+          if (onServer()) logger.warn(`${next.added.length === 1 ? 'The artwork of one essay is' : `The artwork of ${next.added.length} essays is`} not saved yet: ${next.added.map((p) => (p.recorded ? `${p.key} (${p.unheld!.for})` : p.key)).join(', ')}. The site still builds, with artwork chosen just now, but a later change could alter it. To save it for good, run "npm run artwork -- sync" on your computer and commit ${MANIFEST_FILE}.`);
           else {
             saveManifest(next.manifest);
             for (const p of next.added) logger.info(`Saved artwork for ${about(p)}.`);
@@ -60,7 +60,7 @@ export default function sage(): AstroIntegration {
             // Wait for at least one tag. An essay without any is saved by the next build, or by "npm run artwork -- sync".
             const next = record(manifest, pieces, (p) => Boolean(p.essay.tags?.length));
             if (list.problems.length || !next.added.length) return;
-            const before = next.added.map((p) => [p, formerName(p, manifest, list.essays)] as const);
+            const before = next.added.map((p) => [p, p.recorded ? undefined : formerName(p, manifest, list.essays)] as const);
             saveManifest(next.manifest);
             for (const [p, old] of before) {
               logger.info(`Saved artwork for ${about(p)}.`);

@@ -56,7 +56,7 @@ When several apply, your own image wins, then these settings, then the saved art
 
 `src/data/artwork-manifest.json` is the memory. It holds one short recipe for each essay, and the build server draws from it, so a fresh copy of the repository gives the same pictures.
 
-- **Commit it whenever it changes**, together with the essay.
+- **Commit it whenever it changes**, together with the essay. It also changes when you give a published essay an `artSeed` or `artStyle`.
 - The build server never writes to it, because it cannot commit. If you push an essay without its saved recipe, the site still builds and the build log says which essay is missing. Run `npm run artwork -- sync` on your computer, commit and push.
 - If git reports a conflict in it, keep the entries from both sides and delete the lines that git added.
 - Finished picture files wait in `node_modules/.astro/artwork`, so that nothing is drawn twice. That folder is only a shortcut. Deleting it loses nothing.
@@ -117,7 +117,7 @@ Hosting plans limit traffic, so check your plan if the site becomes very popular
 
 ## Change how it draws
 
-Published artwork must not change by accident, so every recipe names the version of the engine that made it. `npm run test:artwork` compares today's drawings with `tests/artwork/version-1.jpg`. If you want to improve a drawing that published essays may already use, keep version 1 as it is, add a version 2 beside it in `generator.ts`, and raise `GENERATOR_VERSION`. Adding a new subject, palette, idea or arrangement is always safe.
+Published artwork must not change by accident, so every recipe names the version of the engine that made it. `npm run test:artwork` compares today's drawings with `tests/artwork/version-1.jpg`. If you want to improve a drawing that published essays may already use, keep version 1 as it is, add a version 2 beside it in `generator.ts`, and raise `GENERATOR_VERSION`. Adding a new subject, palette, idea or arrangement does not move published artwork: every recipe is saved, and so is what an essay's `artSeed` or `artStyle` came to (under `held`). A draft is not saved until it is published, so its picture may still change.
 
 | Folder or file | What is in it |
 | --- | --- |

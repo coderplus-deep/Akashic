@@ -10,9 +10,9 @@ import { FORMATS } from '../src/lib/artwork/composition.ts';
 import { fitCover } from '../src/lib/artwork/cover.ts';
 import { IDEAS } from '../src/lib/artwork/domains.ts';
 import { artworkFields } from '../src/lib/artwork/fields.ts';
-import { type Picture, apply, describe, draw, read } from '../src/lib/artwork/generator.ts';
+import { type Picture, describe, draw, read } from '../src/lib/artwork/generator.ts';
 import type { Source } from '../src/lib/artwork/images.ts';
-import { MANIFEST_FILE, type Manifest, type Piece, faults, readManifest, record, rename, renew, replace, saveManifest, serialise, settle, unused } from '../src/lib/artwork/manifest.ts';
+import { MANIFEST_FILE, type Manifest, type Piece, faults, readManifest, record, rename, renew, replace, saveManifest, serialise, settle, shownAs, unused } from '../src/lib/artwork/manifest.ts';
 import { ROOT } from '../src/lib/artwork/paths.ts';
 import { FORMAT_IDS, type FormatId } from '../src/lib/artwork/types.ts';
 
@@ -125,7 +125,7 @@ function inspect(desk: Desk, name?: string): void {
 function sync(desk: Desk): void {
   if (!desk.sound) throw new Stop('Nothing was saved. Put right the notes above first.');
   const { manifest, added } = record(desk.manifest, desk.pieces), drafts = desk.pieces.filter((p) => p.essay.draft).length;
-  for (const p of added) say(`Saved ${p.key}: ${p.saved.recipe.reason}. ${p.saved.recipe.style}, ${p.saved.recipe.palette}.`);
+  for (const p of added) say(`Saved ${p.key}: ${p.recipe.reason}. ${p.recipe.style}, ${p.recipe.palette}.`);
   if (added.length) { saveManifest(manifest); say(`Commit ${MANIFEST_FILE} together with the essay.`); }
   else say(`Every published essay already has its artwork.${drafts ? ` Drafts (${drafts}) follow their tags until they are published.` : ''}`);
 }
@@ -137,7 +137,7 @@ async function preview(desk: Desk, name: string | undefined, more: { seed?: stri
     if (!checked.success) throw new Stop(checked.error.issues[0]!.message);
   }
   if (!Object.keys(tried).length) { say(`${p.essay.id}: ${await sheet([sourceOf(p)], p.key)}`); return; }
-  const recipe = apply({ ...p.essay, ...tried }, p.saved.recipe, p.saved.from), file = await sheet([sourceOf(p), { recipe }], `${p.key}-try`);
+  const recipe = shownAs({ ...p.essay, ...tried }, p.saved), file = await sheet([sourceOf(p), { recipe }], `${p.key}-try`);
   say(`Left: as it is now. Right: ${recipe.style}/${recipe.layout}, ${recipe.palette}.\n  ${file}`);
   say(`To keep it, put this in the essay's frontmatter:\n${Object.entries(tried).map(([k, v]) => `  ${k}: ${v}`).join('\n')}`);
 }
@@ -146,7 +146,7 @@ async function change(desk: Desk, how: 'reroll' | 'reselect', name: string | und
   const p = find(desk, name);
   if (p.essay.cover) throw new Stop(`"${p.essay.id}" shows your own image (${p.essay.cover}). Take that line out first: npm run artwork -- reset ${p.essay.id}`);
   if (how === 'reroll' && p.essay.artSeed !== undefined) throw new Stop(`"${p.essay.id}" has artSeed ${p.essay.artSeed}, and that decides its picture. Change the number for another one, or take it out: npm run artwork -- reset ${p.essay.id}`);
-  const saved = renew(how, p, desk.pieces), next: Piece = { ...p, saved, recipe: apply(p.essay, saved.recipe, saved.from) };
+  const saved = renew(how, p, desk.pieces), next: Piece = { ...p, saved, recipe: shownAs(p.essay, saved) };
   if (serialise(replace(desk.manifest, p.key, saved)) === serialise(desk.manifest)) { say(`Its tags still lead to the same artwork. For another picture from the same ideas: npm run artwork -- reroll ${p.key}`); return; }
   if (p.essay.draft) say('This is a draft, so it follows its tags anyway. Saving a choice now keeps it from changing again.');
   say(`Now:  ${p.recipe.reason}. ${p.recipe.style}/${p.recipe.layout}, ${p.recipe.palette}.`);

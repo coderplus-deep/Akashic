@@ -85,11 +85,12 @@ test('a built site', async (t) => {
     assert.deepEqual(files.filter((f) => (/\.(html|xml)$/.test(f) ? steady(html(f)) : site.read(`dist/${f}`)) !== before.get(f)), []);
   });
 
-  await t.test('says which essay has no saved artwork when a build server meets one, and builds it all the same', () => {
+  await t.test('says which artwork or seed is not saved when a build server meets one, and builds it all the same', () => {
     site.write('src/content/essays/late.md', page('title: Late\ndescription: New.\npubDate: 2026-12-02\nfield: science\ntags: [gravity]'));
+    site.write('src/content/essays/counting-in-the-dark.md', essays['counting-in-the-dark.md'].replace('artwork: orbit', 'artSeed: 7\nartwork: orbit'));
     const third = site.build('server');
     assert.equal(third.code, 0, third.said);
-    assert.match(third.said, /One essay has no saved artwork: late\. .*npm run artwork -- sync/s);
+    assert.match(third.said, /The artwork of 2 essays is not saved yet: late, counting-in-the-dark \(artSeed 7\)\. .*npm run artwork -- sync/s);
     assert.equal(site.read(MANIFEST), manifest);
     assert.ok(site.list('dist').some((f) => f.startsWith('artwork/late/header-')));
   });

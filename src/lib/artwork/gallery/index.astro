@@ -6,9 +6,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { FORMATS } from '../composition.ts';
 import { IDEAS } from '../domains.ts';
-import { apply, describe, explain, read } from '../generator.ts';
+import { describe, explain, read } from '../generator.ts';
 import { ENGINE, type Source } from '../images.ts';
-import { type Piece, MANIFEST_FILE, renew } from '../manifest.ts';
+import { type Piece, MANIFEST_FILE, renew, shownAs } from '../manifest.ts';
 import { PALETTES, PALETTE_IDS } from '../palettes.ts';
 import { pieces, sourceOf } from '../site.ts';
 import { type EssayInput, type FormatId, type Recipe, STYLE_IDS } from '../types.ts';
@@ -25,7 +25,7 @@ const seed = ask.get('artSeed'), style = STYLE_IDS.find((s) => s === ask.get('ar
 const trying = Boolean(chosen && ((seed !== null && /^\d+$/.test(seed)) || style || palette));
 const wanted = (more: Partial<EssayInput>): EssayInput => ({ ...chosen!.essay, artSeed: undefined, artStyle: undefined, artPalette: undefined, ...more });
 const tried: Partial<EssayInput> = { ...(seed !== null && /^\d+$/.test(seed) ? { artSeed: Number(seed) } : {}), ...(style ? { artStyle: style } : {}), ...(palette ? { artPalette: palette } : {}) };
-const look = (more: Partial<EssayInput>) => apply(wanted(more), chosen!.saved.recipe, chosen!.saved.from);
+const look = (more: Partial<EssayInput>) => shownAs(wanted(more), chosen!.saved);
 const link = (more: Partial<EssayInput>) => `/sage?${new URLSearchParams({ essay: chosen!.essay.id, ...Object.fromEntries(Object.entries({ ...tried, ...more }).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])) })}`;
 const shown = chosen && (trying ? look(tried) : chosen.recipe), source: Source | undefined = chosen && (trying ? { recipe: shown! } : sourceOf(chosen));
 const reading = chosen && read({ ...chosen.essay, tags: chosen.saved.from.tags }), today = chosen && read(chosen.essay);
