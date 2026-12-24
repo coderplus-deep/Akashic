@@ -22,8 +22,10 @@ export function setupEssay() {
   const update = () => {
     ticking = false;
     const r = prose.getBoundingClientRect();
-    const total = r.height - innerHeight * 0.6;
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.25 - r.top) / (total || 1)));
+    /* A text shorter than the window would make the first figure zero or negative
+       and run the bar backwards, so short texts are measured by their own height. */
+    const total = Math.max(r.height - innerHeight * 0.6, Math.min(r.height, innerHeight * 0.4), 1);
+    const p = Math.min(1, Math.max(0, (innerHeight * 0.25 - r.top) / total));
     if (fill) fill.style.transform = `scaleX(${p})`;
     const pct = Math.round(p * 100);
     if (bar && pct !== lastPct) { bar.setAttribute('aria-valuenow', String(pct)); lastPct = pct; }
