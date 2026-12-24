@@ -1,0 +1,21 @@
+---
+/**
+ * The small fox that hides behind the header's Log in and Sign up buttons.
+ *
+ * Its face shows a little at rest. When either button is hovered, focused or
+ * pressed it leans out further (CSS) and smiles (lib/fox/peeking.ts). It is
+ * decoration only: it never takes a click or delays one.
+ */
+import '../../styles/fox.css';
+import { drawFox } from '../../lib/fox/still';
+---
+<span class="peek" aria-hidden="true">
+  <svg class="fox peek__fox" viewBox="-20 -164 240 240" data-peeking set:html={drawFox('sneak', 'fox-peek', 'bust')} />
+</span>
+
+<script>
+  import { hide } from '../../lib/fox/peeking';
+  const all = () => document.querySelectorAll<SVGSVGElement>('[data-peeking]').forEach(hide);
+  all();
+  document.addEventListener('astro:page-load', all);
+</script>

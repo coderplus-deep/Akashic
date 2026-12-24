@@ -111,3 +111,18 @@ test('mistakes get an answer, not a stack trace', (t) => {
     assert.doesNotMatch(said, /\n\s+at /, words.join(' '));
   }
 });
+
+test('artSeed and artStyle give the same picture after the engine learns new things', (t) => {
+  const box = sandbox(t), names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+  for (const [k, name] of names.entries()) write(box, name, 'banking', `artSeed: ${k}`);
+  write(box, 'styled', 'chess', 'artStyle: halftone');
+  box.run('sync');
+  const look = () => [...names, 'styled'].map((n) => /Drawn as.*\n.*Seed.*/.exec(box.run('inspect', n).said)![0]);
+  const then = look(), text = box.read(MANIFEST);
+  const change = (path: string, from: RegExp, to: string) => { const code = box.read(path); assert.match(code, from); box.write(path, code.replace(from, to)); };
+  change('src/lib/artwork/palettes.ts', /export const PALETTES = \{/, `$&\n${Array.from({ length: 30 }, (_, k) => `  'new-${k}': { paper: '#ffffff', ink: '#000000', second: '#888888', accent: '#ff0000' },`).join('\n')}`);
+  change('src/lib/artwork/generator.ts', /GENERATOR_VERSION = 1;/, 'GENERATOR_VERSION = 2;');
+  assert.deepEqual(look(), then);
+  box.run('sync');
+  assert.equal(box.read(MANIFEST), text);
+});

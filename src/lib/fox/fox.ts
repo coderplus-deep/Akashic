@@ -131,6 +131,8 @@ export const REST = {
 };
 
 export type Pose = typeof REST;
+/** How much of a fox to keep. */
+export type Part = 'bust' | 'head';
 
 export class Fox {
   p: Pose = { ...REST };
@@ -250,6 +252,19 @@ export class Fox {
   settle() {
     this.tail = this.tailTarget().map(([x, y]) => ({ x, y, vx: 0, vy: 0 }));
     this.render();
+  }
+  /** Keeps only the head, neck and chest, or the head alone, for a fox whose rest is out of sight. */
+  only(part: Part) {
+    const rest = ['shadow', 'tailWrap', 'thigh', 'thighFur', 'thighLine', 'starLine', ...['hindFar', 'foreFar', 'fore', 'hind'].flatMap((n) => [n, `${n}Sock`, `${n}Hi`])];
+    for (const name of rest) this.el[name]?.remove();
+    for (const name of ['cThigh', 'cTail', 'cSelfBody']) this.el[name].parentElement?.remove();
+    this.el.thighHi.parentElement?.remove();
+    this.stars[0].parentElement?.remove();
+    if (part === 'head') {
+      for (const name of ['body', 'bibLo', 'bib', 'bibFur']) this.el[name].remove();
+      this.el.bodyLo.parentElement?.remove();
+      this.el.cBody.parentElement?.remove();
+    }
   }
   /** Moves time on by `dt` seconds. */
   step(dt: number) {
@@ -544,5 +559,11 @@ export const MOODS = {
   error: { roll: -12, yaw: 0.2, hx: -3, hy: 4, flopL: 0.62, earR: 0.3, worry: 1, browL: 0.1, browR: 1, lookX: -0.5, lookY: -0.25, smile: -0.5, skew: 1.2, sway: 0.5 },
   loading: { yaw: 0.46, pitch: -0.3, hy: -2, earL: 0.6, earR: 0.6, lookX: 0.5, lookY: -1, smile: 0.5 },
   success: { happy: 1, mouth: 1, smile: 1.3, joy: 1, earL: 0.6, earR: 0.6, yaw: 0.3, glow: 1 },
+  // Leaning out from behind the header buttons: watching, then found out and delighted.
+  sneak: { lean: 62, roll: -52, yaw: 0.12, lookX: 0.7, lookY: 0.1, earL: 0.4, earR: 0.8, browL: 0.5, browR: 0.9, smile: 0.5, sway: 0 },
+  beam: { lean: 62, roll: -50, yaw: 0.06, happy: 1, mouth: 1, smile: 1.4, earL: 0.9, earR: 0.9, browL: 0.6, browR: 0.6, sway: 0 },
+  // Reading along in the corner of an essay: eyes on the page, then up at whoever spoke.
+  read: { yaw: -0.32, pitch: 0.1, roll: -4, lookX: -0.9, lookY: 0.5, earL: 0.3, earR: 0.2, smile: 0.6 },
+  hush: { yaw: 0, pitch: -0.04, roll: 5, lookX: 0, lookY: -0.1, earL: 1.3, earR: 1.3, browL: 1.1, browR: 1.1, smile: 1, wink: 1 },
 } satisfies Record<string, Partial<Pose>>;
 export type Mood = keyof typeof MOODS;
