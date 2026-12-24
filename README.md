@@ -135,7 +135,7 @@ The garden is painted by code. Change it in `scripts/paint-garden/index.html`, t
 - Colours: light `#F9F8F4 / #EEECE5 / #202526 / accent #82642D`; dark `#101315 / #191E22 / #EEE8DA / accent #C5AB79`. Body and muted text pass WCAG AA in both themes.
 - Type: Newsreader for editorial text, Geist for interface, Geist Mono for metadata. All fonts are self-hosted.
 - Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. The fox and its garden live only on the account pages. Everything respects `prefers-reduced-motion`.
-- The theme switch cycles System → Light → Dark and remembers the choice.
+- The theme switch flips between light and dark in one click and remembers the choice. Until a reader uses it, the site follows their device.
 
 ## Licence
 

@@ -10,7 +10,7 @@ An independent editorial publication on science, mathematics, technology, financ
 
 ## Colors
 
-Two themes, switched with `data-theme` on `<html>` (light, dark, system). Always use the CSS variables or the Tailwind names (`bg`, `surface`, `fg`, `muted`, `faint`, `rule`, `accent`), never raw hex in components.
+Two themes, switched with `data-theme` on `<html>` (light, dark; follows the device until the reader chooses). Always use the CSS variables or the Tailwind names (`bg`, `surface`, `fg`, `muted`, `faint`, `rule`, `accent`), never raw hex in components.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|

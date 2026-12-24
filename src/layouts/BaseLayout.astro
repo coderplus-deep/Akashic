@@ -23,7 +23,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL(ogImage, Astro.site);
 ---
 <!doctype html>
-<html lang={SITE.locale} data-theme="light" data-theme-pref="system">
+<html lang={SITE.locale} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,7 +54,6 @@ const og = new URL(ogImage, Astro.site);
           const pref = localStorage.getItem('theme') || 'system';
           const dark = pref === 'dark' || (pref === 'system' && mq.matches);
           const el = document.documentElement;
-          el.dataset.themePref = pref;
           el.dataset.theme = dark ? 'dark' : 'light';
           el.classList.add('js');
         };
