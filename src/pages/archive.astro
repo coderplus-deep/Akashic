@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
+import Cover from '../components/artwork/Cover.astro';
 import { getEssays, formatDate, isoDate } from '../lib/essays';
 import { FIELDS } from '../consts';
 
@@ -20,10 +21,13 @@ for (const e of essays) {
         <ol>
           {list.map((e) => (
             <li>
-              <a href={`/essays/${e.id}`} class="group grid grid-cols-[4.5rem_1fr] gap-4 border-t border-rule py-4 first:border-t-0 first:pt-0 sm:grid-cols-[5.5rem_1fr_9rem]">
-                <time datetime={isoDate(e.data.pubDate)} class="meta pt-1.5">{formatDate(e.data.pubDate, 'short').replace(/ \d{4}$/, '')}</time>
-                <span class="font-serif text-xl leading-snug transition-colors duration-200 group-hover:text-accent">{e.data.title}</span>
-                <span class="meta col-start-2 sm:col-start-3 sm:pt-1.5 sm:text-right">{FIELDS[e.data.field].label}</span>
+              <a href={`/essays/${e.id}`} class="group grid grid-cols-[4rem_1fr] items-start gap-x-4 border-t border-rule py-4 first:border-t-0 first:pt-0 sm:grid-cols-[5.5rem_4.5rem_1fr_9rem]">
+                <time datetime={isoDate(e.data.pubDate)} class="meta col-start-2 row-start-1 sm:col-start-1 sm:pt-1.5">{formatDate(e.data.pubDate, 'short').replace(/ \d{4}$/, '')}</time>
+                <span class="col-start-1 row-span-3 row-start-1 block aspect-square overflow-hidden border border-rule sm:col-start-2 sm:row-span-1">
+                  <Cover essay={e} placement="square" sizes="(min-width: 40rem) 4.5rem, 4rem" />
+                </span>
+                <span class="col-start-2 mt-1 font-serif text-xl leading-snug transition-colors duration-200 group-hover:text-accent sm:col-start-3 sm:row-start-1 sm:mt-0">{e.data.title}</span>
+                <span class="meta col-start-2 mt-1.5 sm:col-start-4 sm:row-start-1 sm:mt-0 sm:pt-1.5 sm:text-right">{FIELDS[e.data.field].label}</span>
               </a>
             </li>
           ))}

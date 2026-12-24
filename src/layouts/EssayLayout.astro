@@ -1,7 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
-import Artwork from '../components/Artwork.astro';
+import Cover from '../components/artwork/Cover.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import EssayRow from '../components/EssayRow.astro';
 import Share from '../components/article/Share.astro';
@@ -11,20 +11,22 @@ import type { MarkdownHeading } from 'astro';
 import type { Essay } from '../lib/essays';
 import { formatDate, isoDate, readingTime } from '../lib/essays';
 import { FIELDS, SITE } from '../consts';
+import { pieceOf, socialOf } from '../lib/artwork/site.ts';
 
 interface Props { essay: Essay; headings: MarkdownHeading[]; related: Essay[] }
 const { essay, headings, related } = Astro.props;
 const d = essay.data;
 const minutes = readingTime(essay.body);
 const url = new URL(`/essays/${essay.id}`, Astro.site).href;
+const social = socialOf(await pieceOf(essay));
 const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description,
   datePublished: d.pubDate.toISOString(), dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
-  author: { '@type': 'Person', name: SITE.author }, image: new URL(`/og/${essay.id}.png`, Astro.site).href,
+  author: { '@type': 'Person', name: SITE.author }, image: new URL(social.path, Astro.site).href,
 };
 ---
-<BaseLayout title={d.title} description={d.description} type="article" ogImage={`/og/${essay.id}.png`} publishedTime={d.pubDate}>
+<BaseLayout title={d.title} description={d.description} type="article" ogImage={social.path} ogImageAlt={social.alt} publishedTime={d.pubDate}>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <div class="reading-progress" data-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 
@@ -48,7 +50,9 @@ const jsonLd = {
     </header>
 
     <div class="shell">
-      <Artwork motif={d.artwork} seed={essay.id} class="mx-auto aspect-[21/9] max-w-5xl border border-rule" label={`Generated ${d.artwork} illustration`} plate={`${FIELDS[d.field].label} · ${d.artwork}`} />
+      <div class="mx-auto aspect-video max-w-5xl overflow-hidden border border-rule sm:aspect-[12/5]">
+        <Cover essay={essay} placement="header" sizes="(min-width: 70rem) 64rem, 92vw" priority described />
+      </div>
     </div>
 
     {hasToc && (

@@ -26,8 +26,7 @@ The dev server reloads as you edit. Drafts are visible in dev only.
    | `description` | One or two sentences for lists, search, RSS and link previews (max 220 characters). |
    | `pubDate` | Publication date, `YYYY-MM-DD`. Add `updatedDate` when you correct an essay. |
    | `field` | One of `science`, `mathematics`, `technology`, `finance`, `economics`, `philosophy`, `society`. |
-   | `tags` | Free-form, e.g. `[probability, history]`. |
-   | `artwork` | The generated illustration: `orbit`, `lattice`, `wave`, `ledger`, `spiral` or `grid`. |
+   | `tags` | Free-form, e.g. `[probability, history]`. They also choose the essay's artwork. |
    | `featured` | `true` puts the essay in the homepage's featured band (the newest featured one wins). |
    | `draft` | `true` hides it from the live site. |
 
@@ -46,7 +45,7 @@ The dev server reloads as you edit. Drafts are visible in dev only.
    - `<Artwork motif="…" seed="…" />` – an extra generated illustration.
    - Equations: `$…$` inline, `$$…$$` display; number one with `\tag{1}`.
    - Interactive explainers are React components in `src/components/islands/`. Import them and add `client:visible` so they load only when scrolled into view.
-5. **Check it.** `npm run build` must finish without errors. Optionally `npm run check` and `npm run lint`.
+5. **Check it.** `npm run build` must finish without errors. Optionally `npm run check` and `npm run lint`. The essay's artwork is at <http://localhost:4321/sage> while `npm run dev` is running.
 6. **Publish.** Set `draft: false`, then commit and push:
    ```bash
    git add .
@@ -54,6 +53,12 @@ The dev server reloads as you edit. Drafts are visible in dev only.
    git push
    ```
    Once the repo is connected to Vercel, every push to `main` deploys automatically. RSS, sitemap, search index and the social preview image update on their own.
+
+   This commit also holds `src/data/artwork-manifest.json`, which `npm run dev` or `npm run build` updated for the new essay. It is what keeps the artwork the same from now on.
+
+## Essay artwork
+
+Every essay gets its own artwork from its tags: in the lists, in the featured slot, above the first paragraph and in link previews. The engine is called Akashic SAGE, it runs only while the site is being built, and there is nothing to set up. **[docs/artwork.md](docs/artwork.md)** shows how to look at a piece, ask for another one, use your own image, or teach it a new subject.
 
 ## Reactions
 
@@ -63,7 +68,7 @@ Every essay ends with emoji reactions (👍, a heart whose colour is picked at r
 
 Readers can create an optional account with email and password or Google. It runs on Firebase's free Spark plan. **[docs/accounts.md](docs/accounts.md)** has the Firebase Console steps, the data model, the security rules and how to test. Without the settings in `.env`, the site works normally and accounts stay hidden on the live site.
 
-An essay's file name is its permanent ID. Do not rename the file after publishing.
+An essay's file name is its permanent ID. Do not rename the file after publishing: links, saved lists and reactions point to it. If you have to, bring the artwork along with `npm run artwork -- rename <old> <new>`.
 
 ## Policy pages
 
@@ -96,15 +101,18 @@ src/
   content.config.ts   ← the frontmatter rules
   consts.ts           ← site name, tagline, fields, nav, social links
   components/         ← Header, Footer, Logo, Artwork, OrbitHero…
+  components/artwork/ ← Cover, which shows an essay's artwork
   components/mdx/     ← components for use inside essays
   components/islands/ ← interactive React pieces
   components/auth/    ← header account menu and the account forms
   components/fox/     ← the Akashic fox, and the garden beside the account forms
+  data/               ← the saved artwork of every essay (commit it, do not edit it)
+  lib/artwork/        ← Akashic SAGE, which draws the essay artwork
   lib/accounts/       ← everything that talks to Firebase
   lib/fox/            ← how the fox is drawn, posed and moved
   assets/garden/      ← the paintings, made by scripts/paint-garden
   layouts/            ← BaseLayout (every page), EssayLayout (articles), AuthLayout
-  pages/              ← routes: /, /essays, /archive, /fields/*, /about, /search, rss.xml, og images
+  pages/              ← routes: /, /essays, /archive, /fields/*, /about, /search, rss.xml, artwork and og images
   styles/global.css   ← colours, fonts, reading typography
 ```
 

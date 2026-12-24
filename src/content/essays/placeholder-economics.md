@@ -4,7 +4,6 @@ description: A stand-in entry that shows how an economics essay sits in lists an
 pubDate: 2026-12-15
 field: economics
 tags: [placeholder]
-artwork: ledger
 placeholder: true
 ---
 

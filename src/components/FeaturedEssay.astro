@@ -1,8 +1,7 @@
 ---
-import Artwork from './Artwork.astro';
+import Cover from './artwork/Cover.astro';
 import type { Essay } from '../lib/essays';
 import { formatDate, isoDate, readingTime } from '../lib/essays';
-import { FIELDS } from '../consts';
 interface Props { essay: Essay }
 const { essay } = Astro.props;
 const d = essay.data;
@@ -10,7 +9,9 @@ const d = essay.data;
 <section aria-labelledby="featured-title" class="border-y border-rule bg-surface/50">
   <div class="shell grid items-center gap-8 py-12 md:grid-cols-[1.25fr_1fr] md:gap-14 md:py-16">
     <a href={`/essays/${essay.id}`} tabindex="-1" aria-hidden="true" class="block" data-reveal-clip>
-      <Artwork motif={d.artwork} seed={essay.id} class="aspect-[16/10] border border-rule transition-transform duration-500 ease-out hover:scale-[1.01]" plate={`Plate I · ${FIELDS[d.field].label}`} />
+      <div class="aspect-video overflow-hidden border border-rule transition-transform duration-500 ease-out hover:scale-[1.01]">
+        <Cover essay={essay} placement="featured" sizes="(min-width: 76rem) 38rem, (min-width: 48rem) 52vw, 92vw" />
+      </div>
     </a>
     <div data-reveal>
       <p class="meta flex items-center gap-3"><span class="h-px w-8 bg-accent"></span>Featured essay</p>

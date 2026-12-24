@@ -54,13 +54,23 @@ Flat. Depth comes from hairline `--rule` borders, `--surface` panels and layered
 
 ## Components
 
-Site: `Header` (wordmark, Essays, Archive, About, Search, theme switch), `Footer` (author credit, LinkedIn, GitHub and RSS as icons only, contact, back to top), `Logo` (orbital A monogram), `OrbitHero`, `FeaturedEssay`, `EssayRow`, `FieldsList`, `Artwork`, `TableOfContents`, `ThemeToggle`, `PageIntro`.
+Site: `Header` (wordmark, Essays, Archive, About, Search, theme switch), `Footer` (author credit, LinkedIn, GitHub and RSS as icons only, contact, back to top), `Logo` (orbital A monogram), `OrbitHero`, `FeaturedEssay`, `EssayRow`, `FieldsList`, `Cover` (an essay's artwork, see below), `TableOfContents`, `ThemeToggle`, `PageIntro`.
 
 MDX, available in essays without imports: `Callout`, `Cite`, `CodeBlock`, `Explain`, `Figure`, `Quote`, `References` (Sources side panel), `Sidenote`, `Table`, `Timeline`. Reuse these before inventing new patterns.
 
 About page: `Atmosphere`, `BookOfStars`, `Constellation` (centrepiece), `Signature` (autograph replay).
 
-Icons: Lucide, single consistent stroke weight. Illustrations are original line art in fg and accent.
+Icons: Lucide, single consistent stroke weight. Illustrations inside essays (`Artwork`) are original line art in fg and accent.
+
+## Essay artwork
+
+Every essay has one piece of artwork, drawn from its tags by Akashic SAGE (`src/lib/artwork`, guide in `docs/artwork.md`) and shown with `Cover.astro` in four placements: 1:1 in lists, 16:9 in the featured slot and above the first paragraph on phones, 2.4:1 above the first paragraph elsewhere, 1200 × 630 for link previews. Always a hairline `--rule` border, square corners, no caption, no text in the picture.
+
+- Look: a printmaker's proof. Engraving lines, halftone dots, cut paper, chart and map lines, on paper with fine grain. Never photographs, AI images, gradients, glows or glossy 3D.
+- One idea per piece, one subject with a strong outline, generous empty space, and exactly one small detail in the accent colour of its palette.
+- Two to four colours from a named palette (`src/lib/artwork/palettes.ts`). They do not change with the theme: the artwork is an object lying on the page.
+- Recompose for each shape. Never crop or stretch one placement into another.
+- New drawings go into the engine as TypeScript, and published pieces must not change (see "Change how it draws" in the guide).
 
 ## Motion
 

@@ -4,7 +4,6 @@ description: A stand-in entry that shows how a philosophy essay sits in lists an
 pubDate: 2026-11-30
 field: philosophy
 tags: [placeholder]
-artwork: grid
 placeholder: true
 ---
 

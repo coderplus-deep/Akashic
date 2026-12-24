@@ -12,3 +12,4 @@ serviceAccount*.json
 .DS_Store
 test-results/
 screenshots/
+artwork-preview/
