@@ -54,7 +54,7 @@ Flat. Depth comes from hairline `--rule` borders, `--surface` panels and layered
 
 ## Components
 
-Site: `Header` (wordmark, Essays, Archive, About, Search, theme switch), `Footer` (author credit, LinkedIn, GitHub and RSS as icons only, contact, back to top), `Logo` (orbital A monogram), `OrbitHero`, `FeaturedEssay`, `EssayRow`, `FieldsList`, `Cover` (an essay's artwork, see below), `TableOfContents`, `ThemeToggle`, `PageIntro`.
+Site: `Header` (wordmark, Essays and About centred on the page, Search, theme switch), `Footer` (author credit, LinkedIn, GitHub and RSS as icons only, contact, back to top), `Logo` (orbital A monogram), `OrbitHero`, `FeaturedEssay`, `EssayRow`, `FieldsList`, `Cover` (an essay's artwork, see below), `TableOfContents`, `ThemeToggle`, `PageIntro`.
 
 MDX, available in essays without imports: `Callout`, `Cite`, `CodeBlock`, `Explain`, `Figure`, `Quote`, `References` (Sources side panel), `Sidenote`, `Table`, `Timeline`. Reuse these before inventing new patterns.
 

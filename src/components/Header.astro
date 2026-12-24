@@ -6,11 +6,13 @@ import { NAV } from '../consts';
 import { showAccounts } from '../lib/accounts/config';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Numbers in the phone menu carry on from the links in NAV.
+const num = (n: number) => String(n).padStart(2, '0');
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
 <header class="sticky top-0 z-40 border-b border-rule/70 bg-bg/90 backdrop-blur-sm supports-[backdrop-filter]:bg-bg/75">
-  <div class="shell flex h-16 items-center justify-between gap-6">
-    <a href="/" class="group flex items-center gap-2.5" aria-label="Akashic — home">
+  <div class="shell flex h-16 items-center justify-between gap-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+    <a href="/" class="group flex items-center gap-2.5 md:justify-self-start" aria-label="Akashic — home">
       <Logo size={30} class="text-fg transition-transform duration-300 ease-out group-hover:rotate-[-8deg]" />
       <span class="font-serif text-[1.45rem] leading-none tracking-tight">Akashic</span>
     </a>
@@ -27,7 +29,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
       </ul>
     </nav>
 
-    <div class="flex items-center gap-1">
+    <div class="flex items-center gap-1 md:justify-self-end">
       <a href="/search" class="header-search grid size-9 place-items-center rounded-full text-muted transition-colors duration-200 hover:text-fg" aria-label="Search essays">
         <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m20 20-4.6-4.6" stroke-linecap="round" /></svg>
       </a>
@@ -48,16 +50,16 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
       {NAV.map((item, i) => (
         <li data-menu-item>
           <a href={item.href} class="flex items-baseline gap-4 py-3 font-serif text-2xl" aria-current={isActive(item.href) ? 'page' : undefined}>
-            <span class="meta text-accent">{String(i + 1).padStart(2, '0')}</span>{item.label}
+            <span class="meta text-accent">{num(i + 1)}</span>{item.label}
           </a>
         </li>
       ))}
-      <li data-menu-item><a href="/search" class="flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">04</span>Search</a></li>
+      <li data-menu-item><a href="/search" class="flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">{num(NAV.length + 1)}</span>Search</a></li>
       {showAccounts && (
         <li data-menu-item>
-          <a href="/sign-in" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">05</span>Log in</a>
-          <a href="/register" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">06</span>Sign up</a>
-          <a href="/account" class="acct-reader flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">05</span>Your account</a>
+          <a href="/sign-in" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">{num(NAV.length + 2)}</span>Log in</a>
+          <a href="/register" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">{num(NAV.length + 3)}</span>Sign up</a>
+          <a href="/account" class="acct-reader flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">{num(NAV.length + 2)}</span>Your account</a>
         </li>
       )}
     </ul>

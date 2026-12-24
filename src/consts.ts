@@ -27,9 +27,9 @@ export const FIELDS = {
 export type FieldKey = keyof typeof FIELDS;
 export const FIELD_KEYS = Object.keys(FIELDS) as [FieldKey, ...FieldKey[]];
 
+/** Header links. The archive is reached from the footer and the homepage. */
 export const NAV = [
   { href: '/essays', label: 'Essays' },
-  { href: '/archive', label: 'Archive' },
   { href: '/about', label: 'About' },
 ] as const;
 
