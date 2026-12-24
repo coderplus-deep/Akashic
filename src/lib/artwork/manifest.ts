@@ -23,7 +23,10 @@ export interface Saved {
   recipe: Recipe;
   /** What it was chosen from. */
   from: Basis;
+  /** What the essay's `artSeed` or `artStyle` came to when it was first published with it, and which setting that was. */
+  held?: Held;
 }
+export interface Held { for: string; recipe: Recipe }
 export interface Manifest { version: 1; essays: Record<string, Saved> }
 
 export const emptyManifest = (): Manifest => ({ version: 1, essays: {} });
@@ -60,12 +63,14 @@ export function saveManifest(m: Manifest, file = join(ROOT, MANIFEST_FILE)): boo
 /** Entries that this copy of the engine could not draw, and what to do about each. */
 export function faults(m: Manifest): { key: string; text: string }[] {
   return Object.entries(m.essays).flatMap(([key, saved]) => {
-    const r = saved?.recipe, bad = (what: string) => [{ key, text: `The entry for "${key}" ${what}. To choose again: npm run artwork -- reselect ${key}` }];
-    if (!r || !saved.from?.ideas?.length) return bad('is incomplete');
-    if (!Object.hasOwn(IDEAS, r.idea)) return bad(`uses an idea called "${r.idea}", which is not in domains.ts`);
-    if (!isMotif(r.motif) || (r.guest !== undefined && !isMotif(r.guest))) return bad(`uses a subject called "${r.guest ?? r.motif}", which is not in the library`);
-    if (!isPalette(r.palette)) return bad(`uses a palette called "${r.palette}", which is not in palettes.ts`);
-    if (!Object.hasOwn(PRESSES, r.style) || !(PRESSES[r.style].layouts.includes(r.layout) || sceneFor(r.idea, r.style, r.layout))) return bad(`uses an arrangement called "${r.style}/${r.layout}", which does not exist`);
+    const bad = (what: string) => [{ key, text: `The entry for "${key}" ${what}. To choose again: npm run artwork -- reselect ${key}` }];
+    if (!saved?.recipe || !saved.from?.ideas?.length || (saved.held && !saved.held.recipe)) return bad('is incomplete');
+    for (const r of saved.held ? [saved.recipe, saved.held.recipe] : [saved.recipe]) {
+      if (!Object.hasOwn(IDEAS, r.idea)) return bad(`uses an idea called "${r.idea}", which is not in domains.ts`);
+      if (!isMotif(r.motif) || (r.guest !== undefined && !isMotif(r.guest))) return bad(`uses a subject called "${r.guest ?? r.motif}", which is not in the library`);
+      if (!isPalette(r.palette)) return bad(`uses a palette called "${r.palette}", which is not in palettes.ts`);
+      if (!Object.hasOwn(PRESSES, r.style) || !(PRESSES[r.style].layouts.includes(r.layout) || sceneFor(r.idea, r.style, r.layout))) return bad(`uses an arrangement called "${r.style}/${r.layout}", which does not exist`);
+    }
     return [];
   });
 }
@@ -81,8 +86,32 @@ export interface Piece {
   recorded: boolean;
   /** What is printed: the automatic choice with the author's settings laid over it. */
   recipe: Recipe;
+  /** What `artSeed` or `artStyle` came to just now, if the manifest does not hold it yet. */
+  unheld?: Held;
   /** The tags now point somewhere else than when the choice was made. The artwork stays until the author asks. */
   drifted: boolean;
+}
+
+/**
+ * Which setting decides the picture, if one does. Working it out again after the
+ * engine has learned new palettes or ideas could give another picture, so the
+ * result is saved. `artPalette` always means the same and needs no saving.
+ */
+function settingOf(essay: EssayInput, { recipe }: Saved): string | undefined {
+  const style = essay.artStyle && `artStyle ${essay.artStyle}`;
+  if (essay.artSeed !== undefined) return [`artSeed ${essay.artSeed}`, style].filter(Boolean).join(', ');
+  return essay.artStyle !== recipe.style ? style : undefined;
+}
+
+/** The author's settings laid over the saved artwork. What they came to before is used again. */
+export function shownAs(essay: EssayInput, saved: Saved): Recipe {
+  const { held } = saved;
+  return held && held.for === settingOf(essay, saved) ? apply({ ...essay, artSeed: undefined, artStyle: undefined }, held.recipe, saved.from) : apply(essay, saved.recipe, saved.from);
+}
+
+function unheldOf(essay: EssayInput, saved: Saved): Held | undefined {
+  const setting = settingOf(essay, saved);
+  return setting && saved.held?.for !== setting ? { for: setting, recipe: apply({ ...essay, artPalette: undefined }, saved.recipe, saved.from) } : undefined;
 }
 
 /** Newest first, as the site lists them. */
@@ -114,7 +143,8 @@ export function settle(essays: readonly EssayInput[], manifest: Manifest): Piece
   const add = (essay: EssayInput, list: readonly EssayInput[]) => {
     const key = keyOf(essay), recorded = has(essay);
     const saved: Saved = recorded ? manifest.essays[key]! : fresh(essay, around(essay, list, done));
-    done.set(essay.id, { essay, key, saved, recorded, recipe: apply(essay, saved.recipe, saved.from), drifted: recorded && hasDrifted(essay, saved.from) });
+    const unheld = unheldOf(essay, saved);
+    done.set(essay.id, { essay, key, saved, recorded, recipe: shownAs(essay, saved), ...(unheld ? { unheld } : {}), drifted: recorded && hasDrifted(essay, saved.from) });
   };
   for (const list of [open, all]) {
     const rest = list.filter((e) => !done.has(e.id));
@@ -131,8 +161,8 @@ function fresh(essay: EssayInput, others: readonly Neighbour[], roll = 0, kept?:
 
 /** The manifest with the artwork of published essays added to it. Drafts keep following their tags until they are published. */
 export function record(manifest: Manifest, pieces: readonly Piece[], wanted: (p: Piece) => boolean = () => true): { manifest: Manifest; added: Piece[] } {
-  const added = pieces.filter((p) => !p.recorded && !p.essay.draft && wanted(p));
-  return { added, manifest: added.length ? put(manifest, Object.fromEntries(added.map((p) => [p.key, p.saved]))) : manifest };
+  const added = pieces.filter((p) => (!p.recorded || p.unheld) && !p.essay.draft && wanted(p));
+  return { added, manifest: added.length ? put(manifest, Object.fromEntries(added.map((p) => [p.key, p.unheld ? { ...p.saved, held: p.unheld } : p.saved]))) : manifest };
 }
 const put = (m: Manifest, more: Record<string, Saved>): Manifest => ({ version: 1, essays: { ...m.essays, ...more } });
 
@@ -145,7 +175,11 @@ const put = (m: Manifest, more: Record<string, Saved>): Manifest => ({ version: 
  */
 export function renew(how: 'reroll' | 'reselect', target: Piece, pieces: readonly Piece[]): Saved {
   const { essay, saved } = target, list = pieces.map((p) => p.essay).filter((e) => !e.draft || e === essay), others = around(essay, list, new Map(pieces.map((p) => [p.essay.id, p])));
-  if (how === 'reselect') return fresh(essay, others);
+  if (how === 'reselect') {
+    const again = fresh(essay, others);
+    // Nothing new to choose: leave the entry, and what it holds, as it is.
+    return JSON.stringify([again.recipe, again.from]) === JSON.stringify([saved.recipe, saved.from]) ? saved : again;
+  }
   return fresh(essay, [...others, { recipe: saved.recipe, gap: 0 }], saved.roll + 1, saved.from);
 }
 export const replace = (manifest: Manifest, key: string, saved: Saved): Manifest => put(manifest, { [key]: saved });

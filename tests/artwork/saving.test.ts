@@ -63,12 +63,27 @@ test('rolling again and again keeps giving something new, in an order that never
 test('taking a setting away brings the saved artwork back', () => {
   for (const more of [{ artSeed: 0 }, { artStyle: 'minimal' }, { artPalette: 'night-atlas' }, { artSeed: 4, artStyle: 'engraving', artPalette: 'night-atlas' }, { cover: '/images/x.png' }]) {
     const m = publish(edit('what-banks-sell', more), saved);
-    assert.equal(serialise(m), serialise(saved), 'settings are never written into the manifest');
+    const { held, ...rest } = m.essays['what-banks-sell']!, decides = 'artSeed' in more || 'artStyle' in more;
+    assert.equal(serialise({ version: 1, essays: { ...m.essays, 'what-banks-sell': rest } }), serialise(saved), 'the choice itself is never touched');
+    assert.equal(Boolean(held), decides, 'only a setting that decides the picture is saved beside it');
+    assert.notEqual(held?.recipe.palette, 'night-atlas', 'without the palette, which is laid on top');
     assert.deepEqual(shown(ARCHIVE, m), before);
   }
   // Even when the essay was published with the settings already in it.
   const first = publish(edit('what-banks-sell', { artStyle: 'minimal', artPalette: 'night-atlas' })), piece = settle(ARCHIVE, first).find((p) => p.key === 'what-banks-sell')!;
   assert.deepEqual(piece.recipe, piece.saved.recipe);
+});
+
+test('the manifest keeps what the current setting came to, and nothing older', () => {
+  const at = (m: Manifest) => m.essays['what-banks-sell']!.held?.for, look = (more: Partial<EssayInput>, m: Manifest) => shown(edit('what-banks-sell', more), m)['what-banks-sell']!;
+  const four = publish(edit('what-banks-sell', { artSeed: 4 }), saved), nine = publish(edit('what-banks-sell', { artSeed: 9 }), four);
+  assert.deepEqual([at(four), at(nine)], ['artSeed 4', 'artSeed 9']);
+  assert.equal(publish(edit('what-banks-sell', { artSeed: 9 }), nine), nine, 'a second time there is nothing to do');
+  assert.deepEqual(look({ artSeed: 9 }, nine), look({ artSeed: 9 }, saved), 'saving it does not change it');
+  assert.deepEqual(look({ artSeed: 4 }, nine), look({ artSeed: 4 }, saved), 'what was saved for one number is not shown for another');
+  assert.equal(look({ artSeed: 9, artPalette: 'night-atlas' }, nine).palette, 'night-atlas');
+  assert.equal(publish(edit('what-banks-sell', { artSeed: 9, draft: true }), saved), saved, 'a draft saves nothing');
+  assert.equal(faults({ version: 1, essays: { x: { ...nine.essays['what-banks-sell']!, held: { for: 'artSeed 9', recipe: { ...before['what-banks-sell']!, palette: 'gone' as never } } } } }).length, 1);
 });
 
 test('a rename keeps the picture, and so do its seeds', () => {
