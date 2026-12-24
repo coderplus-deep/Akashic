@@ -1,0 +1,127 @@
+---
+/**
+ * RORY introduces himself: a coming soon page, reached from the account menu
+ * and the account page. Laid out like an open book, with RORY at the spine.
+ * lib/fox/book.ts brings it to life.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/fox.css';
+import { showAccounts } from '../lib/accounts/config';
+import { NERD, dots } from '../lib/fox/dots';
+import { drawFox } from '../lib/fox/still';
+
+// Gold stippling on paper, stars at night: denser toward the edges, clear behind the words.
+let seed = 38;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const specks: { x: number; y: number; r: number; o: number }[] = [];
+while (specks.length < 240) {
+  const x = random(), y = random();
+  if (random() < Math.max(Math.abs(x - 0.5) * 2, Math.abs(y - 0.5) * 1.7) ** 2.6) specks.push({ x, y, r: 0.55 + random() ** 3 * 1.3, o: 0.22 + random() * 0.5 });
+}
+---
+<BaseLayout title="Meet RORY" description="RORY, your reading companion on Akashic, is coming soon." noindex>
+  <section class="intro" data-book data-readers-only={showAccounts ? '' : undefined}>
+    <svg class="intro__specks" aria-hidden="true">
+      {specks.map((s) => <circle cx={`${(s.x * 100).toFixed(1)}%`} cy={`${(s.y * 100).toFixed(1)}%`} r={s.r.toFixed(2)} opacity={s.o.toFixed(2)} />)}
+    </svg>
+
+    <h1 class="intro__hello">Greetings, <span>my friend!</span></h1>
+    <p class="intro__words">I am <span class="rory">RORY</span>, your reading companion. I am being trained to be as smart as you <span class="sr-only">🤓</span></p>
+
+    <div class="intro__scene">
+      <div class="intro__sky" data-sky aria-hidden="true">
+        <svg viewBox="0 0 100 100">{dots(NERD, 3.9).map((d) => <circle class={`is-${d.ink}`} cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={(d.r * 1.12).toFixed(2)} />)}</svg>
+      </div>
+      <button type="button" class="intro__desk" data-desk aria-label="RORY the fox, reading a large book. Turn the page">
+        <svg viewBox="-194 -194 388 250" aria-hidden="true">
+          <g class="fox" transform="translate(-26 42)" data-reader-fox set:html={drawFox('meet', 'fox-book', 'bust')} />
+          <path class="book-edge" d="M-190 38 0 50 190 38v6L0 56-190 44z" />
+          <path class="book-cover" d="M-164 -34-190 38 0 50 190 38 164 -34 0 -24z" />
+          <path class="book-under" d="M0 -24C-50 -40-110 -36-152 -26L-180 32C-124 18-56 14 0 40 56 14 124 18 180 32L152 -26C110 -36 50 -40 0 -24z" />
+          <path class="book-leaf" d="M0 -24C-50 -44-110 -40-150 -30L-176 26C-124 12-56 10 0 34z" />
+          <path class="book-leaf" d="M0 -24C50 -44 110 -40 150 -30L176 26C124 12 56 10 0 34z" />
+          <path class="book-lines" d="M-16 -16C-60 -29-100 -28-139 -19M-16 -6.5C-60 -20-100 -19-143 -10M-16 3C-60 -11-100 -10-147 -1M-16 13C-60 -2-100 -2-152 9M16 -16C60 -29 100 -28 139 -19M16 -6.5C60 -20 100 -19 143 -10M16 3C60 -11 100 -10 147 -1M16 13C60 -2 100 -2 152 9" />
+          <g class="book-turning" data-leaf><path class="book-leaf" data-sheet /><path class="book-lines" data-lines /></g>
+        </svg>
+      </button>
+    </div>
+
+    <p class="intro__note">RORY is being customized and developed to help shape your experience. <strong>COMING SOON</strong></p>
+    <canvas class="intro__swarm" aria-hidden="true"></canvas>
+  </section>
+</BaseLayout>
+
+<script>
+  import { openBook } from '../lib/fox/book';
+  import { readNote } from '../lib/accounts/reader';
+
+  function start() {
+    const root = document.querySelector<HTMLElement>('[data-book]');
+    if (!root) return;
+    // RORY is for readers with an account.
+    if (root.dataset.readersOnly !== undefined && !readNote()) { location.replace('/sign-in?next=/meet-rory'); return; }
+    openBook(root);
+  }
+  start();
+  document.addEventListener('astro:page-load', start);
+</script>
+
+<style>
+  /*
+   * Everything is sized from one unit, `--u`, which follows both the width and
+   * the height of the window. The words, the dots, RORY and his book therefore
+   * keep the same proportions, and the whole page fits one screen.
+   */
+  .intro {
+    --page: #fffdf6; --page-under: #ece5d3; --head: 4rem;
+    --u: clamp(5px, min(.98svh - .55px, .64vw), 11px);
+    position: relative; isolation: isolate; overflow: clip;
+    display: grid; grid-template: 'hello scene words' auto 'note note note' auto / minmax(0, 1fr) auto minmax(0, 1fr);
+    align-content: center; column-gap: calc(var(--u) * 5); row-gap: calc(var(--u) * 3);
+    min-height: calc(100svh - var(--head)); padding: calc(var(--u) * 2.5) clamp(1.25rem, 4vw, 3.5rem);
+  }
+  :global([data-theme='dark']) .intro { --page: #e6dcc4; --page-under: #b9ab8c; }
+
+  .intro__specks { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: var(--accent); }
+
+  /* The two pages of the spread: the same distance from RORY, centred on the same line. */
+  .intro__hello { grid-area: hello; align-self: center; text-align: right; font-size: calc(var(--u) * 7.2); line-height: 1.02; letter-spacing: -.025em; text-wrap: initial; }
+  .intro__hello span { display: block; }
+  .intro__words { grid-area: words; align-self: center; max-width: 12em; font-family: var(--font-serif); font-size: max(1.15rem, calc(var(--u) * 3.3)); line-height: 1.32; letter-spacing: -.01em; }
+
+  .intro__scene { grid-area: scene; display: grid; justify-items: center; row-gap: calc(var(--u) * .8); width: calc(var(--u) * 60); }
+  .intro__sky { width: calc(var(--u) * 31); aspect-ratio: 1; }
+  .intro__desk { display: block; width: 100%; cursor: pointer; }
+  .intro__desk svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .intro__swarm { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+
+  .is-rory { fill: var(--rory); }
+  .is-ink { fill: var(--fg); }
+  .book-cover { fill: var(--rory); }
+  .book-edge { fill: color-mix(in oklab, var(--rory) 72%, black); }
+  .book-under { fill: var(--page-under); }
+  .book-leaf { fill: var(--page); stroke: color-mix(in oklab, var(--accent) 45%, transparent); }
+  .book-lines { fill: none; stroke: #82642d; stroke-opacity: .42; stroke-width: 1.4; stroke-linecap: round; }
+  .book-turning:not([data-turning]) { display: none; }
+
+  .intro__note {
+    grid-area: note; justify-self: center; max-width: 34rem; padding: .85rem 1.25rem; text-align: center; font-size: .95rem; line-height: 1.5; color: var(--muted);
+    background: var(--bg); border: 1px solid color-mix(in oklab, var(--rory) 48%, transparent); border-radius: .6rem;
+  }
+  .intro__note strong { font-weight: 600; white-space: nowrap; color: var(--rory); }
+
+  /* The dots rise from the book, so the drawn face waits for them. Without JavaScript, or with less motion, it stays. */
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .intro__sky svg { visibility: hidden; } }
+
+  /* Phones, upright tablets and narrow windows: one column, read from top to bottom. */
+  @media (max-width: 47.99rem), (max-width: 55.99rem) and (max-aspect-ratio: 3/2), (max-aspect-ratio: 1/1) {
+    .intro {
+      --u: clamp(4.5px, min(1.22svh - 4px, 1.44vw), 10px);
+      grid-template: 'hello' auto 'words' auto 'scene' auto 'note' auto / minmax(0, 1fr);
+      justify-items: center; align-content: space-evenly; row-gap: calc(var(--u) * 2);
+    }
+    .intro__hello { text-align: center; font-size: clamp(2rem, 9.6vw, calc(var(--u) * 7.2)); white-space: nowrap; }
+    .intro__hello span { display: inline; }
+    .intro__words { max-width: 21em; text-align: center; text-wrap: balance; font-size: clamp(1.2rem, 5.2vw, 1.7rem); }
+  }
+</style>

@@ -33,6 +33,8 @@ Selection is accent background with bg-coloured text. The accent is used sparing
 | UI, navigation, controls | Geist Variable | |
 | Metadata, labels, dates, tags | Geist Mono Variable | The `meta` utility: 0.72rem, uppercase, tracking 0.08em, muted |
 
+RORY's name, and nothing else, is set in Caprasimo and `--rory` (orange, `#AD4916` light, `#F0924C` dark) with the `rory` class.
+
 Newsreader stays the display face (Cormorant Garamond was tried and rejected).
 
 - Essay title: `clamp(2.5rem, 1.6rem + 4.2vw, 4.75rem)`, line-height 1.02.

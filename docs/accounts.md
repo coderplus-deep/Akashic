@@ -93,7 +93,7 @@ src/lib/accounts/strength.ts  the password strength bar
 src/lib/accounts/companion.ts tells the fox what the forms are doing
 src/components/auth/          header menu, form field, Google button
 src/components/fox/           the garden beside the forms, and the fox on its own
-src/pages/                    sign-in, register, reset-password, account, auth/action
+src/pages/                    sign-in, register, reset-password, account, auth/action, meet-rory
 firebase/firestore.rules      who can read and write what
 tests/rules/                  tests for those rules
 ```

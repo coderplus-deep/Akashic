@@ -3,6 +3,7 @@
 @import '@fontsource-variable/newsreader/standard-italic.css';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource/caprasimo/latin-400.css'; /* RORY's name only */
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -17,6 +18,7 @@
   --accent: #82642d; /* 5.4:1 on bg */
   --error: #9c3a2b; /* 6.5:1 on bg */
   --good: #4c7050; /* strength bar only */
+  --rory: #ad4916; /* 5.2:1 on bg, 4.7:1 on surface, RORY only */
   --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
   color-scheme: light;
 }
@@ -30,6 +32,7 @@
   --accent: #c5ab79; /* 8.8:1 on bg */
   --error: #e79a86; /* 8.3:1 on bg */
   --good: #9dbd8f; /* strength bar only */
+  --rory: #f0924c; /* 7.9:1 on bg, RORY only */
   color-scheme: dark;
 }
 

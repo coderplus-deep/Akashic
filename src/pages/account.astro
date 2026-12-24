@@ -1,6 +1,7 @@
 ---
 import AuthLayout from '../layouts/AuthLayout.astro';
 import Field from '../components/auth/Field.astro';
+import MeetRory from '../components/fox/MeetRory.astro';
 ---
 <AuthLayout title="Your account" description="Your Akashic account." page="account" arrive="seated">
   <div data-view="loading"><p class="auth__lede" role="status">Opening your account…</p></div>
@@ -48,6 +49,8 @@ import Field from '../components/auth/Field.astro';
       <div><dt>You log in with</dt><dd data-methods></dd></div>
     </dl>
     <p class="auth__fine">Your name, email and saved essays are private.</p>
+
+    <p class="account__rory"><MeetRory as="button" /></p>
 
     <p class="auth__actions account__leave">
       <button type="button" class="btn btn--quiet" data-account-signout>Log out</button>

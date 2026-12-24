@@ -132,13 +132,15 @@ A small fox also hides behind the header's Log in and Sign up buttons (`src/comp
 
 Once a reader logs in, that fox is gone and its head sits in the bottom corner of essays instead, as a reading companion (`src/components/fox/ReadingFox.astro`, moods `read` and `hush`). It keeps still until it is clicked, says "Quiet! I am reading with you..." for two seconds, and leaves when the essay ends.
 
+Readers with an account can meet him properly: "Meet RORY" in the account menu and on the account page (`src/components/fox/MeetRory.astro`) opens `/meet-rory`, a coming soon page. Dots rise from his book and gather into the 🤓, then a planet, π and a pair of scales. The words and layout are in `src/pages/meet-rory.astro`, the drawings in `src/lib/fox/dots.ts` and the movement in `src/lib/fox/book.ts`. Visitors who open the address are sent to log in first.
+
 The garden is painted by code. Change it in `scripts/paint-garden/index.html`, then run `npm run paint`.
 
 ## Design notes
 
 - Colours: light `#F9F8F4 / #EEECE5 / #202526 / accent #82642D`; dark `#101315 / #191E22 / #EEE8DA / accent #C5AB79`. Body and muted text pass WCAG AA in both themes.
 - Type: Newsreader for editorial text, Geist for interface, Geist Mono for metadata. All fonts are self-hosted.
-- Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. The garden lives only on the account pages, and the header's fox moves only when a reader reaches for its buttons. Everything respects `prefers-reduced-motion`.
+- Motion stays within 150–350 ms for interface transitions. Orbit lines draw once on the homepage; reading pages have no continuous animation. The garden lives only on the account pages, RORY's book only on his own page, and the header's fox moves only when a reader reaches for its buttons. Everything respects `prefers-reduced-motion`.
 - The theme switch flips between light and dark in one click and remembers the choice. Until a reader uses it, the site follows their device.
 
 ## Licence

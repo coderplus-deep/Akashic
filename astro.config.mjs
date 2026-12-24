@@ -19,7 +19,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
-  integrations: [sage(), mdx(), react(), sitemap({ filter: (page) => !/\/(sign-in|register|reset-password|account|auth\/action)\/?$/.test(page) })],
+  integrations: [sage(), mdx(), react(), sitemap({ filter: (page) => !/\/(sign-in|register|reset-password|account|auth\/action|meet-rory)\/?$/.test(page) })],
   markdown: {
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex, rehypeTables] }),
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark-dimmed' } },

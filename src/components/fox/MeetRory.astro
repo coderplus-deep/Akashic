@@ -1,0 +1,23 @@
+---
+/**
+ * The way to RORY's page: a row in the account menu, or a button on the
+ * account page. RORY waits below its edge and comes up to say hello.
+ */
+import '../../styles/fox.css';
+import { drawFox } from '../../lib/fox/still';
+
+interface Props { as: 'item' | 'button' }
+const { as } = Astro.props;
+const id = `fox-meet-${as}`;
+---
+<a href="/meet-rory" class:list={['meet', as === 'item' ? 'acct__item' : 'btn btn--quiet meet--button']} data-meet-rory>
+  <span>Meet <span class="rory">RORY</span></span>
+  <svg class="fox" viewBox="-46 -236 144 142" aria-hidden="true" data-fox-id={id} set:html={drawFox('meet', id, 'head')} />
+</a>
+
+<script>
+  import { greet } from '../../lib/fox/meet';
+  const all = () => document.querySelectorAll<HTMLElement>('[data-meet-rory]').forEach(greet);
+  all();
+  document.addEventListener('astro:page-load', all);
+</script>

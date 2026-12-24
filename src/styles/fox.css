@@ -93,3 +93,19 @@ html:not([data-reader]) .reading-fox { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .reading-fox, .reading-fox button, .reading-fox__says { transition: none; } }
 @media print { .reading-fox { display: none; } }
+
+/* RORY's name, wherever it is written out. */
+.rory { font-family: 'Caprasimo', var(--font-serif); font-weight: 400; letter-spacing: 0; color: var(--rory); }
+
+/* "Meet RORY" in the account menu and on the account page (MeetRory.astro). */
+.meet { position: relative; overflow: hidden; }
+.meet .rory { margin-left: .1em; font-size: 1.16em; line-height: 1; }
+.meet .fox { position: absolute; right: .7rem; bottom: -.35rem; width: 3.1rem; height: auto; translate: 0 57%; transition: translate 300ms var(--ease-out-soft); }
+.meet .fox * { transition: none; }
+.meet:is(:hover, :focus-visible) .fox { translate: 0 0; }
+.acct__item.meet:is(:hover, :focus-visible) { color: var(--fg); }
+.meet--button { justify-content: flex-start; width: 100%; min-height: 3.55rem; }
+.meet--button .fox { right: 1rem; width: 4.2rem; }
+.meet--button:hover { border-color: var(--rory); color: var(--fg); background: color-mix(in oklab, var(--rory) 7%, var(--bg)); }
+.account__rory { margin-top: 1.4rem; }
+@media (prefers-reduced-motion: reduce) { .meet .fox { transition: none; } }
