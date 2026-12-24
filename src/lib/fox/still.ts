@@ -7,25 +7,28 @@ const text = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 class Node {
   attrs = new Map<string, string>();
   kids: Node[] = [];
+  parentElement: Node | null = null;
   constructor(readonly tag: string) {}
   setAttribute(name: string, value: string) { this.attrs.set(name, String(value)); }
   getAttribute(name: string) { return this.attrs.get(name) ?? null; }
   get firstChild() { return this.kids[0] ?? null; }
   replaceChildren() { this.kids = []; }
-  appendChild(kid: Node) { this.kids = [...this.kids.filter((k) => k !== kid), kid]; }
+  appendChild(kid: Node) { kid.parentElement = this; this.kids = [...this.kids.filter((k) => k !== kid), kid]; }
   insertBefore(kid: Node, next: Node | null) {
     this.kids = this.kids.filter((k) => k !== kid);
     this.kids.splice(next ? this.kids.indexOf(next) : this.kids.length, 0, kid);
   }
+  remove() { const from = this.parentElement; if (from) from.kids = from.kids.filter((k) => k !== this); }
   get inside(): string { return this.kids.map(String).join(''); }
   toString(): string { return `<${this.tag}${[...this.attrs].map(([k, v]) => ` ${k}="${text(v)}"`).join('')}>${this.inside}</${this.tag}>`; }
 }
 
-/** The inside of the `<svg>` for one mood. */
-export function drawFox(mood: Mood, ids: string) {
+/** The inside of the `<svg>` for one mood. With `bust`, only the head, neck and chest. */
+export function drawFox(mood: Mood, ids: string, bust = false) {
   const svg = new Node('svg');
   const fox = new Fox(svg as unknown as Element, ids, (tag) => new Node(tag) as unknown as Element);
   Object.assign(fox.p, MOODS[mood]);
   fox.settle();
+  if (bust) fox.bust();
   return svg.inside;
 }

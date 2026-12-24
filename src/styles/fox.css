@@ -42,3 +42,24 @@
 .fx-shadow { fill: var(--fx-shadow); }
 .fx-cast { fill: var(--fx-cast); }
 .fox * { transition: fill .9s ease, stroke .9s ease; }
+
+/* The small fox behind the header's Log in and Sign up buttons (PeekingFox.astro). */
+.acct__visitor { position: relative; isolation: isolate; }
+/* A window that opens at the round end of Sign up and stops at the edge of the screen, so the rest of the fox stays hidden. */
+.peek {
+  --tuck: 2rem; --room: clamp(1.25rem, 4vw, 2.5rem); --rest: -.8rem;
+  position: absolute; z-index: -1; top: -.85rem; bottom: -.85rem; left: calc(100% - var(--tuck)); width: calc(var(--tuck) + var(--room));
+  overflow: hidden; pointer-events: none;
+}
+.peek__fox {
+  position: absolute; top: .02rem; left: 0; width: 4.2rem; max-width: none; height: auto;
+  transform: translateX(var(--rest)); transition: transform 320ms var(--ease-out-soft);
+}
+.peek__fox * { transition: none; }
+.acct__visitor:is([data-out], :has(.acct__btn:is(:hover, :focus-visible, :active))) .peek__fox { transform: translateX(calc(var(--room) - 2.2rem)); }
+/* Beside the menu button there is less room to rest, and more to lean over. */
+@media (max-width: 47.99rem) {
+  .peek { --room: 2.45rem; --rest: -.92rem; }
+  .acct:has(.peek) { margin-right: .4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .peek__fox { transition: none; } }
