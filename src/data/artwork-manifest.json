@@ -111,6 +111,66 @@
           "impossible-object"
         ]
       }
+    },
+    "the-all-rounder-in-maths-and-science-greek-letters": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "drawn-line",
+        "motif": "quill",
+        "style": "archival-collage",
+        "layout": "torn",
+        "palette": "clay-and-sky",
+        "paper": "manuscript",
+        "seed": 3109840567,
+        "mirror": false,
+        "reason": "a thought on its way to being a line (tag \"alphabet\", tag \"greek letters\", title, description)"
+      },
+      "from": {
+        "tags": [
+          "alphabet",
+          "greek letters",
+          "history of science",
+          "mathematical notation"
+        ],
+        "basis": "tags",
+        "subject": "personal",
+        "ideas": [
+          "drawn-line"
+        ],
+        "second": "celestial-dial"
+      }
+    },
+    "why-ai-companies-are-choosing-the-pbc-structure": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "tilting-scales",
+        "motif": "scales",
+        "guest": "crowd",
+        "style": "minimal",
+        "layout": "shadow",
+        "palette": "lavender-stone",
+        "paper": "manuscript",
+        "seed": 2190584872,
+        "mirror": false,
+        "reason": "two things that cannot both win (tag \"ethics\", tag \"law\")"
+      },
+      "from": {
+        "tags": [
+          "artificial intelligence",
+          "ethics",
+          "law",
+          "public benefit corporation",
+          "venture capital"
+        ],
+        "basis": "tags",
+        "subject": "philosophy",
+        "ideas": [
+          "tilting-scales"
+        ],
+        "second": "one-in-a-crowd"
+      }
     }
   }
 }

@@ -277,6 +277,8 @@
 .table-scroll { overflow-x: auto; margin-top: 1.5em; -webkit-overflow-scrolling: touch; }
 .table-scroll:focus-visible { outline-offset: 2px; }
 .prose table { width: 100%; min-width: 28rem; font-family: var(--font-sans); font-size: .82em; line-height: 1.5; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; }
+/* Up to three columns fit a phone without sideways scrolling. */
+.prose table:not(:has(th:nth-child(4))) { min-width: 0; }
 .prose thead th { text-align: left; font-weight: 500; font-size: .92em; color: var(--muted); border-bottom: 1px solid var(--fg); padding: .55rem 1rem .55rem 0; vertical-align: bottom; }
 .prose td { border-bottom: 1px solid var(--rule); padding: .6rem 1rem .6rem 0; vertical-align: top; }
 .prose th[align='right'], .prose td[align='right'] { text-align: right; }
