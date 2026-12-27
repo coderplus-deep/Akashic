@@ -6,7 +6,7 @@ import TableOfContents from '../components/TableOfContents.astro';
 import EssayRow from '../components/EssayRow.astro';
 import Share from '../components/article/Share.astro';
 import Save from '../components/article/Save.astro';
-import Reactions from '../components/article/Reactions.astro';
+import Rating from '../components/article/Rating.astro';
 import ReadingFox from '../components/fox/ReadingFox.astro';
 import type { MarkdownHeading } from 'astro';
 import type { Essay } from '../lib/essays';
@@ -82,7 +82,7 @@ const jsonLd = {
         </div>
 
         <footer class="essay-end">
-          <Reactions essayId={essay.id} />
+          <Rating essayId={essay.id} />
           {d.tags.length > 0 && (
             <ul class="essay-end__tags" aria-label="Tags">
               {d.tags.map((t) => <li>{t}</li>)}

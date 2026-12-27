@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: What Akashic stores on your device, what an optional reader account holds, what our providers handle, and the choices you have.
-updated: 2026-12-23
+updated: 2026-12-27
 order: 1
 ---
 
@@ -20,8 +20,7 @@ The site saves a few small items in your browser so that it works the way you le
 | What is saved | Why | How long it lasts |
 |---|---|---|
 | Your theme choice (light or dark), once you use the theme switch | To show your chosen theme next time | Until you clear it |
-| A heart colour, picked at random the first time you open an essay | So your heart reaction keeps the same colour | Until you clear it |
-| Your reaction to an essay, if you leave one | To show you your own choice when you return | Until you remove the reaction or clear it |
+| Your star rating of an essay, if you give one | To show you your own rating when you return | Until you clear the rating or clear it from your browser |
 | If you sign in: the name on your account, and whether your email is confirmed | To show your menu at the top of each page | Until you sign out |
 | If you sign in: the list of essays you have saved | To show which essays you have saved | Until you sign out |
 | If you press Save before signing in: the essay you chose | To save it once you have signed in | Until it is saved or you close the tab. We ignore it after an hour |
@@ -31,7 +30,7 @@ The site saves a few small items in your browser so that it works the way you le
 
 You can delete all of these at any time by clearing this site's data in your browser settings. The site will still work, and you will be signed out.
 
-Reactions stay on your device, whether or not you have an account. We do not receive them, count them or publish totals.
+Star ratings stay on your device, whether or not you have an account. We do not receive them, count them or publish averages.
 
 ## 3. What our host handles when you visit
 
@@ -136,7 +135,7 @@ India's Digital Personal Data Protection Act, 2023 also creates a Data Protectio
 
 ## 13. If this changes
 
-Akashic may grow. If we decide to introduce advertising, sponsorship, analytics, shared reactions, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
+Akashic may grow. If we decide to introduce advertising, sponsorship, analytics, shared ratings, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
 
 If Akashic becomes a company or changes hands, the personal information described here may pass to the new owner, for the same purposes. We will say so on this page.
 

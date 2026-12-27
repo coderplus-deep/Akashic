@@ -1,0 +1,35 @@
+---
+/**
+ * Five-star rating at the end of an essay. The reader's rating is remembered
+ * on their device. The stars are radio buttons, so arrow keys and screen
+ * readers work as usual. (No shared averages. See docs/accounts.md.)
+ */
+interface Props { essayId: string }
+const { essayId } = Astro.props;
+const STAR = 'M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z';
+---
+<section class="rating" data-rating={essayId}>
+  <fieldset class="rating__set">
+    <legend class="rating__heading">How would you rate this essay?</legend>
+    <div class="rating__row">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <label class="rating__star" style={`--i:${n - 1}`}>
+          <input type="radio" name="rating" value={n} class="sr-only" aria-label={n === 1 ? '1 star' : `${n} stars`} autocomplete="off" />
+          <svg class="rating__fill" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id={`rating-gold-${n}`} x1="0" y1="0" x2="0.35" y2="1">
+                <stop offset="0" class="rating__from" /><stop offset="1" class="rating__to" />
+              </linearGradient>
+            </defs>
+            <path d={STAR} fill={`url(#rating-gold-${n})`} />
+          </svg>
+          <svg class="rating__line" viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <p class="rating__foot">
+    <span aria-live="polite" data-rating-status></span>
+    <button type="button" class="rating__clear" data-rating-clear hidden>Clear<span class="sr-only"> rating</span></button>
+  </p>
+</section>

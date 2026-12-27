@@ -60,6 +60,8 @@ Site: `Header` (wordmark, Essays and About centred on the page, Search, theme sw
 
 MDX, available in essays without imports: `Callout`, `Cite`, `CodeBlock`, `Explain`, `Figure`, `Quote`, `References` (Sources side panel), `Sidenote`, `Table`, `Timeline`. Reuse these before inventing new patterns.
 
+Essay end: `Rating` (five outlined stars; a yellow gradient, the only yellow on the site, rises inside them when the reader rates).
+
 About page: `Atmosphere`, `BookOfStars`, `Constellation` (centrepiece), `Signature` (autograph replay).
 
 Icons: Lucide, single consistent stroke weight. Illustrations inside essays (`Artwork`) are original line art in fg and accent.

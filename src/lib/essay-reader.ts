@@ -164,33 +164,31 @@ export function setupEssay() {
     cleanups.push(() => { if (panel.open) panel.close(); });
   }
 
-  /* ── Reactions (remembered on this device) ── */
-  const reactions = document.querySelector<HTMLElement>('[data-reactions]');
-  if (reactions) {
-    const HEARTS = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🩷', '🩵'];
-    const store = (k: string, v?: string) => {
-      try { if (v === undefined) return localStorage.getItem(k); if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* private mode */ }
-      return null;
+  /* ── Star rating (remembered on this device) ── */
+  const rating = document.querySelector<HTMLElement>('[data-rating]');
+  if (rating) {
+    const key = `akashic:rating:${rating.dataset.rating}`;
+    const stars = [...rating.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    const status = rating.querySelector<HTMLElement>('[data-rating-status]');
+    const clear = rating.querySelector<HTMLButtonElement>('[data-rating-clear]');
+    const show = (value: string | null) => {
+      const chosen = stars.find((s) => s.value === value);
+      for (const s of stars) s.checked = s === chosen;
+      if (status) status.textContent = chosen ? `You gave it ${chosen.value} out of 5.` : '';
+      if (clear) clear.hidden = !chosen;
     };
-    let heart = store('akashic:heart');
-    if (!heart || !HEARTS.includes(heart)) { heart = HEARTS[Math.floor(Math.random() * HEARTS.length)]; store('akashic:heart', heart); }
-    const heartEl = reactions.querySelector('[data-reaction="heart"] [data-emoji]');
-    if (heartEl) heartEl.textContent = heart;
-
-    const key = `akashic:reaction:${reactions.dataset.reactions}`;
-    const buttons = [...reactions.querySelectorAll<HTMLButtonElement>('[data-reaction]')];
-    const status = reactions.querySelector<HTMLElement>('[data-reaction-status]');
-    const render = (chosen: string | null, announce = false) => {
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.reaction === chosen));
-      reactions.toggleAttribute('data-chosen', !!chosen);
-      if (announce && status) status.textContent = chosen ? 'Thank you for reacting.' : 'Reaction removed.';
+    const save = (value: string | null) => {
+      try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* private mode */ }
+      show(value);
     };
-    render(store(key));
-    for (const b of buttons) b.addEventListener('click', () => {
-      const next = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.reaction!;
-      store(key, next);
-      render(next || null, true);
-      if (next) { b.classList.remove('is-popping'); void b.offsetWidth; b.classList.add('is-popping'); }
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(key); } catch { /* private mode */ }
+    show(saved);
+    for (const s of stars) s.addEventListener('change', () => save(s.value));
+    clear?.addEventListener('click', () => {
+      save(null);
+      stars[0].focus({ preventScroll: true });
+      if (status) status.textContent = 'Rating cleared.';
     });
   }
 
