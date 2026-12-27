@@ -60,15 +60,15 @@ The dev server reloads as you edit. Drafts are visible in dev only.
 
 Every essay gets its own artwork from its tags: in the lists, in the featured slot, above the first paragraph and in link previews. The engine is called Akashic SAGE, it runs only while the site is being built, and there is nothing to set up. **[docs/artwork.md](docs/artwork.md)** shows how to look at a piece, ask for another one, use your own image, or teach it a new subject.
 
-## Reactions
+## Star ratings
 
-Every essay ends with emoji reactions (👍, a heart whose colour is picked at random for each reader, 👎, 😂, 🧠). A reader's choice is remembered on their own device only; there are no shared totals yet. The rules for safe shared totals are written and tested, and switched off until that phase (see docs/accounts.md).
+Every essay ends with five stars that fill with gold when a reader rates it. The rating is remembered on their own device only; there is no shared average. The Firestore rules still hold a switched-off design for shared emoji reactions, which the stars replaced (see docs/accounts.md).
 
 ## Reader accounts
 
 Readers can create an optional account with email and password or Google. It runs on Firebase's free Spark plan. **[docs/accounts.md](docs/accounts.md)** has the Firebase Console steps, the data model, the security rules and how to test. Without the settings in `.env`, the site works normally and accounts stay hidden on the live site.
 
-An essay's file name is its permanent ID. Do not rename the file after publishing: links, saved lists and reactions point to it. If you have to, bring the artwork along with `npm run artwork -- rename <old> <new>`.
+An essay's file name is its permanent ID. Do not rename the file after publishing: links, saved lists and ratings point to it. If you have to, bring the artwork along with `npm run artwork -- rename <old> <new>`.
 
 ## Policy pages
 

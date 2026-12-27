@@ -122,6 +122,8 @@ Server code would need the paid plan, so the rules do the checking. A reader's r
 
 ### Opening shared reactions (next phase)
 
+**The site now has a five-star rating instead of emoji reactions.** The rules and steps here were written for the five emoji and stay switched off. To share star ratings, first rewrite the `reactions` and `essayStats` rules, and their tests, for ratings of 1 to 5.
+
 1. Make `deleteAccount` in `service.ts` remove the reader's reactions, lowering the totals.
 2. Create one `essayStats` document per essay, with all five numbers at 0.
 3. Build the feature, and update the Privacy Policy.
