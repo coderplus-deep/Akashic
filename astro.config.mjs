@@ -18,6 +18,8 @@ export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'ignore',
+  // Hides Astro's floating toolbar during local development. It never ships to the live site.
+  devToolbar: { enabled: false },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [sage(), mdx(), react(), sitemap({ filter: (page) => !/\/(sign-in|register|reset-password|account|auth\/action|meet-rory)\/?$/.test(page) })],
   markdown: {

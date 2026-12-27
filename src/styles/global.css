@@ -492,7 +492,7 @@
   .rating__row:hover .rating__star:has(~ .rating__star:hover) .rating__fill { clip-path: inset(0); }
   .rating__star:not(:has(:checked), :has(~ .rating__star :checked)) .rating__fill { opacity: .45; }
 }
-.rating__foot { display: flex; justify-content: center; align-items: center; gap: .75rem; min-height: 2rem; margin-top: .35rem; font-family: var(--font-sans); font-size: .82rem; color: var(--muted); }
+.rating__foot { display: flex; justify-content: center; align-items: center; min-height: 2rem; margin-top: .35rem; font-family: var(--font-sans); font-size: .82rem; }
 .rating__clear { min-height: 2rem; padding-inline: .25rem; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .rating__clear[hidden] { display: none; }
 .share__buttons { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }

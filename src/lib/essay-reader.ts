@@ -169,12 +169,10 @@ export function setupEssay() {
   if (rating) {
     const key = `akashic:rating:${rating.dataset.rating}`;
     const stars = [...rating.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
-    const status = rating.querySelector<HTMLElement>('[data-rating-status]');
     const clear = rating.querySelector<HTMLButtonElement>('[data-rating-clear]');
     const show = (value: string | null) => {
       const chosen = stars.find((s) => s.value === value);
       for (const s of stars) s.checked = s === chosen;
-      if (status) status.textContent = chosen ? `You gave it ${chosen.value} out of 5.` : '';
       if (clear) clear.hidden = !chosen;
     };
     const save = (value: string | null) => {
@@ -188,7 +186,6 @@ export function setupEssay() {
     clear?.addEventListener('click', () => {
       save(null);
       stars[0].focus({ preventScroll: true });
-      if (status) status.textContent = 'Rating cleared.';
     });
   }
 
