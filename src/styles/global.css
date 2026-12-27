@@ -120,8 +120,6 @@
 .orbit-draw path, .orbit-draw ellipse { stroke-dasharray: 1200; }
 .js .orbit-draw path, .js .orbit-draw ellipse { stroke-dashoffset: 1200; }
 .js .orbit-draw .orbit-body { opacity: 0; }
-.orbit-body { offset-rotate: 0deg; animation: orbit-travel var(--dur, 60s) linear infinite; }
-@keyframes orbit-travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 
 /* View transitions */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
@@ -133,7 +131,6 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .orbit-body { animation: none; }
   .js [data-reveal] { opacity: 1; transform: none; }
   .js [data-reveal-clip] { clip-path: none; }
   .js [data-hero-item] { visibility: visible; }

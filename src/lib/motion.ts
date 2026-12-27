@@ -2,7 +2,8 @@
  * Site motion, built on GSAP.
  *
  * - Homepage hero: the orbit draws itself, the headline rises word by word,
- *   then the rest follows. Scrolling away eases the hero out and turns the orbit.
+ *   then the rest follows. The rings turn and the ball orbits (orbit.ts).
+ *   Scrolling away eases the hero out.
  * - Scroll reveals: anything marked `data-reveal` fades up as it enters the
  *   viewport, in staggered batches. `data-reveal-clip` wipes in from the left.
  *
@@ -13,6 +14,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import { runOrbit } from './orbit';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -56,6 +58,9 @@ function hero(scope: HTMLElement) {
   gsap.to(content, { y: -90, opacity: 0, ease: 'none', scrollTrigger: out });
   gsap.to(svg, { scale: 1.18, rotation: 6, opacity: 0.35, ease: 'none', scrollTrigger: { ...out } });
 
+  // The rings turn and the ball falls round its orbit.
+  const stopOrbit = runOrbit(scope);
+
   // A small pull toward the pointer, only where there is a fine pointer.
   if (art && matchMedia('(pointer: fine)').matches) {
     const x = gsap.quickTo(art, 'x', { duration: 1.2, ease: 'power3' });
@@ -66,8 +71,9 @@ function hero(scope: HTMLElement) {
       y(((e.clientY - r.top) / r.height - 0.5) * 16);
     };
     scope.addEventListener('pointermove', move);
-    return () => scope.removeEventListener('pointermove', move);
+    return () => { stopOrbit?.(); scope.removeEventListener('pointermove', move); };
   }
+  return stopOrbit;
 }
 
 function reveals() {
