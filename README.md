@@ -31,7 +31,7 @@ The dev server reloads as you edit. Drafts are visible in dev only.
    | `draft` | `true` hides it from the live site. |
 
    If a field is wrong, `npm run dev` or `npm run build` shows an error that names it.
-3. **Write.** Ordinary Markdown works: `## headings` (they build the contents list), `*italic*`, `**bold**`, links, lists, tables, footnotes (`text[^1]` … `[^1]: note`), and maths (`$e^{i\pi}+1=0$` inline, `$$ … $$` on its own lines).
+3. **Write.** Ordinary Markdown works: `## headings` (they build the contents list), `*italic*`, `**bold**`, links, lists, tables, footnotes (`text[^1]` … `[^1]: note`), and maths (`$e^{i\pi}+1=0$` inline, `$$ … $$` on its own lines). Write money as `\$10 billion`, with the backslash, because a plain `$` starts an equation. If the essay is already written in another file, paste everything except its title and date below the second `---`.
 4. **Use components** when you need them. They are available in every `.mdx` essay without importing (only interactive React explainers need an import). `src/content/essays/how-an-akashic-essay-is-built.mdx` shows every one:
    - `<Figure number={1} caption="…" source="…" sourceUrl="…" credit="…" size="column|wide|full">` – a numbered figure with caption and source. `wide` extends into the margin on large screens.
    - `<Table number={1} caption="…" source="…">` – wraps a Markdown table with a caption and source. All tables scroll sideways on phones.
@@ -40,7 +40,7 @@ The dev server reloads as you edit. Drafts are visible in dev only.
    - `<Sidenote>…</Sidenote>` – a margin note on wide screens, tap-to-open on phones. Put it straight after the word it annotates.
    - `<Quote by="…" source="…" href="…">` – an attributed quotation; `<Quote pull>` for a pull quote.
    - `<Timeline items={[{ date, title, text }]} caption="…" />` – a historical timeline.
-   - `<Cite id="kepler" n={1} />` + `<References items={[{ id: 'kepler', text: 'Kepler, J. (1609). *Astronomia Nova*.', url, note }]} />` – numbered citations. `References` shows a Sources button at the end of the essay that opens a side panel listing every work; clicking a citation opens the panel at that entry. Add `url` to show an open-in-new-tab button. Number citations in the order the references are listed.
+   - `<Cite id="kepler" n={1} />` + `<References items={[{ id: 'kepler', text: 'Kepler, J. (1609). *Astronomia Nova*.', url, note }]} />` – numbered citations. `References` shows a Sources button at the end of the essay that opens a side panel listing every work; clicking a citation opens the panel at that entry. Add `url` to show an open-in-new-tab button. Number citations in the order the references are listed. If the essay uses ordinary links instead of `<Cite>`, write `<References linked items={…} />` and list the linked works in the order they appear.
    - `<CodeBlock title="file.py">` around a fenced code block adds a file name. Every code block gets a language label and copy button automatically.
    - `<Artwork motif="…" seed="…" />` – an extra generated illustration.
    - Equations: `$…$` inline, `$$…$$` display; number one with `\tag{1}`.
@@ -82,7 +82,7 @@ The Privacy Policy describes what this code does. Update it **before** adding an
 - Check that the hosting section of the Privacy Policy still matches where the site is hosted. Vercel's Hobby plan is for personal or non-commercial use, so ads or sponsorship are likely to need a paid plan.
 
 - Follow Part 3 of [docs/accounts.md](docs/accounts.md) so sign-in works on the live address.
-- Delete the four starter entries in `src/content/essays/` (they are marked `placeholder: true` and show a "Placeholder" badge).
+- The four starter entries in `src/content/essays/` (marked `placeholder: true`) are now drafts, so only `npm run dev` shows them. Delete the three `placeholder-*.md` files when you like. `how-an-akashic-essay-is-built.mdx` is worth keeping as a pattern to copy from.
 - Write your bio in `src/pages/about.astro`.
 - Add social links in `src/consts.ts` (empty ones are hidden).
 

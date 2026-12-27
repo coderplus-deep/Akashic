@@ -5,6 +5,7 @@ pubDate: 2026-12-15
 field: economics
 tags: [placeholder]
 placeholder: true
+draft: true
 ---
 
 This is placeholder text so the homepage and archive have more than one entry to lay out. It is not an essay. Delete this file, `src/content/essays/placeholder-economics.md`, once real essays exist.
