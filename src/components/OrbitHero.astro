@@ -1,21 +1,44 @@
 ---
-/** Centred hero geometry. src/lib/motion.ts draws the lines; a single body drifts slowly. */
+/**
+ * Centred hero geometry. src/lib/motion.ts draws the lines, then src/lib/orbit.ts
+ * turns the rings about the centre and moves the ball by gravity. The small dot
+ * inside the gold ring is the mass it falls around.
+ */
+import { START, goldRing, place } from '../lib/orbit-physics.ts';
+
+const TILT = -12;
 const rings = [
-  { rx: 330, ry: 112, rot: -12 },
-  { rx: 255, ry: 86, rot: -12, accent: true },
-  { rx: 180, ry: 60, rot: -12 },
-  { rx: 420, ry: 150, rot: -12 },
+  { rx: 330, ry: 112 },
+  { rx: goldRing.a, ry: goldRing.b, accent: true },
+  { rx: 180, ry: 60 },
+  { rx: 420, ry: 150 },
 ];
+const ball = place(goldRing, START);
 ---
-<div data-hero-art class="pointer-events-none absolute inset-0">
-<svg viewBox="-460 -220 920 440" class="orbit-draw absolute inset-0 m-auto h-full w-full max-w-[1100px] text-fg" fill="none" aria-hidden="true">
-  {rings.map((r) => (
-    <ellipse rx={r.rx} ry={r.ry} transform={`rotate(${r.rot})`} stroke={r.accent ? 'var(--accent)' : 'currentColor'}
-      stroke-opacity={r.accent ? 0.9 : 0.22} stroke-width={r.accent ? 1.2 : 0.8} pathLength="1200" />
-  ))}
+<div data-hero-art class="orbit-art pointer-events-none absolute inset-0">
+<svg viewBox="-460 -220 920 440" class="orbit-draw absolute inset-0 m-auto h-full w-full max-w-[1100px] overflow-visible text-fg" fill="none" aria-hidden="true">
   <path d="M-440 0H440M0 -210V210" stroke="currentColor" stroke-opacity=".1" stroke-width=".6" pathLength="1200" />
-  <circle r="5" fill="var(--accent)" class="orbit-body" style="offset-path: path('M 249.4 -53 A 255 86 -12 1 1 -249.4 53 A 255 86 -12 1 1 249.4 -53'); --dur: 90s" />
-  <circle r="2.5" cx="-322" cy="-46" fill="currentColor" opacity=".5" />
-  <circle r="2" cx="176" cy="-25" fill="currentColor" opacity=".5" />
+  <g data-orbit-spin>
+    <g transform={`rotate(${TILT})`}>
+      {rings.map((r) => (
+        <ellipse rx={r.rx} ry={r.ry} stroke={r.accent ? 'var(--accent)' : 'currentColor'}
+          stroke-opacity={r.accent ? 0.9 : 0.22} stroke-width={r.accent ? 1.2 : 0.8} pathLength="1200" />
+      ))}
+      <circle r="2.5" cx={-420} fill="currentColor" opacity=".5" />
+      <circle r="2.5" cx={goldRing.focus} fill="currentColor" opacity=".5" />
+      <circle data-orbit-ball r="5" fill="var(--accent)" class="orbit-body" transform={`translate(${ball.x} ${ball.y})`} />
+    </g>
+  </g>
 </svg>
 </div>
+
+<style>
+  /* As the rings stand upright they reach past the section, so they thin out
+     toward its edges. They also stay faint behind the standfirst. */
+  .orbit-art {
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+      radial-gradient(ellipse 24rem 8.5rem at 50% 68%, rgb(0 0 0 / .3) 45%, #000);
+    mask-composite: intersect;
+  }
+</style>

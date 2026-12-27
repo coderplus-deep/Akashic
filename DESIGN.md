@@ -79,7 +79,7 @@ Every essay has one piece of artwork, drawn from its tags by Akashic SAGE (`src/
 ## Motion
 
 - Transitions 150 to 350ms with `--ease-out-soft` (`cubic-bezier(0.22, 1, 0.36, 1)`). Page view transitions 260ms.
-- Allowed: nav underline grow (`link-underline`, 250ms), short slide-and-fade reveals (`data-reveal`, 18px), clip reveals, SVG path drawing for orbits, slow orbit travel in the hero.
+- Allowed: nav underline grow (`link-underline`, 250ms), short slide-and-fade reveals (`data-reveal`, 18px), clip reveals, SVG path drawing for orbits, and in the hero the rings turning clockwise (90 s a turn) while the ball orbits by gravity (`orbit-physics.ts`).
 - Content is visible without JavaScript. Reveals must never make readers wait.
 - No scroll hijacking and no continuous distracting motion on reading pages.
 - `prefers-reduced-motion` turns all of it off and shows the final state.
