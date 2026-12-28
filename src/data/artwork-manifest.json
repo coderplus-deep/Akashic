@@ -1,6 +1,68 @@
 {
   "version": 1,
   "essays": {
+    "dimorphous-expressions-why-do-we-cry-when-we-are-happy": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "eclipsed-mind",
+        "motif": "head",
+        "style": "minimal",
+        "layout": "eclipse",
+        "palette": "mustard-cyan",
+        "paper": "polar",
+        "seed": 3717562780,
+        "mirror": true,
+        "reason": "a mind that cannot see all of itself (tag \"psychology\", field \"science\")"
+      },
+      "from": {
+        "tags": [
+          "emotion",
+          "facial expressions",
+          "happiness",
+          "psychology"
+        ],
+        "basis": "tags",
+        "subject": "science",
+        "ideas": [
+          "eclipsed-mind",
+          "fixed-light",
+          "mended-bowl",
+          "endless-knot"
+        ],
+        "second": "fixed-light"
+      }
+    },
+    "have-you-been-training-robots-for-free": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "smoke-and-steel",
+        "motif": "factory",
+        "style": "geometric",
+        "layout": "density",
+        "palette": "cobalt-proof",
+        "paper": "cards",
+        "seed": 849348347,
+        "mirror": true,
+        "reason": "a whole century under one roof (tag \"labour\", tag \"self driving car\", title, description, field \"technology\")"
+      },
+      "from": {
+        "tags": [
+          "artificial intelligence",
+          "captcha",
+          "internet",
+          "labour",
+          "self driving car"
+        ],
+        "basis": "tags",
+        "subject": "technology",
+        "ideas": [
+          "smoke-and-steel"
+        ],
+        "second": "learning-web"
+      }
+    },
     "how-an-akashic-essay-is-built": {
       "roll": 0,
       "recipe": {
@@ -141,6 +203,36 @@
         "second": "celestial-dial"
       }
     },
+    "the-cloud-is-at-the-bottom-of-the-ocean": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "learning-web",
+        "motif": "network",
+        "style": "engraving",
+        "layout": "specimen",
+        "palette": "graphite-lime",
+        "paper": "cards",
+        "seed": 1807608632,
+        "mirror": true,
+        "reason": "one point joins two halves (tag \"cloud computing\", tag \"internet\", title, description, field \"technology\")"
+      },
+      "from": {
+        "tags": [
+          "cloud computing",
+          "infrastructure",
+          "internet",
+          "ocean",
+          "submarine cables"
+        ],
+        "basis": "tags",
+        "subject": "technology",
+        "ideas": [
+          "learning-web"
+        ],
+        "second": "small-architecture"
+      }
+    },
     "why-ai-companies-are-choosing-the-pbc-structure": {
       "roll": 0,
       "recipe": {
@@ -170,6 +262,35 @@
           "tilting-scales"
         ],
         "second": "one-in-a-crowd"
+      }
+    },
+    "why-is-water-cheaper-than-diamonds": {
+      "roll": 0,
+      "recipe": {
+        "v": 1,
+        "idea": "tipping-market",
+        "motif": "scales",
+        "style": "archival-collage",
+        "layout": "diagonal",
+        "palette": "sage-parchment",
+        "paper": "ledger",
+        "seed": 2068494096,
+        "mirror": true,
+        "reason": "one side rises because the other sinks (tag \"scarcity\", field \"economics\")"
+      },
+      "from": {
+        "tags": [
+          "adam smith",
+          "diamonds",
+          "marginal utility",
+          "scarcity",
+          "water"
+        ],
+        "basis": "tags",
+        "subject": "economics",
+        "ideas": [
+          "tipping-market"
+        ]
       }
     }
   }
