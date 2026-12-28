@@ -87,7 +87,11 @@ const og = new URL(ogImage, Astro.site);
     <script>
       import { initMotion, destroyMotion } from '../lib/motion';
       import { startSpeedInsights } from '../lib/speed-insights';
-      if (import.meta.env.PROD) startSpeedInsights();
+      import { startWebAnalytics } from '../lib/web-analytics';
+      if (import.meta.env.PROD) {
+        startSpeedInsights();
+        startWebAnalytics();
+      }
       document.addEventListener('astro:page-load', initMotion);
       document.addEventListener('astro:before-swap', destroyMotion);
     </script>
