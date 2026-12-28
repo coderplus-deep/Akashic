@@ -565,6 +565,9 @@ export const MOODS = {
   // Reading along in the corner of an essay: eyes on the page, then up at whoever spoke.
   read: { yaw: -0.32, pitch: 0.1, roll: -4, lookX: -0.9, lookY: 0.5, earL: 0.3, earR: 0.2, smile: 0.6 },
   hush: { yaw: 0, pitch: -0.04, roll: 5, lookX: 0, lookY: -0.1, earL: 1.3, earR: 1.3, browL: 1.1, browR: 1.1, smile: 1, wink: 1 },
+  // Beside the feedback form: an ear toward whoever is writing, then leaning in as they type.
+  listen: { yaw: 0.44, roll: 9, hx: 3, earL: 0.5, earR: 1.2, browR: 0.6, lookX: 0.7, smile: 0.7, sway: 0.7 },
+  attend: { yaw: 0.5, pitch: 0.06, roll: 17, hx: 8, hy: 3, earL: 1.1, earR: 1.6, browL: 0.7, browR: 1, lookX: 0.9, lookY: 0.15, smile: 1.1 },
   // Inside a "Meet RORY" link: waiting below its edge, then up and delighted.
   meet: { yaw: 0, lookX: 0, earL: 0.3, earR: 0.3 },
   cheer: { yaw: 0, happy: 1, mouth: 1, smile: 1.4, earL: 0.7, earR: 0.7, browL: 0.6, browR: 0.6 },

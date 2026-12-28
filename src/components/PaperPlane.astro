@@ -1,0 +1,32 @@
+---
+/**
+ * A folded paper plane that flies one loop and leaves a dotted trail.
+ * It is drawn as already landed. `fly` in src/lib/feedback/plane.ts plays the flight.
+ */
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+const PATH = 'M8 236C70 250 128 236 172 196C214 158 232 104 200 78C172 56 138 80 146 118C156 166 232 178 290 144C330 120 356 88 384 50';
+---
+<svg class:list={['plane', cls]} viewBox="0 0 430 260" aria-hidden="true" data-plane>
+  <defs>
+    <mask id="plane-trail" maskUnits="userSpaceOnUse" x="0" y="0" width="430" height="260">
+      <path d={PATH} pathLength="1" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="1 1" data-plane-reveal />
+    </mask>
+  </defs>
+  <g mask="url(#plane-trail)"><path class="plane__trail" d={PATH} data-plane-path /></g>
+  <g transform="translate(384 50) rotate(-53)" data-plane-craft>
+    <path class="plane__far" d="M38 0L-25-21L-13-2Z" />
+    <path class="plane__keel" d="M38 0L-13-2L-19 13L-4 5Z" />
+    <path class="plane__near" d="M38 0L-4 5L-24 25Z" />
+  </g>
+</svg>
+
+<style>
+  .plane { overflow: visible; }
+  .plane__trail { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0 9; }
+  .plane path:not(.plane__trail) { stroke-linejoin: round; }
+  .plane__far, .plane__near, .plane__keel { stroke: var(--accent); stroke-width: 1.5; }
+  .plane__far { fill: var(--bg); }
+  .plane__near { fill: var(--surface); }
+  .plane__keel { fill: color-mix(in oklab, var(--accent) 55%, var(--bg)); }
+</style>

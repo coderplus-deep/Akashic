@@ -3,13 +3,14 @@ export const TOPICS = ['An essay', 'The website', 'An idea for an essay', 'Somet
 export const LONGEST = 5000;
 
 export interface Letter { topic: string; message: string; name: string; email: string }
-export type Problems = Partial<Record<'message' | 'email', string>>;
+export type Problems = Partial<Record<'message' | 'name' | 'email', string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function problemsIn(letter: Letter): Problems {
   const found: Problems = {};
   if (!letter.message.trim()) found.message = 'Write your feedback first.';
+  if (!letter.name.trim()) found.name = 'Enter your name.';
   const email = letter.email.trim();
   if (email && !EMAIL.test(email)) found.email = 'That does not look like an email address. Correct it, or leave it empty.';
   return found;
@@ -17,16 +18,16 @@ export function problemsIn(letter: Letter): Problems {
 
 /**
  * The fields Web3Forms receives. It sets `email` as the reply address, and every other field is
- * printed in the email, so a name or address that was left empty is left out.
+ * printed in the email, so an address that was left empty is left out.
  */
 export function toSubmission(letter: Letter, accessKey: string): Record<string, string> {
-  const name = letter.name.trim(), email = letter.email.trim();
+  const email = letter.email.trim();
   return {
     access_key: accessKey,
     subject: `Akashic feedback: ${letter.topic}`,
     topic: letter.topic,
     message: letter.message.trim(),
-    ...(name && { name }),
+    name: letter.name.trim(),
     ...(email && { email }),
   };
 }

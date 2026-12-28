@@ -84,7 +84,7 @@ You agree to this use when you create an account. You can withdraw that consent 
 
 **By email.** The contact links on the site open your own email app. If you send a message, we receive your email address, your name if you include it, and whatever you choose to write.
 
-**Through the feedback form.** We receive what you write and the topic you choose. Your name and email address are optional: leave them out and we will not know who wrote, and cannot reply. The form is delivered by [Web3Forms](https://web3forms.com/privacy), a service run from India, which passes your feedback to our mailbox. Nothing is sent to it until you press Send.
+**Through the feedback form.** We receive your name, what you write and the topic you choose. Your email address is optional: we need it only if you would like a reply. The form is delivered by [Web3Forms](https://web3forms.com/privacy), a service run from India, which passes your feedback to our mailbox. Nothing is sent to it until you press Send.
 
 Web3Forms says it also records your IP address, your browser details, the time and the page you sent it from, to deliver messages and stop spam. It says it stores messages with Amazon Web Services, uses Cloudflare and Hetzner to run its service, and may pass your IP address and email address to the spam filters CleanTalk and Akismet. Information may be processed in several countries. It keeps its copy for up to three years, and messages marked as spam for 30 days. You can ask us to delete it sooner.
 

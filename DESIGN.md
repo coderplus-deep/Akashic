@@ -56,7 +56,7 @@ Flat. Depth comes from hairline `--rule` borders, `--surface` panels and layered
 
 ## Components
 
-Site: `Header` (wordmark, Essays and About centred on the page, Search, theme switch; on scroll the wordmark slides into the monogram, and on wider screens the links hide going down and return going up), `Footer` (author credit, LinkedIn, GitHub and RSS as icons only, contact, back to top), `Logo` (orbital A monogram), `OrbitHero`, `FeaturedEssay`, `EssayRow`, `FieldsList`, `Cover` (an essay's artwork, see below), `TableOfContents`, `ThemeToggle`, `PageIntro`.
+Site: `Header` (wordmark, Essays, About and Feedback centred on the page, Search, theme switch; on scroll the wordmark slides into the monogram, and on wider screens the links hide going down and return going up), `Footer` (author credit, LinkedIn, GitHub and RSS as icons only, contact, back to top), `Logo` (orbital A monogram), `OrbitHero`, `FeaturedEssay`, `EssayRow`, `FieldsList`, `Cover` (an essay's artwork, see below), `TableOfContents`, `ThemeToggle`, `PageIntro`.
 
 MDX, available in essays without imports: `Bars`, `Callout`, `Cite`, `CodeBlock`, `Dots`, `Explain`, `Figure`, `Photo`, `Quote`, `References` (Sources side panel), `Sidenote`, `Table`, `Timeline`. Reuse these before inventing new patterns.
 
@@ -64,7 +64,7 @@ Figures inside essays: charts use `--faint` with one `--accent` mark and print e
 
 Essay end: `Rating` (five outlined stars; a yellow gradient, the only yellow on the site, rises inside them when the reader rates).
 
-Feedback page: a ruled manuscript sheet to write on, in Newsreader, with topics as open orbits that fill when chosen.
+Feedback page: a ruled manuscript sheet to write on, in Newsreader, with topics as open orbits that fill when chosen. RORY listens beside the heading, the button shows one swinging wave while it sends, and the thank-you page has a paper plane that draws a dotted trail once.
 
 About page: `Atmosphere`, `BookOfStars`, `Constellation` (centrepiece), `Signature` (autograph replay).
 
