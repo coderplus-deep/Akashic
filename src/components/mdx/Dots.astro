@@ -1,0 +1,11 @@
+---
+/** A count shown as people: `filled` of `total` dots in the accent colour. */
+interface Props { total: number; filled: number; alt: string; perRow?: number }
+const { total, filled, alt, perRow = 10 } = Astro.props;
+const rows = Math.ceil(total / perRow);
+---
+<svg class="dots" viewBox={`0 0 ${perRow * 40} ${rows * 40}`} role="img" aria-label={alt}>
+  {Array.from({ length: total }, (_, i) => (
+    <circle cx={20 + (i % perRow) * 40} cy={20 + Math.floor(i / perRow) * 40} r="11" class={i < filled ? 'dots__on' : 'dots__off'} />
+  ))}
+</svg>

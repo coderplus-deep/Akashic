@@ -1,7 +1,7 @@
 ---
 title: Copyright Policy
 description: What you can quote and share freely, what needs permission, and how to report a copyright concern.
-updated: 2026-12-23
+updated: 2026-12-28
 order: 5
 ---
 
@@ -52,7 +52,7 @@ The source code is treated separately from the editorial content, but the rights
 
 The site is built with open-source software and fonts made by other people. Those parts remain under their own licences, and nothing on this page changes the rights those licences give you. The fonts are Newsreader, Geist, Geist Mono and Noto Serif Devanagari, under the SIL Open Font License 1.1.
 
-Quotations, images and data from other sources belong to their owners. We credit them where they appear. Other companies' names and logos, including those on our share buttons, are the property of their owners.
+Quotations, images and data from other sources belong to their owners. We credit them where they appear. Some of the pictures in our essays are in the public domain or marked CC0, which means nobody holds the copyright. Their captions say so, and we claim no rights over them. Other companies' names and logos, including those on our share buttons, are the property of their owners.
 
 ## 7. If you think we have used your work wrongly
 

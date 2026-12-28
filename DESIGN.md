@@ -58,7 +58,9 @@ Flat. Depth comes from hairline `--rule` borders, `--surface` panels and layered
 
 Site: `Header` (wordmark, Essays and About centred on the page, Search, theme switch; on scroll the wordmark slides into the monogram, and on wider screens the links hide going down and return going up), `Footer` (author credit, LinkedIn, GitHub and RSS as icons only, contact, back to top), `Logo` (orbital A monogram), `OrbitHero`, `FeaturedEssay`, `EssayRow`, `FieldsList`, `Cover` (an essay's artwork, see below), `TableOfContents`, `ThemeToggle`, `PageIntro`.
 
-MDX, available in essays without imports: `Callout`, `Cite`, `CodeBlock`, `Explain`, `Figure`, `Quote`, `References` (Sources side panel), `Sidenote`, `Table`, `Timeline`. Reuse these before inventing new patterns.
+MDX, available in essays without imports: `Bars`, `Callout`, `Cite`, `CodeBlock`, `Dots`, `Explain`, `Figure`, `Photo`, `Quote`, `References` (Sources side panel), `Sidenote`, `Table`, `Timeline`. Reuse these before inventing new patterns.
+
+Figures inside essays: charts use `--faint` with one `--accent` mark and print each value. Pictures are public domain or CC0, with the source and rights in the caption. Drawings made for one essay live in `src/components/mdx/drawings`.
 
 Essay end: `Rating` (five outlined stars; a yellow gradient, the only yellow on the site, rises inside them when the reader rates).
 

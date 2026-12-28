@@ -1,0 +1,19 @@
+---
+/** How the first reCAPTCHA worked: one word it knew, one it could not read. */
+---
+<div class="words">
+  <div>
+    <svg viewBox="0 0 240 100" role="img" aria-label="The word “morning”, slightly bent">
+      <defs><filter id="words-bend"><feTurbulence type="turbulence" baseFrequency=".018" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="13" /></filter></defs>
+      <text x="120" y="68" filter="url(#words-bend)">morning</text>
+    </svg>
+    <p>The computer knows this one. <strong>This is the test.</strong></p>
+  </div>
+  <div>
+    <svg viewBox="0 0 240 100" role="img" aria-label="The word “harbour”, bent and smudged">
+      <defs><filter id="words-smudge" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="8" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="12" result="d" /><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 5.6" result="m" /><feComposite in="d" in2="m" operator="in" /></filter></defs>
+      <text x="120" y="68" filter="url(#words-smudge)">harbour</text>
+    </svg>
+    <p>It cannot read this one. <strong>This is the job.</strong></p>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+---
+/**
+ * A picture inside an essay. Save the file in src/assets/figures/ and give its
+ * name; the build makes smaller WebP copies for each screen size. Wrap it in
+ * <Figure> for the caption, credit and source.
+ *   narrow: for tall pictures, so they do not fill the whole screen
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { name: string; alt: string; narrow?: boolean }
+const { name, alt, narrow = false } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/figures/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const src = files[`/src/assets/figures/${name}`]?.default;
+if (!src) throw new Error(`<Photo name="${name}">: there is no such file in src/assets/figures/.`);
+const widths = [480, 800, 1200, 1600].filter((w) => w < src.width).concat(src.width);
+---
+<Image src={src} alt={alt} widths={widths} sizes={narrow ? '(min-width: 30rem) 26rem, 90vw' : '(min-width: 80rem) 52rem, (min-width: 45rem) 38rem, 92vw'} class:list={['photo', narrow && 'photo--narrow']} loading="lazy" decoding="async" />

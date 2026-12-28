@@ -1,0 +1,19 @@
+---
+/** Five identical glasses of water, and how much each one is worth to you. */
+const glasses = [
+  { n: '1st', text: 'Saves your life', worth: 100 },
+  { n: '2nd', text: 'Lovely', worth: 58 },
+  { n: '3rd', text: 'Fine', worth: 30 },
+  { n: '4th', text: 'Plenty already', worth: 11 },
+  { n: '5th', text: 'For the plants', worth: 0 },
+];
+---
+<ol class="glasses">
+  {glasses.map((g, i) => (
+    <li>
+      <span class="glasses__bar" aria-hidden="true"><span class:list={[i === 0 && 'is-first']} style={`height:${g.worth}%`}></span></span>
+      <svg viewBox="0 0 40 48" aria-hidden="true"><path class="glasses__water" d="M7.6 15H32.4L30 44H10Z" /><path d="M6 3L10 44H30L34 3" /></svg>
+      <b>{g.n}</b><span>{g.text}</span>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,19 @@
+---
+/**
+ * A horizontal bar chart. Every bar shows its own value, so there is no axis.
+ *   items:     [{ label, value, text }], where text is the value as printed ('86%', '$81.3bn')
+ *   highlight: which bar gets the accent, counted from 1 (0 for none)
+ */
+interface Bar { label: string; value: number; text: string }
+interface Props { items: Bar[]; highlight?: number }
+const { items, highlight = 1 } = Astro.props;
+const max = Math.max(...items.map((d) => d.value));
+---
+<dl class="bars">
+  {items.map((d, i) => (
+    <div class:list={['bars__row', i + 1 === highlight && 'bars__row--on']}>
+      <dt>{d.label}</dt>
+      <dd><span class="bars__track" aria-hidden="true"><span style={`width:${((d.value / max) * 100).toFixed(1)}%`}></span></span><span class="bars__value">{d.text}</span></dd>
+    </div>
+  ))}
+</dl>
