@@ -36,7 +36,10 @@ function setup() {
       wanted = done;
       render();
       say(messageFor(err) ?? '');
-    } finally { working = false; }
+    } finally {
+      working = false;
+      follow(); // the reader may have logged out while this was on its way
+    }
   }
 
   function leave(why: 'signed-out' | 'unconfirmed') {

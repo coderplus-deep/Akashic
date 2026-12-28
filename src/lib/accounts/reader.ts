@@ -4,7 +4,7 @@
  * included, load without contacting Firebase. It grants nothing: access is
  * always decided by Firebase Authentication and the Firestore rules.
  */
-import { writeSaved } from './saved';
+import { writeSaved } from './saved.ts';
 
 const KEY = 'akashic:reader';
 
@@ -32,6 +32,8 @@ export function safeNext(value: string | null): string | null {
   try {
     const url = new URL(value, location.origin);
     if (url.origin !== location.origin) return null;
+    // "/.//elsewhere.com" is tidied to "//elsewhere.com", which a browser reads as another site.
+    if (url.pathname.startsWith('//')) return null;
     if (/^\/(sign-in|register|reset-password|account|auth)(\/|$)/.test(url.pathname)) return null;
     return url.pathname + url.search + url.hash;
   } catch { return null; }

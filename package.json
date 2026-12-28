@@ -15,6 +15,7 @@
     "new": "node scripts/new-essay.mjs",
     "artwork": "node --disable-warning=ExperimentalWarning scripts/artwork.ts",
     "test:artwork": "node --disable-warning=ExperimentalWarning --test tests/artwork/*.test.ts",
+    "test:accounts": "node --disable-warning=ExperimentalWarning --test tests/accounts/*.test.ts",
     "test:motion": "node --disable-warning=ExperimentalWarning --test tests/motion/*.test.ts",
     "paint": "node scripts/paint-garden/paint.mjs"
   },
