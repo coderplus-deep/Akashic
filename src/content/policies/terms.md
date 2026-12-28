@@ -1,7 +1,7 @@
 ---
 title: Terms of Use
 description: The terms for reading, sharing and quoting Akashic, and the limits of our responsibility.
-updated: 2026-12-23
+updated: 2026-12-28
 order: 2
 ---
 

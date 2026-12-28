@@ -10,9 +10,11 @@ import { unified } from '@astrojs/markdown-remark';
 import rehypeTables from './src/lib/rehype-tables.mjs';
 import sage from './src/lib/artwork/integration.ts';
 
-// Set SITE_URL in Vercel (Project → Settings → Environment Variables) once you
-// have a domain. It is used for canonical links, the sitemap, RSS and OG images.
-const site = process.env.SITE_URL ?? 'https://akashic.vercel.app';
+// The site's public address, used for canonical links, the sitemap, RSS and OG images.
+// Vercel supplies it during the build: the custom domain if there is one, otherwise the
+// project's vercel.app address. SITE_URL overrides it.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site = process.env.SITE_URL || (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:4321');
 
 export default defineConfig({
   site,
