@@ -2,6 +2,8 @@
 
 *An archive of endless curiosity.* An independent publication by Deep Patwa.
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S8N52DAY2N)
+
 Built with [Astro](https://astro.build), TypeScript, Tailwind CSS, MDX and Content Collections. Every page is static HTML, so it runs free on Vercel's Hobby plan.
 
 ## Run it on your computer
