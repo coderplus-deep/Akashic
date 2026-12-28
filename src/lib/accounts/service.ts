@@ -18,7 +18,7 @@ import {
 } from 'firebase/firestore/lite';
 import { firebaseConfig, recaptchaKey, useEmulators } from './config';
 import { errorCode } from './errors';
-import { writeNote } from './reader';
+import { readNote, writeNote } from './reader';
 import { askToSave, askedToSave, readSaved, writeSaved } from './saved';
 
 export type { User };
@@ -69,7 +69,13 @@ export const NAME_MAX = 80;
 export const cleanName = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim();
 const nameOf = (u: User) => cleanName(u.displayName) || 'Reader';
 
-const noteFor = (u: User | null) => writeNote(u ? { name: nameOf(u), verified: u.emailVerified } : null);
+/** False once this reader has logged out, even while an answer meant for them is still on its way. */
+const stillHere = (uid: string) => auth.currentUser?.uid === uid;
+
+function noteFor(u: User | null) {
+  if (u && !stillHere(u.uid)) return;
+  writeNote(u ? { name: nameOf(u), verified: u.emailVerified } : null);
+}
 
 /** The signed-in reader, or null, once Firebase has restored the session. */
 export async function currentUser(): Promise<User | null> {
@@ -131,10 +137,17 @@ async function keep(uid: string, essayId: string) {
   if (!(await getDoc(ref)).exists()) await setDoc(ref, { createdAt: serverTimestamp() });
 }
 
+/**
+ * May this device's copy be changed for this reader? Not after they log out. The
+ * note is checked too, because it goes at once when they log out in another tab,
+ * while Firebase can take a moment to tell this one.
+ */
+const mayRemember = (uid: string) => stillHere(uid) && readNote() !== null;
+
 /** Refreshes this device's copy of the reader's saved essays, newest first. */
 async function fetchSaved(uid: string) {
   const found = await getDocs(query(collection(db, 'users', uid, 'bookmarks'), orderBy('createdAt', 'desc')));
-  writeSaved(found.docs.map((d) => d.id));
+  if (mayRemember(uid)) writeSaved(found.docs.map((d) => d.id));
 }
 
 /** After logging in: save the essay they asked for on the way, then fetch the list. Never blocks logging in. */
@@ -156,6 +169,7 @@ export async function setSaved(essayId: string, saved: boolean): Promise<'ok' | 
   if (!user.emailVerified) return 'unconfirmed';
   await passBotCheck();
   if (saved) await keep(user.uid, essayId); else await deleteDoc(savedRef(user.uid, essayId));
+  if (!mayRemember(user.uid)) return 'ok'; // saved to their account, but they have since logged out here
   const others = readSaved().filter((id) => id !== essayId);
   writeSaved(saved ? [essayId, ...others] : others);
   return 'ok';

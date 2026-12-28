@@ -137,4 +137,5 @@ Needs Java 25 or newer. In `.env`, use any placeholder text for the four values,
 npm run emulators     # in one terminal; confirmation links are printed here
 npm run dev           # in another
 npm run test:rules    # the security rules on their own
+npm run test:accounts # where readers may be sent after logging in; needs no Java
 ```
