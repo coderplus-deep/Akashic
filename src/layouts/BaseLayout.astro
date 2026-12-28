@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import SpeedInsights from '@vercel/speed-insights/astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../consts';
@@ -73,7 +72,6 @@ const og = new URL(ogImage, Astro.site);
     </script>
     <ClientRouter />
     <slot name="head" />
-    <SpeedInsights />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
@@ -88,6 +86,8 @@ const og = new URL(ogImage, Astro.site);
     )}
     <script>
       import { initMotion, destroyMotion } from '../lib/motion';
+      import { startSpeedInsights } from '../lib/speed-insights';
+      if (import.meta.env.PROD) startSpeedInsights();
       document.addEventListener('astro:page-load', initMotion);
       document.addEventListener('astro:before-swap', destroyMotion);
     </script>
