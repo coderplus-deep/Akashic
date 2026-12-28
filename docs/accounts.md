@@ -64,23 +64,7 @@ App Check for Authentication is still marked as a preview by Google. Until step 
 
 Once it is enforced, your own computer needs a pass too: put the key in `.env`, run `npm run dev`, open the sign-up page, copy the debug token from the browser's console, and add it under App Check → Apps → ⋮ → Manage debug tokens. Never publish that token.
 
-### Privacy Policy wording for the bot check
-
-The Privacy Policy does **not** mention the bot check, because the site launched without it. Put this wording back in `src/content/policies/privacy.md`, and change `updated`, in the same deploy as step 3.
-
-- Section 2, a new row in the table:
-
-  > | If you use an account page or save an essay: a short-lived pass from our bot check, and a small item that Google reCAPTCHA saves for itself | To show that requests come from this site and a real visitor | The pass stops working soon after you leave. Both stay until you clear them |
-
-- Section 5, after "Who can see it" (the third sentence is true only once step 5 is done):
-
-  > **Keeping bots out.** The account pages use reCAPTCHA, a Google Cloud service, through Firebase App Check. When you use one of these pages, or save an essay, reCAPTCHA looks at details of your browser and device and at how the page is being used, and judges whether the visit comes from a person or a program. Firebase then accepts or refuses the request. We do not receive those details. Google says reCAPTCHA sets one necessary cookie for this, named _GRECAPTCHA, and that it handles this information on behalf of the sites that use the service, not for purposes of its own. You can read more in [Google's reCAPTCHA questions and answers](https://docs.cloud.google.com/recaptcha/docs/faq). Reading an essay never loads reCAPTCHA. Pressing Save while signed in does.
-
-- Section 8, the last sentence:
-
-  > The items described in section 2, and the reCAPTCHA cookie described in section 5, are there only to provide what you ask for and to keep accounts safe.
-
-- Section 9, after "sent over encrypted connections": "guarded against automated abuse,".
+The Privacy Policy describes the bot check (sections 2, 5, 8 and 9). If you ever turn it off, take that wording out.
 
 ## What the free plan allows
 
