@@ -6,7 +6,7 @@ Accounts use Firebase Authentication and Cloud Firestore on the free **Spark** p
 
 Open the [Firebase Console](https://console.firebase.google.com). Firebase moves its menus now and then. If a label differs, look for the closest match, and stop if anything asks for a card or offers **Blaze**.
 
-1. **Create the project.** Add project, name it `Akashic`. When it offers **Google Analytics, turn it off**: the Privacy Policy says the site has no analytics. Check that the plan shown at the bottom left is **Spark**.
+1. **Create the project.** Add project, name it `Akashic`. When it offers **Google Analytics, turn it off**: the Privacy Policy says the site has no visitor analytics. Check that the plan shown at the bottom left is **Spark**.
 2. **Set the public name.** Gear icon → Project settings → General → Public-facing name: `Akashic`. Readers see it in emails. Choose your support email there too.
 3. **Turn on sign-in.** Security → Authentication → Get started → Sign-in method:
    - **Email/Password**: enable. Leave "Email link (passwordless sign-in)" off.

@@ -5,7 +5,7 @@ updated: 2026-12-28
 order: 1
 ---
 
-Akashic is a place to read. You can read everything without an account. It has no comments, no contact forms, no advertising and no analytics, and the site itself does not set cookies. This page explains the small amount of information involved when you visit, what we keep if you choose to create an account, and what happens if you write to us.
+Akashic is a place to read. You can read everything without an account. It has no comments, no contact forms and no advertising, and the site itself does not set cookies. We measure how quickly pages load, and nothing about who is reading them. This page explains the small amount of information involved when you visit, what we keep if you choose to create an account, and what happens if you write to us.
 
 ## 1. Who we are
 
@@ -36,6 +36,10 @@ Star ratings stay on your device, whether or not you have an account. We do not 
 The site is hosted by Vercel Inc., a company based in the United States. As with any website, your browser has to contact the host's servers to load a page. According to [Vercel's privacy notice](https://vercel.com/legal/privacy-notice), Vercel collects information about visitors to the sites it hosts, including IP address, approximate location worked out from that address, and system configuration information.
 
 Vercel uses this to deliver and protect the sites it hosts, and handles it under its own terms. It may be processed in the United States and other countries. We may be able to see limited technical logs of requests to the site. We use them only to keep the site working and secure, and we do not use them to identify or profile readers.
+
+**How we measure speed.** We use Vercel Speed Insights to find pages that load slowly. After a page opens, your browser sends Vercel a short report: the page's address, how quickly it loaded and responded, which part of it was slow, your browser, operating system, type of device and connection speed, and the country you are in. [Vercel says](https://vercel.com/docs/speed-insights/privacy-policy) these reports are not tied to your identity or IP address. It groups them with a code worked out from technical details of the request. The code changes every day and is different for every site, so it is not designed to follow you across sites or days.
+
+Before a report is sent, we remove everything after the plain page address, such as search words. We send no reports from the account pages.
 
 If you follow Akashic through an RSS reader, the reader app or service contacts the same servers to fetch the feed.
 
@@ -93,7 +97,7 @@ We also link to our LinkedIn and GitHub pages and to the sources cited in essays
 
 - We do not sell, rent or trade personal information.
 - We do not show advertising or build profiles of readers.
-- We do not use analytics or tracking pixels.
+- We do not use visitor analytics or tracking pixels. The speed measurements in section 3 are the only thing we measure.
 - We do not share your account details or correspondence with anyone, except the service providers named above, or where the law requires it, or where it is needed to establish or defend a legal claim.
 
 We do not show a cookie banner because the site does not set cookies itself or use tracking. The items described in section 2 are there only to provide what you ask for.
@@ -132,7 +136,7 @@ India's Digital Personal Data Protection Act, 2023 also creates a Data Protectio
 
 ## 13. If this changes
 
-Akashic may grow. If we decide to introduce advertising, sponsorship, analytics, shared ratings, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
+Akashic may grow. If we decide to introduce advertising, sponsorship, visitor analytics, shared ratings, a newsletter or anything else that uses personal information in a new way, we will update this policy before it begins and ask for your consent where the law requires it.
 
 If Akashic becomes a company or changes hands, the personal information described here may pass to the new owner, for the same purposes. We will say so on this page.
 
