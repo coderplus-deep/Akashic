@@ -12,4 +12,5 @@ interface ImportMetaEnv {
   readonly PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG?: string;
   readonly PUBLIC_FIREBASE_EMULATORS?: string;
   readonly PUBLIC_RECAPTCHA_SITE_KEY?: string;
+  readonly PUBLIC_WEB3FORMS_KEY?: string;
 }

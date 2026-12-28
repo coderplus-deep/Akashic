@@ -1,0 +1,139 @@
+---
+/** Feedback, written on a ruled sheet and sent to Deep's inbox by Web3Forms. See README, "Feedback form". */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+import { feedbackKey, showFeedback } from '../lib/feedback/config';
+import { LONGEST, TOPICS } from '../lib/feedback/letter';
+
+const mail = `mailto:${SITE.social.email}`;
+---
+<BaseLayout title="Feedback" description="Tell Akashic what you thought of an essay, what could work better on the site, or what to write about next." noindex={!showFeedback}>
+  <div class="shell fb" data-feedback>
+    <div class="fb__grid" data-view="write">
+      <header class="fb__intro">
+        <h1>Tell me what you think</h1>
+        <p class="fb__lede">What stayed with you, what you would argue with, or what isn't working on the site. It comes straight to my inbox.</p>
+        <p class="fb__mail">For anything else, <a class="textlink" href={mail}>write to me by email</a>.</p>
+      </header>
+
+      {showFeedback ? (
+        <form class="fb__sheet" method="post" action="https://api.web3forms.com/submit">
+          <input type="hidden" name="access_key" value={feedbackKey} />
+          <input type="hidden" name="subject" value="Akashic feedback" />
+          {/* A trap for bots: people never see it. */}
+          <input type="checkbox" name="botcheck" class="fb__trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <fieldset class="fb__topics">
+            <legend>What is it about?</legend>
+            <div>
+              {TOPICS.map((t, i) => (
+                <label class="fb__topic"><input type="radio" name="topic" value={t} checked={i === 0} class="sr-only" /><i aria-hidden="true"></i>{t}</label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div data-field>
+            <label for="fb-message" class="fb__label">Your feedback</label>
+            <textarea id="fb-message" name="message" class="fb__paper" rows="8" maxlength={LONGEST} required aria-describedby="fb-message-error fb-count"></textarea>
+            <p class="field__error" id="fb-message-error" data-error></p>
+            <p class="fb__count" id="fb-count" data-count></p>
+          </div>
+
+          <div class="fb__from">
+            <div data-field>
+              <label for="fb-name" class="fb__label">Name <span>(optional)</span></label>
+              <input id="fb-name" name="name" type="text" class="fb__line" autocomplete="name" maxlength="80" />
+              <p class="field__error" data-error></p>
+            </div>
+            <div data-field>
+              <label for="fb-email" class="fb__label">Email <span>(optional, if you'd like a reply)</span></label>
+              <input id="fb-email" name="email" type="email" class="fb__line" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" aria-describedby="fb-email-error" />
+              <p class="field__error" id="fb-email-error" data-error></p>
+            </div>
+          </div>
+
+          <p class="form-status" role="alert" data-form-status></p>
+          <div class="fb__send">
+            <button type="submit" class="btn btn--go">Send feedback</button>
+            <p>Sent through Web3Forms. The <a class="textlink" href="/privacy#6-when-you-write-to-us" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a> says what happens to it.</p>
+          </div>
+        </form>
+      ) : (
+        <p class="notice fb__off">The feedback form is not switched on yet. Until then, <a class="textlink" href={`${mail}?subject=Akashic%20feedback`}>send your feedback by email</a>.</p>
+      )}
+    </div>
+
+    <div class="fb__sent" data-view="sent" hidden>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="60" rx="54" ry="22" transform="rotate(-28 60 60)" pathLength="1" /><circle cx="60" cy="60" r="5" /><circle class="fb__moon" cx="107.7" cy="34.6" r="3.5" /></svg>
+      <h1 tabindex="-1">Your feedback is on its way</h1>
+      <p class="fb__lede">Thank you for taking the time to write. If you left an email address, I may reply to you there.</p>
+      <p class="fb__next"><a class="link-underline" href="/essays">Read another essay</a><button type="button" class="link-underline" data-again>Send more feedback</button></p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>import '../lib/feedback/page';</script>
+
+<style>
+  .fb { padding-block: clamp(3rem, 7vw, 6rem) clamp(4rem, 8vw, 7rem); }
+  .fb [hidden] { display: none; }
+  .fb__grid { display: grid; gap: 2.75rem; }
+  .fb h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1.03; max-width: 12ch; outline: none; }
+  .fb__lede { margin-top: 1.4rem; max-width: 36ch; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.55; color: var(--muted); }
+  .fb__mail { margin-top: 1.5rem; font-size: .95rem; line-height: 1.6; color: var(--muted); }
+  .fb__mail a { color: var(--fg); }
+  .fb__off { align-self: start; }
+
+  .fb__sheet { display: grid; gap: 2rem; min-width: 0; }
+  .fb__trap { display: none; }
+  .fb__topics legend, .fb__label { font-size: .92rem; font-weight: 500; }
+  .fb__label { display: block; }
+  .fb__label span { font-weight: 400; color: var(--muted); }
+
+  /* Topics: a small open orbit that fills when chosen, like the list markers in essays. */
+  .fb__topics > div { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: .35rem; }
+  .fb__topic { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; cursor: pointer; font-family: var(--font-serif); font-size: 1.15rem; color: var(--muted); border-radius: 2px; transition: color 200ms; }
+  .fb__topic i { width: .8rem; height: .8rem; border: 1.5px solid var(--accent); border-radius: 50%; transition: box-shadow 200ms var(--ease-out-soft); }
+  .fb__topic:hover, .fb__topic:has(:checked) { color: var(--fg); }
+  .fb__topic:has(:checked) i { box-shadow: inset 0 0 0 .4rem var(--accent); }
+  .fb__topic:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* The sheet: ruled like a manuscript page. The rules scroll with the words and sit on every line. */
+  .fb__paper {
+    --line: 2.25rem;
+    display: block; width: 100%; min-height: calc(var(--line) * 8 + 1px); margin-top: .5rem; padding: 0; resize: vertical;
+    font-family: var(--font-serif); font-size: 1.25rem; line-height: var(--line); outline: none; border-radius: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--line) - 1px), var(--sheet-rule) calc(var(--line) - 1px) var(--line)) local;
+    border-top: 1px solid var(--sheet-rule); field-sizing: content; max-height: calc(var(--line) * 18);
+  }
+  .fb__sheet { --sheet-rule: color-mix(in oklab, var(--muted) 45%, var(--bg)); }
+  .fb__line { display: block; width: 100%; height: 2.75rem; border-bottom: 1px solid color-mix(in oklab, var(--muted) 80%, var(--bg)); font-family: var(--font-serif); font-size: 1.2rem; background: transparent; outline: none; border-radius: 0; }
+  .fb__paper:focus { border-top-color: var(--accent); box-shadow: 0 -1px 0 var(--accent), 0 2px 0 var(--accent); }
+  .fb__line:focus { border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
+  .fb__paper[aria-invalid], .fb__line[aria-invalid] { border-color: var(--error); }
+  .fb__line:is(:autofill, :-webkit-autofill) { -webkit-text-fill-color: var(--fg); box-shadow: 0 0 0 100px var(--bg) inset; caret-color: var(--fg); }
+  .fb__count:empty { display: none; }
+  .fb__count { margin-top: .4rem; font-size: .86rem; color: var(--muted); }
+
+  .fb__from { display: grid; gap: 1.75rem; }
+  .fb__send { display: grid; gap: 1.1rem; justify-items: start; }
+  .fb__send .btn { min-width: 11rem; min-height: 3.05rem; }
+  .fb__send p { font-size: .88rem; line-height: 1.6; color: var(--muted); max-width: 44ch; }
+
+  .fb__sent { padding-block: 1rem 3rem; }
+  .fb__sent h1 { margin-top: 1.75rem; max-width: 14ch; }
+  .fb__sent svg { width: 6.5rem; height: 6.5rem; fill: var(--accent); }
+  .fb__sent ellipse { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 1; animation: fb-draw 700ms var(--ease-out-soft) both; }
+  .fb__moon { animation: fb-rise 300ms 500ms var(--ease-out-soft) both; }
+  .fb__next { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 2rem; }
+  .fb__next > * { cursor: pointer; }
+  @keyframes fb-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes fb-rise { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .fb__sent ellipse, .fb__moon { animation: none; } }
+
+  @media (min-width: 40rem) { .fb__from { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) {
+    .fb__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 7vw, 6.5rem); }
+    .fb__intro { position: sticky; top: 7rem; align-self: start; }
+  }
+</style>

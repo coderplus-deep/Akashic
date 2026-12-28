@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { SITE, FIELDS, FIELD_KEYS, POLICIES } from '../consts';
+import { showFeedback } from '../lib/feedback/config';
 const path = Astro.url.pathname.replace(/\/$/, '');
 const year = new Date().getFullYear();
 const copyright = year > 2026 ? `2026–${year}` : '2026';
@@ -37,7 +38,14 @@ const socials = [
         <li><a class="link-underline" href="/archive">Archive</a></li>
         <li><a class="link-underline" href="/search">Search</a></li>
         <li><a class="link-underline" href="/about">About</a></li>
-        <li><a class="link-underline" href={`mailto:${SITE.social.email}?subject=Akashic%20feedback`}>Feedback &amp; contact</a></li>
+        {showFeedback ? (
+          <Fragment>
+            <li><a class="link-underline" href="/feedback">Feedback</a></li>
+            <li><a class="link-underline" href={`mailto:${SITE.social.email}`}>Contact</a></li>
+          </Fragment>
+        ) : (
+          <li><a class="link-underline" href={`mailto:${SITE.social.email}?subject=Akashic%20feedback`}>Feedback &amp; contact</a></li>
+        )}
       </ul>
     </div>
     <div>

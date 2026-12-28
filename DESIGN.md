@@ -64,6 +64,8 @@ Figures inside essays: charts use `--faint` with one `--accent` mark and print e
 
 Essay end: `Rating` (five outlined stars; a yellow gradient, the only yellow on the site, rises inside them when the reader rates).
 
+Feedback page: a ruled manuscript sheet to write on, in Newsreader, with topics as open orbits that fill when chosen.
+
 About page: `Atmosphere`, `BookOfStars`, `Constellation` (centrepiece), `Signature` (autograph replay).
 
 Icons: Lucide, single consistent stroke weight. Illustrations inside essays (`Artwork`) are original line art in fg and accent.
