@@ -34,6 +34,9 @@ The dev server reloads as you edit. Drafts are visible in dev only.
 3. **Write.** Ordinary Markdown works: `## headings` (they build the contents list), `*italic*`, `**bold**`, links, lists, tables, footnotes (`text[^1]` … `[^1]: note`), and maths (`$e^{i\pi}+1=0$` inline, `$$ … $$` on its own lines). Write money as `\$10 billion`, with the backslash, because a plain `$` starts an equation. If the essay is already written in another file, paste everything except its title and date below the second `---`.
 4. **Use components** when you need them. They are available in every `.mdx` essay without importing (only interactive React explainers need an import). `src/content/essays/how-an-akashic-essay-is-built.mdx` shows every one:
    - `<Figure number={1} caption="…" source="…" sourceUrl="…" credit="…" size="column|wide|full">` – a numbered figure with caption and source. `wide` extends into the margin on large screens.
+   - `<Photo name="my-picture.jpg" alt="…" narrow>` – a picture inside a `Figure`. Save the file in `src/assets/figures/` (about 1600 pixels wide); the build makes the smaller copies. Use `narrow` for tall pictures. Only use pictures you may publish (public domain or CC0 is simplest), and put the maker, source and rights in the figure's caption.
+   - `<Bars items={[{ label, value, text }]} highlight={1} />` – a bar chart inside a `Figure`. `text` is the value as printed; `highlight` picks the gold bar.
+   - `<Dots total={40} filled={14} alt="…" />` – a count shown as dots, inside a `Figure`.
    - `<Table number={1} caption="…" source="…">` – wraps a Markdown table with a caption and source. All tables scroll sideways on phones.
    - `<Callout type="note|key|definition|theorem|proof|example|warning" title="…">` – set-apart passages. `label="…"` overrides the label.
    - `<Explain summary="…">` – an expandable explanation (derivations, background).
