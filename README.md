@@ -76,21 +76,21 @@ Privacy, Terms, Disclaimer, Editorial Policy and Copyright live in `src/content/
 
 The Privacy Policy describes what this code does. Update it **before** adding analytics, ads, a newsletter, comments, embeds or anything else that stores or sends reader data.
 
-## Before launch
+## Going live on Vercel (free)
 
-- In Vercel, open **Team Settings → Data Preferences** and opt out of AI training before the first deploy. Data that has already been shared cannot be recalled.
-- Check that the hosting section of the Privacy Policy still matches where the site is hosted. Vercel's Hobby plan is for personal or non-commercial use, so ads or sponsorship are likely to need a paid plan.
+1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose the **Hobby** plan.
+2. **Before importing anything**, open **Team Settings → Data Preferences** and opt out of AI training. It is on by default for Hobby, and data that has already been shared cannot be recalled.
+3. Choose **Add New → Project** and import this repository. Vercel detects Astro, so keep the build settings. The project name becomes the address, for example `akashic-something.vercel.app`.
+4. On the same screen, open **Environment Variables** and add the four `PUBLIC_FIREBASE_…` values from your `.env`. Without them the site works, but without accounts.
+5. Press **Deploy**.
+6. Follow Part 3 of [docs/accounts.md](docs/accounts.md) so sign-in works on the live address.
 
-- Follow Part 3 of [docs/accounts.md](docs/accounts.md) so sign-in works on the live address.
-- The four starter entries in `src/content/essays/` (marked `placeholder: true`) are now drafts, so only `npm run dev` shows them. Delete the three `placeholder-*.md` files when you like. `how-an-akashic-essay-is-built.mdx` is worth keeping as a pattern to copy from.
-- Write your bio in `src/pages/about.astro`.
-- Add social links in `src/consts.ts` (empty ones are hidden).
+After that, every merge into `main` updates the live site by itself.
 
-## Deploying to Vercel (free)
-
-1. Sign in at vercel.com with GitHub and choose **Add New → Project**, then import this repository. Vercel detects Astro; keep the defaults.
-2. Under **Settings → Environment Variables**, add `SITE_URL` with your final address (for example `https://akashic.vercel.app`). It is used for canonical links, RSS, the sitemap and preview images.
-3. Deploy. No paid services are needed.
+- **Address.** The build asks Vercel for the site's address and uses it for canonical links, RSS, the sitemap and preview images. If you change the address or add a domain, redeploy once. Set `SITE_URL` only to override it.
+- **Private repository.** On Hobby, Vercel builds a commit in a private repository only if its author owns the Vercel account. Pull requests you merge yourself on GitHub count as yours. Previews of branches written by someone else, Claude included, are refused, which does not affect the live site.
+- **Money.** Hobby is for personal, non-commercial use, so ads or sponsorship are likely to need a paid plan. Update the Privacy Policy first.
+- The starter entries in `src/content/essays/` (marked `placeholder: true`) are drafts, so only `npm run dev` shows them. Delete the three `placeholder-*.md` files when you like. `how-an-akashic-essay-is-built.mdx` is worth keeping as a pattern to copy from.
 
 ## Project map
 

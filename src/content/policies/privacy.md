@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 description: What Akashic stores on your device, what an optional reader account holds, what our providers handle, and the choices you have.
-updated: 2026-12-27
+updated: 2026-12-28
 order: 1
 ---
 
@@ -24,7 +24,6 @@ The site saves a few small items in your browser so that it works the way you le
 | If you sign in: the name on your account, and whether your email is confirmed | To show your menu at the top of each page | Until you sign out |
 | If you sign in: the list of essays you have saved | To show which essays you have saved | Until you sign out |
 | If you press Save before signing in: the essay you chose | To save it once you have signed in | Until it is saved or you close the tab. We ignore it after an hour |
-| If you use an account page or save an essay: a short-lived pass from our bot check, and a small item that Google reCAPTCHA saves for itself | To show that requests come from this site and a real visitor | The pass stops working soon after you leave. Both stay until you clear them |
 | If you sign in: your Google Firebase session, which includes your name, email address and sign-in tokens | To keep you signed in. This is sent to Google when you use your account | Until you sign out or the session is ended |
 | Your scroll position on pages you have visited | To return you to the right place when you go back or reload | Until you close the tab |
 
@@ -64,11 +63,9 @@ An account is optional. You need to be 18 or older to create one.
 
 Google says that Firebase Authentication runs only from data centres in the United States, so the information in the first three rows is processed there. It says it keeps logged IP addresses for a few weeks. You can read more in [Google's Firebase privacy information](https://firebase.google.com/support/privacy) and [Google's Privacy Policy](https://policies.google.com/privacy).
 
-**What we use it for.** Only to run your account: signing you in, confirming your email address, helping you recover your password and keeping accounts secure and keeping your list of saved essays. We do not use that list to profile you or to choose what you see. The only emails we send because of your account are about the account itself. We do not send newsletters or use your details for advertising.
+**What we use it for.** Only to run your account: signing you in, confirming your email address, helping you recover your password, keeping accounts secure and keeping your list of saved essays. We do not use that list to profile you or to choose what you see. The only emails we send because of your account are about the account itself. We do not send newsletters or use your details for advertising.
 
 **Who can see it.** Other readers cannot see your profile, email address or saved essays. We can see them in our Firebase project, and we look only when we need to help you, fix a problem or protect the site.
-
-**Keeping bots out.** The account pages use reCAPTCHA, a Google Cloud service, through Firebase App Check. When you use one of these pages, or save an essay, reCAPTCHA looks at details of your browser and device and at how the page is being used, and judges whether the visit comes from a person or a program. Firebase then accepts or refuses the request. We do not receive those details. Google says reCAPTCHA sets one necessary cookie for this, named _GRECAPTCHA, and that it handles this information on behalf of the sites that use the service, not for purposes of its own. You can read more in [Google's reCAPTCHA questions and answers](https://docs.cloud.google.com/recaptcha/docs/faq). Reading an essay never loads reCAPTCHA. Pressing Save while signed in does.
 
 **When Google is contacted.** Reading does not contact Firebase. Your browser contacts Google when you save an essay or remove a saved one while signed in, open the sign-in, registration, password reset or account pages, use a link in one of our account emails or sign out. Google may use cookies or similar storage on its own web addresses when you sign in with it.
 
@@ -99,11 +96,11 @@ We also link to our LinkedIn and GitHub pages and to the sources cited in essays
 - We do not use analytics or tracking pixels.
 - We do not share your account details or correspondence with anyone, except the service providers named above, or where the law requires it, or where it is needed to establish or defend a legal claim.
 
-We do not show a cookie banner because the site does not set cookies itself or use tracking. The items described in section 2, and the reCAPTCHA cookie described in section 5, are there only to provide what you ask for and to keep accounts safe.
+We do not show a cookie banner because the site does not set cookies itself or use tracking. The items described in section 2 are there only to provide what you ask for.
 
 ## 9. Security
 
-The site itself is a set of ready-made pages. Account details are held by Firebase, sent over encrypted connections, guarded against automated abuse, and protected by rules that let each reader open only their own profile and saved essays. We never store your password in our database. We limit access to our Firebase project, mailbox and publishing accounts. No website or email service is perfectly secure, and we cannot promise that ours is.
+The site itself is a set of ready-made pages. Account details are held by Firebase, sent over encrypted connections, and protected by rules that let each reader open only their own profile and saved essays. We never store your password in our database. We limit access to our Firebase project, mailbox and publishing accounts. No website or email service is perfectly secure, and we cannot promise that ours is.
 
 If we learn of a breach involving personal information we hold, we will take steps to contain it and will notify the people affected and the authorities as the law requires.
 
