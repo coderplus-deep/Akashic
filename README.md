@@ -75,6 +75,19 @@ Readers can create an optional account with email and password or Google. It run
 
 An essay's file name is its permanent ID. Do not rename the file after publishing: links, saved lists and ratings point to it. If you have to, bring the artwork along with `npm run artwork -- rename <old> <new>`.
 
+## Feedback form
+
+`/feedback` sends readers' notes to your inbox through [Web3Forms](https://web3forms.com). The free plan covers 250 a month. There is no server or database.
+
+1. On web3forms.com, create an access key with the email address that should receive the notes. The key is emailed to you. It is public by design: it can only send mail to that address.
+2. In Vercel, open **Settings → Environment Variables**, add the key as `PUBLIC_WEB3FORMS_KEY` and redeploy.
+
+Without the key, the header has no Feedback link, the footer shows the old email link and `/feedback` offers email instead. The topics are the `TOPICS` list in `src/lib/feedback/letter.ts`.
+
+A name is required and an email address is optional. RORY sits beside the heading and leans in while the reader types (moods `listen` and `attend`), and a paper plane flies across the thank-you page (`src/components/PaperPlane.astro`).
+
+Web3Forms keeps a copy of each note for up to three years by default. Section 6 of the Privacy Policy says so: change both together.
+
 ## Policy pages
 
 Privacy, Terms, Disclaimer, Editorial Policy and Copyright live in `src/content/policies/` as Markdown. The file name is the page's address. When you change the text, change `updated` in the frontmatter too: it is the "Last updated" date readers see. The footer row is the `POLICIES` list in `src/consts.ts`.
@@ -131,7 +144,7 @@ import Fox from '../components/fox/Fox.astro';
 <Fox mood="error" class="mx-auto w-56" />
 ```
 
-Moods are `idle`, `name`, `email`, `password`, `reveal`, `error`, `loading` and `success`. Add or adjust them in `src/lib/fox/fox.ts`. It arrives already drawn, follows the light and dark themes, rests when it is off screen, and keeps still for readers who ask for less motion.
+Moods are `idle`, `name`, `email`, `password`, `reveal`, `error`, `loading`, `success`, `listen` and `attend`. Add or adjust them in `src/lib/fox/fox.ts`. It arrives already drawn, follows the light and dark themes, rests when it is off screen, and keeps still for readers who ask for less motion.
 
 A small fox also hides behind the header's Log in and Sign up buttons (`src/components/fox/PeekingFox.astro`). It leans out and smiles when either button is hovered, focused or pressed, using the moods `sneak` and `beam`. Its drawing code loads only at that moment, or when the page is idle on touch screens.
 

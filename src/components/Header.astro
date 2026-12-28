@@ -3,10 +3,12 @@ import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import AccountMenu from './auth/AccountMenu.astro';
 import { NAV } from '../consts';
+import { showFeedback } from '../lib/feedback/config';
 import { showAccounts } from '../lib/accounts/config';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-// Numbers in the phone menu carry on from the links in NAV.
+const nav = [...NAV, ...(showFeedback ? [{ href: '/feedback', label: 'Feedback' }] : [])];
+// Numbers in the phone menu carry on from these links.
 const num = (n: number) => String(n).padStart(2, '0');
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
@@ -19,7 +21,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
     <nav aria-label="Primary" class="primary-nav hidden md:block">
       <ul class="flex items-center gap-8 text-[0.92rem]">
-        {NAV.map((item) => (
+        {nav.map((item) => (
           <li>
             <a href={item.href} data-nav-link class="link-underline py-1 text-muted transition-colors duration-200 hover:text-fg aria-[current=page]:text-fg" aria-current={isActive(item.href) ? 'page' : undefined}>
               {item.label}
@@ -47,19 +49,19 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
   <nav id="mobile-menu" aria-label="Mobile" class="hidden border-t border-rule md:hidden" data-menu>
     <ul class="shell flex flex-col py-4">
-      {NAV.map((item, i) => (
+      {nav.map((item, i) => (
         <li data-menu-item>
           <a href={item.href} class="flex items-baseline gap-4 py-3 font-serif text-2xl" aria-current={isActive(item.href) ? 'page' : undefined}>
             <span class="meta text-accent">{num(i + 1)}</span>{item.label}
           </a>
         </li>
       ))}
-      <li data-menu-item><a href="/search" class="flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">{num(NAV.length + 1)}</span>Search</a></li>
+      <li data-menu-item><a href="/search" class="flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">{num(nav.length + 1)}</span>Search</a></li>
       {showAccounts && (
         <li data-menu-item>
-          <a href="/sign-in" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">{num(NAV.length + 2)}</span>Log in</a>
-          <a href="/register" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">{num(NAV.length + 3)}</span>Sign up</a>
-          <a href="/account" class="acct-reader flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">{num(NAV.length + 2)}</span>Your account</a>
+          <a href="/sign-in" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">{num(nav.length + 2)}</span>Log in</a>
+          <a href="/register" class="acct-visitor flex items-baseline gap-4 py-3 font-serif text-2xl" data-signin-link><span class="meta text-accent">{num(nav.length + 3)}</span>Sign up</a>
+          <a href="/account" class="acct-reader flex items-baseline gap-4 py-3 font-serif text-2xl"><span class="meta text-accent">{num(nav.length + 2)}</span>Your account</a>
         </li>
       )}
     </ul>

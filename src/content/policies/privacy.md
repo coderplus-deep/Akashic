@@ -5,7 +5,7 @@ updated: 2026-12-28
 order: 1
 ---
 
-Akashic is a place to read. You can read everything without an account. It has no comments, no contact forms and no advertising, and the site itself does not set cookies. We measure how quickly pages load, and nothing about who is reading them. This page explains the small amount of information involved when you visit, what we keep if you choose to create an account, and what happens if you write to us.
+Akashic is a place to read. You can read everything without an account. It has no comments and no advertising, and the site itself does not set cookies. We measure how quickly pages load, and nothing about who is reading them. This page explains the small amount of information involved when you visit, what we keep if you choose to create an account, and what happens if you write to us.
 
 ## 1. Who we are
 
@@ -82,9 +82,13 @@ You agree to this use when you create an account. You can withdraw that consent 
 
 ## 6. When you write to us
 
-The contact link on the site opens your own email app. If you send a message, we receive your email address, your name if you include it, and whatever you choose to write.
+**By email.** The contact links on the site open your own email app. If you send a message, we receive your email address, your name if you include it, and whatever you choose to write.
 
-We use this only to read your message, reply, and deal with what you raised. Our mailbox is provided by Google (Gmail), so Google processes these emails under its own terms.
+**Through the feedback form.** We receive your name, what you write and the topic you choose. Your email address is optional: we need it only if you would like a reply. The form is delivered by [Web3Forms](https://web3forms.com/privacy), a service run from India, which passes your feedback to our mailbox. Nothing is sent to it until you press Send.
+
+Web3Forms says it also records your IP address, your browser details, the time and the page you sent it from, to deliver messages and stop spam. It says it stores messages with Amazon Web Services, uses Cloudflare and Hetzner to run its service, and may pass your IP address and email address to the spam filters CleanTalk and Akismet. Information may be processed in several countries. It keeps its copy for up to three years, and messages marked as spam for 30 days. You can ask us to delete it sooner.
+
+We use what you send only to read it, reply, and deal with what you raised. Our mailbox is provided by Google (Gmail), so Google processes these messages under its own terms.
 
 We keep correspondence for as long as we need it to deal with your message and any follow-up, or for longer where the law requires it or a legal claim makes it necessary. You can ask us to delete it sooner.
 
@@ -113,7 +117,7 @@ If we learn of a breach involving personal information we hold, we will take ste
 
 ## 10. Young readers
 
-There is no minimum age for reading Akashic. Accounts are only for people aged 18 or older, and we do not knowingly collect account details from anyone younger. If you are under 18, please do not create an account, and ask a parent or guardian before you email us. A parent or guardian who believes a child has created an account or sent us personal information can ask us to delete it.
+There is no minimum age for reading Akashic. Accounts are only for people aged 18 or older, and we do not knowingly collect account details from anyone younger. If you are under 18, please do not create an account, and ask a parent or guardian before you write to us. A parent or guardian who believes a child has created an account or sent us personal information can ask us to delete it.
 
 ## 11. Your choices and requests
 
