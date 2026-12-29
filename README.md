@@ -26,11 +26,6 @@
 
 Akashic is an independent online publication by Deep Patwa. It publishes long-form essays on science, mathematics, technology, finance, economics, philosophy and society, for anyone who enjoys following a question further than they planned to.
 
-A few of the questions it has followed so far:
-
-- [Why do we cry when we are happy?](https://readakashic.vercel.app/essays/dimorphous-expressions-why-do-we-cry-when-we-are-happy)
-- [Have you been training robots for free?](https://readakashic.vercel.app/essays/have-you-been-training-robots-for-free)
-- [Why is water cheaper than diamonds?](https://readakashic.vercel.app/essays/why-is-water-cheaper-than-diamonds)
 
 Every essay is free to read, and no account is needed.
 
